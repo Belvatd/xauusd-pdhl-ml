@@ -3,14 +3,14 @@
 Port setia dari `Pemodelan PDH-PDL/pembanding.py`. B0 = frekuensi kelas pada data latih. B1 = frekuensi
 kelas pada data latih, dipisah menurut aturan heuristik wick (f13 >= 2/3, `kunci_1_fitur.json`);
 kelompok yang tidak memiliki salah satu kelas diberi koreksi Laplace (+1 per kelas,
-`kunci_1_rq2.json`). Keduanya dihitung:
+`kunci_1_analisis.json`). Keduanya dihitung:
 
 1. sekali pada seluruh data pengembangan 2016-2023 (pembanding akhir untuk Kunci-2), dan
 2. ulang pada data latih setiap lipatan walk-forward (validasi 2019-2023), dengan purging event
    yang jendela labelnya melewati batas lipatan, sehingga tersedia prediksi out-of-fold (OOF)
    B0/B1 yang sebanding dengan prediksi OOF model.
 
-B2 (regresi logistik) tidak dihitung: dihapus atas keputusan 22 Nov 2026, menunggu Adendum 3.
+Pembanding regresi logistik (B2) tidak dipakai (`docs/KETETAPAN_PENELITIAN.md` §4, §13).
 Hanya data dev yang dimuat (lewat `load_model_csv`); data kalibrasi dan uji tidak dipakai.
 """
 import datetime as dt
@@ -117,7 +117,7 @@ def prediksi(model, row):
 
 
 def log_loss(peluang, label, clip):
-    """−ln p(label); peluang dipotong ke [clip, 1] lalu dinormalkan ulang (Kunci-1 Adendum 2)."""
+    """−ln p(label); peluang dipotong ke [clip, 1] lalu dinormalkan ulang."""
     if label not in CLASSES:
         raise ValueError(f"label tidak dikenal {label!r}")
     p = [min(max(x, clip), 1.0) for x in peluang]
@@ -236,8 +236,7 @@ def laporan(recon):
 
 
 # ---------------------------------------------------------------- tahap
-CATATAN = ("B2 (regresi logistik) tidak dihitung: dihapus atas keputusan 22 Nov 2026, "
-           "menunggu Adendum 3 Kunci-1.")
+CATATAN = "Pembanding hanya B0 dan B1; regresi logistik (B2) tidak dipakai."
 
 
 def run_pembanding(paths, kunci, sumber, tahun_validasi=TAHUN_VALIDASI):

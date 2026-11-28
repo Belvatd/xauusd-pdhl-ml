@@ -158,8 +158,15 @@ def _predict_logits(model, X_scaled, device):
         return model(xb).cpu().numpy().astype(np.float64)
 
 
-def latih_satu_seed(X_tr_raw, y_tr, *, hidden_size, teknis, seed, clip=1e-15, device="cpu"):
-    """Latih 1 seed LSTM dengan early stopping kronologis 15% di ujung data latih."""
+def latih_satu_seed(X_tr_raw, y_tr, *, hidden_size, teknis, seed, clip=1e-15, device="cpu",
+                    pantau=None):
+    """Latih 1 seed LSTM dengan early stopping kronologis 15% di ujung data latih.
+
+    `pantau` (opsional, untuk kurva belajar di tahap `gambar`) dipanggil sekali per epoch sesudah
+    evaluasi ES dengan dict: epoch, es_loss, model, scaler, X_in_tr/y_in_tr dan X_in_es/y_in_es
+    (sudah diskalakan), device. Kait hanya membaca; prediksi eval() tanpa gradien tidak memakai
+    RNG, sehingga bobot dan epoch terbaik identik dengan `pantau=None`.
+    """
     np, torch, nn, DataLoader, TensorDataset = _impor_torch()
     set_deterministic_seed(seed)
 
@@ -223,6 +230,10 @@ def latih_satu_seed(X_tr_raw, y_tr, *, hidden_size, teknis, seed, clip=1e-15, de
 
         es_logits = _predict_logits(model, X_in_es_s, dev)
         es_loss = log_loss_np(softmax_np(es_logits), y_in_es, clip=clip)
+        if pantau is not None:
+            pantau({"epoch": epoch, "es_loss": es_loss, "model": model, "scaler": scaler,
+                    "X_in_tr": X_in_tr_s, "y_in_tr": y_in_tr, "X_in_es": X_in_es_s,
+                    "y_in_es": y_in_es, "device": dev})
         if es_loss < best_loss - 1e-6:
             best_loss = es_loss
             best_state = copy.deepcopy(model.state_dict())

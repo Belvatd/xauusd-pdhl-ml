@@ -1,7 +1,6 @@
 """Tes tahap 4: model akhir, kalibrasi temperature scaling, parameter keputusan (RM-25 s.d. 27).
 
-Port dari `Pemodelan PDH-PDL/tests/test_model_akhir.py` (Proposal v2 IV.II.6–IV.II.8;
-RENCANA_ANALISIS_RQ2.md §2.1, §2.3, §4.3, §5). Tes tanpa LightGBM memakai model palsu (stdlib)
+Port dari `Pemodelan PDH-PDL/tests/test_model_akhir.py` (docs/KETETAPAN_PENELITIAN.md §5, §6). Tes tanpa LightGBM memakai model palsu (stdlib)
 sehingga bisa jalan di CI; tes LightGBM dilewati bila pustakanya tidak ada, dan tes data asli
 dilewati bila `runs/tesis` belum dibuat atau fiturnya dihitung dengan daftar fitur lain.
 """
@@ -692,7 +691,7 @@ def run_asli_sesuai_acuan():
     fiturnya dihitung dengan daftar fitur kode sekarang.
 
     Bila data dibuat ulang dengan versi lain, atau fitur di runs/tesis masih dari daftar fitur lama
-    (sebelum Kunci-1 Adendum 4) karena tahap fitur belum dijalankan ulang, tes data asli dilewati,
+    (fitur 14-15 lama) karena tahap fitur belum dijalankan ulang, tes data asli dilewati,
     bukan gagal."""
     if not all(p.exists() for p in BERKAS_ASLI):
         return False
@@ -710,10 +709,10 @@ class TestDataAsli(unittest.TestCase):
     """Model akhir dari data asli (salinan di folder sementara) dibandingkan dengan angka acuan.
 
     Angka yang bergantung pada fitur (konfigurasi terpilih, τ, log loss) berasal dari run ulang
-    27 November 2026 dengan fitur Kunci-1 Adendum 4 (`ACUAN_ADENDUM_4`). m_rev, m_cont, dan jumlah
+    27 November 2026 dengan 15 fitur yang berlaku (`ACUAN_RUN`). m_rev, m_cont, dan jumlah
     event tidak bergantung pada fitur, jadi tetap dibandingkan dengan hasil lama 22 November 2026."""
 
-    ACUAN_ADENDUM_4 = {("kalibrasi", "tau"): 1.0100233505643348,
+    ACUAN_RUN = {("kalibrasi", "tau"): 1.0100233505643348,
                        ("kalibrasi", "sesudah", "log_loss"): 0.9350936918240434,
                        ("dev_dalam_sampel", "log_loss"): 0.8656652260162644}
 
@@ -738,8 +737,8 @@ class TestDataAsli(unittest.TestCase):
         self.assertEqual((r["n_latih"], r["n_purged"], r["n_calib"]), (1841, 0, 227))
         self.assertEqual(r["jumlah_pohon"], 300)
 
-    def test_angka_utama_sama_dengan_acuan_adendum_4(self):
-        for jalan, b in self.ACUAN_ADENDUM_4.items():
+    def test_angka_utama_sama_dengan_acuan(self):
+        for jalan, b in self.ACUAN_RUN.items():
             a = self.recon
             for k in jalan:
                 a = a[k]

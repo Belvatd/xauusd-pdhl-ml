@@ -1,7 +1,7 @@
-"""Tes tahap 1 rekayasa fitur (Proposal v2 IV.II.5, Tabel 4.5, dan Kunci-1 Adendum 1 dan 4).
+"""Tes tahap 1 rekayasa fitur (15 fitur; docs/KETETAPAN_PENELITIAN.md §3).
 
-Port dari `Pemodelan PDH-PDL/tests/test_fitur.py`, ditambah tes guard ATR (adendum 2026-11-24) dan
-tes fitur 14-15 Adendum 4 (25 November 2026): CMF-21 bertanda d dan permutation entropy 48 return.
+Port dari `Pemodelan PDH-PDL/tests/test_fitur.py`, ditambah tes guard ATR dan
+tes fitur 14-15: CMF-21 bertanda d dan permutation entropy 48 return.
 """
 import dataclasses
 import math
@@ -101,7 +101,7 @@ class _Rekam:
 
 
 class TestChaikinMoneyFlow(unittest.TestCase):
-    """Fitur 14 (Adendum 4): d x CMF atas 21 bar terakhir sampai bar keputusan."""
+    """Fitur 14: d x CMF atas 21 bar terakhir sampai bar keputusan."""
 
     def setUp(self):
         self.bars = make_bars(4)               # 92 bar
@@ -164,7 +164,7 @@ class TestChaikinMoneyFlow(unittest.TestCase):
 
 
 class TestPermutationEntropy(unittest.TestCase):
-    """Fitur 15 (Adendum 4): permutation entropy ternormalisasi, orde 3, atas 48 log return."""
+    """Fitur 15: permutation entropy ternormalisasi, orde 3, atas 48 log return."""
 
     def setUp(self):
         self.bars = make_bars(4)
@@ -495,7 +495,7 @@ class TestPrepareDanGuardAtr(unittest.TestCase):
 
 
 class TestFiturSesuaiKunci(unittest.TestCase):
-    """Nama dan parameter fitur 13-15 di kode harus sama dengan Adendum 4 Kunci-1."""
+    """Nama dan parameter fitur 13-15 di kode harus sama dengan Kunci-1."""
 
     def test_kunci_repo_cocok(self):
         cek_kunci_fitur(KUNCI)
@@ -533,8 +533,7 @@ class TestRunFitur(unittest.TestCase):
             self.assertEqual([r["event_id"] for r in rows], [e["event_id"] for e in events])
             self.assertTrue({"f14_cmf21_d", "f15_pe48"} <= set(rows[0]))
             self.assertEqual(recon["kunci1_sha256_sesuai_manifest"],
-                             {n: KUNCI.manifest_sha256[n]
-                              for n in (kunci.FITUR_JSON, kunci.ADENDUM_FITUR_JSON)})
+                             {kunci.FITUR_JSON: KUNCI.manifest_sha256[kunci.FITUR_JSON]})
             self.assertFalse({"f14_engulfing_d", "f15_volume_relatif"} & set(rows[0]))
             self.assertTrue((paths.output / "fitur_rekonsiliasi.json").exists())
             self.assertFalse((paths.input / "features_dev.csv").exists())

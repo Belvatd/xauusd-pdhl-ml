@@ -11,8 +11,8 @@ Dokumen ini menjelaskan empat tahap pemodelan *gradient boosting* (LightGBM) di
 Rujukan pasal mengikuti *Proposal Final v2*. Rancangan lengkapnya ada di
 `Metodologi Pemodelan ML PDH-PDL.md` (di luar repo).
 
-> **Status (27 Nov 2026).** Keempat tahap sudah dijalankan ulang dengan fitur Kunci-1 Adendum 4
-> (25 Nov 2026): fitur 14 = CMF-21 bertanda *d* dan fitur 15 = *permutation entropy* 48 *return*
+> **Status (27 Nov 2026).** Keempat tahap sudah dijalankan ulang dengan 15 fitur
+> yang berlaku: fitur 14 = CMF-21 bertanda *d* dan fitur 15 = *permutation entropy* 48 *return*
 > (Bagian 3). Keluaran di `runs/tesis/model/gradient_boosting/` dan angka di Bagian 9.1 berasal dari
 > run ini. Hasil dengan fitur 14–15 lama (*engulfing*, volume relatif; 22–24 Nov 2026) menjadi
 > catatan di Bagian 9.2, dan salinan lengkapnya ada di
@@ -22,7 +22,7 @@ Rujukan pasal mengikuti *Proposal Final v2*. Rancangan lengkapnya ada di
 ## 1. Kenapa diulang dari awal
 
 Keempat tahap ini sebelumnya dihitung di folder lama `Pemodelan PDH-PDL/` (di luar repo), memakai data
-pipeline **sebelum** adendum ATR 2026-11-24. Waktu itu bar sebelum 2015-01-01 dibuang sebelum
+pipeline data **sebelum** v1.1.0. Waktu itu bar sebelum 2015-01-01 dibuang sebelum
 indikator dihitung, sehingga:
 
 - `atr14_h1` kosong pada 13 bar pertama 2015;
@@ -45,14 +45,13 @@ kode yang kini tersimpan dan teruji di repo. Hasilnya dibandingkan dengan hasil 
 Kode ini adalah **port setia** dari kode lama. Rumus fitur, aturan B1, grid LightGBM, *seed*, lipatan,
 aturan pemilihan, rentang τ, dan δ sudah dikunci di Kunci-1 (7 dan 17 Nov 2026), jadi tidak
 dirancang ulang. Tambahannya hanya pengaman (Bagian 7), struktur folder, dan tes. Satu-satunya
-perubahan rumus sesudah itu adalah fitur 14 dan 15, yang diganti lewat Adendum 4 (25 Nov 2026;
-Bagian 3).
+perubahan rumus sesudah itu adalah fitur 14 dan 15 (Bagian 3).
 
 ## 2. Alur
 
 ```mermaid
 flowchart LR
-    D["runs/tesis/data/<br/>bars, events, labels<br/>(pipeline v1.1.0)"] --> C{"Cek:<br/>manifest Kunci-1<br/>dan Adendum 4,<br/>a/b/T/k,<br/>SHA-256 masukan"}
+    D["runs/tesis/data/<br/>bars, events, labels<br/>(pipeline v1.1.0)"] --> C{"Cek:<br/>manifest Kunci-1,<br/>a/b/T/k,<br/>SHA-256 masukan"}
     C --> F["1 · fitur<br/>15 fitur point-in-time<br/>dev + calib"]
     F --> B["2 · pembanding<br/>B0, B1<br/>akhir + OOF 2019–2023"]
     F --> W["3 · walk-forward<br/>8 konfigurasi × 5 lipatan"]
@@ -99,10 +98,10 @@ berarti "menuju atau melewati level".
 | 14 | `f14_cmf21_d` | *d* · Σ MFM*i*·V*i* / Σ V*i* atas 21 bar terakhir s.d. *t*\* (termasuk *t*\*). MFM*i* = ((C*i* − L*i*) − (H*i* − C*i*)) / (H*i* − L*i*), 0 bila H*i* = L*i*. V = *tick volume*. 0 bila Σ V = 0. Rentang [−1, 1] | *t*\* |
 | 15 | `f15_pe48` | *Permutation entropy* ternormalisasi atas 48 *log return* terakhir s.d. *t*\* (49 *close*), orde 3, tunda 1 (46 pola ordinal): −Σ *p* ln *p* / ln 3!. Nilai yang sama diurutkan menurut kemunculan. Rentang [0, 1]; tidak bertanda *d* | *t*\* |
 
-Fitur 13–15 mengikuti Adendum 4 Kunci-1 (25 Nov 2026; `configs/kunci_1/ADENDUM_4.md` dan
-`kunci_1_adendum_4.json`):
+Fitur 13–15 mengikuti [KETETAPAN_PENELITIAN.md](KETETAPAN_PENELITIAN.md) §3 (parameter terbaca mesin:
+`kunci_1_fitur.json`):
 
-- f13 tetap seperti Adendum 1;
+- f13 adalah rasio *wick* penolakan;
 - f14 menggantikan `f14_engulfing_d`, dan f15 menggantikan `f15_volume_relatif`;
 - dasar pemilihannya literatur, bukan kuesioner. Kuesioner kini hanya menjadi sumber aturan B1.
 
@@ -114,7 +113,7 @@ diharapkan terjadi, karena 2015 menjadi pemanasan, dan `cek_tanpa_kosong` menghe
 terjadi.
 
 Kolom `b1_terpenuhi` = f13 ≥ θ (θ = 0,6666666667, toleransi 10⁻⁹) disimpan untuk baseline B1.
-Aturan B1 tidak diubah Adendum 4.
+Aturan B1 berasal dari `kunci_1_fitur.json`.
 
 **Bukti *point-in-time*.**
 
@@ -141,7 +140,7 @@ Keduanya dihitung dua kali:
 
 *Log loss* = −ln *p*(label), dengan peluang dipotong ke [10⁻¹⁵, 1] lalu dinormalkan ulang.
 *Purging* membuang event latih yang jendela labelnya (`label_end_session_date`) mencapai batas lipatan.
-B2 (regresi logistik) tidak dihitung, sesuai keputusan 22 Nov 2026 (menunggu Adendum 3). Hanya data
+Pembanding regresi logistik (B2) tidak dipakai. Hanya data
 dev yang dimuat.
 
 ## 5. Tahap 3: validasi walk-forward (RM-24, IV.II.4 dan IV.II.6)
@@ -165,7 +164,7 @@ Model selalu dilatih pada masa lalu dan dinilai pada tahun berikutnya (lipatan b
 | Pemilihan | rata-rata *log loss* OOF terkecil atas seluruh event 2019–2023 |
 | Seri (selisih ≤ 10⁻⁶) | pohon lebih sedikit → kedalaman lebih kecil → `min_child_samples` lebih besar |
 
-Grid dan parameter teknis dibaca dari `kunci_1_rq2.json`, lalu dicocokkan lagi dengan nilai terkunci di
+Grid dan parameter teknis dibaca dari `kunci_1_analisis.json`, lalu dicocokkan lagi dengan nilai terkunci di
 kode. Bila berbeda, proses berhenti. Probabilitas *walk-forward* tidak dikalibrasi. Selisih *log loss*
 model terpilih − B0/B1 per tahun dilaporkan secara deskriptif, bukan sebagai uji keunggulan.
 
@@ -201,8 +200,8 @@ hanya deskriptif dan tidak dipakai untuk memilih δ atau parameter lain.
 
 | Pengaman | Isi | Galat bila dilanggar |
 |---|---|---|
-| Manifest Kunci-1 | `configs/kunci_1/` = salinan byte-identik berkas Kunci-1; SHA-256 dicek terhadap `MANIFEST_KUNCI_1.json` dan `MANIFEST_KUNCI_1_ADENDUM_4.json` (yang juga mencatat hash manifest sebelumnya) | `KunciError` |
-| Fitur sesuai kunci (baru) | Nama fitur 13–15, jendela CMF (21), dan parameter *permutation entropy* (48 *return*, orde 3, tunda 1) di kode = `kunci_1_adendum_4.json`; θ B1 di adendum = `kunci_1_fitur.json`. Rumus MFM, aturan nilai seri, dan normalisasi dijaga tes unit, bukan pemeriksaan ini. SHA-256 `kunci_1_fitur.json` dan `kunci_1_adendum_4.json` dicatat di `fitur_rekonsiliasi.json` dan `model_akhir_rekonsiliasi.json` | `KunciError` |
+| Manifest Kunci-1 | SHA-256 keempat berkas parameter dicek terhadap `MANIFEST_KUNCI_1.json` | `KunciError` |
+| Fitur sesuai kunci (baru) | Nama fitur 13–15, jendela CMF (21), dan parameter *permutation entropy* (48 *return*, orde 3, tunda 1) di kode = `kunci_1_fitur.json`. Rumus MFM, aturan nilai seri, dan normalisasi dijaga tes unit, bukan pemeriksaan ini. SHA-256 `kunci_1_fitur.json` dicatat di `fitur_rekonsiliasi.json` dan `model_akhir_rekonsiliasi.json` | `KunciError` |
 | Label | a/b/T/k `configs/tesis.json` = `kunci_1.json` | `KunciError` |
 | Data masukan | SHA-256 `bars_devcalib`, `events_{dev,calib}`, `labels_{dev,calib}` = `references/tesis.json`. Acuan wajib ada, kecuali dengan `--tanpa-acuan` | `DataInputBerbeda` / `FileNotFoundError` |
 | Urutan tahap | OOF pembanding harus dihitung dari `features_dev.csv` dan `labels_dev.csv` yang sekarang (hash di `pembanding_rekonsiliasi.json`) | `ValueError` |
@@ -278,7 +277,7 @@ python3 -m unittest discover -s tests -v
 
 ## 9. Hasil dan cara membaca `bandingkan`
 
-### 9.1 Hasil run Adendum 4 (27 Nov 2026)
+### 9.1 Hasil run 27 Nov 2026 (15 fitur yang berlaku)
 
 Pipeline data dijalankan ulang lebih dulu (`19/19 OK`; event, label, dan kunci uji tidak berubah),
 lalu `semua` dengan Python 3.10.21, LightGBM 4.7.0, NumPy 2.2.6, dan SciPy 1.15.3. Data uji tidak
@@ -341,11 +340,11 @@ angka f14/f15 lama dan baru, ditambah hash manifest Kunci-1 yang kini ikut dicat
 
 ### 9.2 Hasil fitur lama (22–24 Nov 2026) sebagai acuan
 
-> Semua angka di subbagian ini dihitung dengan fitur 14–15 lama. Yang tetap sama sesudah
-> Adendum 4 hanyalah fitur f01–f13, seluruh baseline B0/B1, serta *m*rev dan *m*cont.
+> Semua angka di subbagian ini dihitung dengan fitur 14–15 lama. Yang tetap sama dengan
+> run 27 Nov hanyalah fitur f01–f13, seluruh baseline B0/B1, serta *m*rev dan *m*cont.
 
-Angka berikut berasal dari `references/gradient_boosting_lama/` (22 Nov 2026, data sebelum adendum
-ATR; LightGBM 4.7.0, NumPy 2.2.6, Python 3.10).
+Angka berikut berasal dari `references/gradient_boosting_lama/` (22 Nov 2026, pipeline data sebelum
+v1.1.0; LightGBM 4.7.0, NumPy 2.2.6, Python 3.10).
 
 **Fitur.** 1.841 event dev dan 227 calib, tanpa nilai kosong. B1 terpenuhi pada 173 event dev dan 23
 event calib. Uji pemotongan pada 4 titik: 0 beda.
@@ -407,23 +406,27 @@ Python 3.10.21, LightGBM 4.7.0, dan NumPy 2.2.6. Tidak ada status BEDA_KECIL mau
 | `walk_forward_rekonsiliasi.json` | 197 | 0 |
 | `model_akhir_rekonsiliasi.json` | 583 | 0 |
 
-Adendum ATR hanya mengubah 43 nilai f02/f12 pada 27 event dev 4 Jan – 9 Mar 2016, dan perubahannya
+Pipeline data v1.1.0 hanya mengubah 43 nilai f02/f12 pada 27 event dev 4 Jan – 9 Mar 2016, dan perubahannya
 ada di desimal ke-10 (≤ 10⁻⁹). `features_calib.csv`, kedua berkas OOF, berkas model, dan
 `model_akhir_calib.csv` byte-identik dengan hasil lama. Jadi angka 22 Nov 2026 tetap berlaku.
 
 ## 10. Yang belum di repo
 
-- Kunci-2: manifest semua ketetapan (model, τ, δ, pembanding, templat SHAP) + *commit hash*.
-- Eksekusi tunggal pada data uji dan evaluasi RO1/RO2 + SHAP.
+Kodenya sudah ada (28 Nov 2026), tetapi keduanya belum dijalankan pada `runs/tesis/`:
+
+- Kunci-2: `python -m model.gradient_boosting kunci-2` membekukan model, τ, *m*, δ, B0/B1, dan metode
+  SHAP dengan manifest SHA-256 + *commit hash* (`src/model/gradient_boosting/kunci_2.py`).
+- Eksekusi tunggal pada data uji dan evaluasi RQ1/RQ2 + SHAP: `python -m model.evaluasi_uji jalankan`.
+  Lihat [EVALUASI_DATA_UJI.md](EVALUASI_DATA_UJI.md).
 
 ## Asal kode
 
 | Modul baru | Asal (folder lama di luar repo) |
 |---|---|
-| `fitur.py`, `laporan_fitur.py` | `Pemodelan PDH-PDL/fitur.py`, `laporan_fitur.py`; f14 dan f15 baru (Adendum 4, 27 Nov 2026) |
+| `fitur.py`, `laporan_fitur.py` | `Pemodelan PDH-PDL/fitur.py`, `laporan_fitur.py`; f14 dan f15 baru (27 Nov 2026) |
 | `pembanding.py` | `Pemodelan PDH-PDL/pembanding.py` |
 | `walk_forward.py` | `Pemodelan PDH-PDL/walk_forward.py` |
 | `model_akhir.py`, `laporan_model_akhir.py` | `Pemodelan PDH-PDL/model_akhir.py` |
 | `gambar/` | Baru (24 Nov 2026); diagram reliabilitas mengikuti `gambar_reliabilitas` lama |
-| `kunci.py` | `Pemodelan PDH-PDL/common.py` (`load_kunci1_fitur`, `load_kunci1_rq2`); pemuat dan manifest Adendum 4 baru |
+| `kunci.py` | `Pemodelan PDH-PDL/common.py` (`load_kunci1_fitur`, `load_kunci1_rq2`); pemuat fitur 13–15 dan cek manifest terakhir baru |
 | `tests/test_gb_*.py` | `Pemodelan PDH-PDL/tests/test_fitur.py`, `test_pembanding.py`, `test_walk_forward.py`, `test_model_akhir.py`, `test_kunci_rq2.py` |

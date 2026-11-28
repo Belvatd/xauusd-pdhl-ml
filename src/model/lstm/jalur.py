@@ -74,7 +74,7 @@ def cek_data_input(paths, reference):
         raise DataInputBerbeda(
             f"data masukan berbeda dari acuan reproduksi: {', '.join(beda)}. Jalankan ulang "
             "`python -m pdhl_data run --config configs/<nama>.json` dengan kode pipeline versi "
-            f">= 1.1.0 (adendum ATR 2026-11-24). Versi terpasang: {pdhl_data.__version__}.")
+            f">= 1.1.0. Versi terpasang: {pdhl_data.__version__}.")
     return sha
 
 

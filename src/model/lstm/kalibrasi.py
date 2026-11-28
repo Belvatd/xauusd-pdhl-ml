@@ -2,8 +2,8 @@
 
 Memuat 5 checkpoint `.pt` + `scaler` beku dari RM-25 dalam mode `eval()` (tanpa melatih ulang
 bobot model), menghitung rata-rata *logits* 5 seed pada data kalibrasi 2024, lalu mencari satu
-skalar suhu `τ ∈ [0,05; 20,0]` memakai *golden-section search* (Kunci-1 `RENCANA_ANALISIS_RQ2.md`
-§5) yang meminimalkan *log loss* kalibrasi: `Softmax(logits / τ)`.
+skalar suhu `τ ∈ [0,05; 20,0]` memakai *golden-section search*
+(`docs/KETETAPAN_PENELITIAN.md` §5) yang meminimalkan *log loss* kalibrasi: `Softmax(logits / τ)`.
 
 Seluruh fungsi inti kalibrasi dan evaluasi reliabilitas memakai pustaka standar Python (stdlib)
 sehingga deterministik dan dapat diuji penuh tanpa PyTorch.
@@ -27,7 +27,7 @@ CALIB_PRED_COLS = [
 ]
 CATATAN = ("temperature scaling τ dicari dengan golden-section search pada rentang Kunci-1 "
            "[0,05; 20,0] di data calib 2024 tanpa melatih ulang bobot LSTM; B0 dan B1 akhir "
-           "tidak dikalibrasi (RENCANA_ANALISIS_RQ2.md §2.1); data uji tidak dimuat.")
+           "tidak dikalibrasi; data uji tidak dimuat.")
 
 
 # ---------------------------------------------------------------- matematika stdlib
@@ -105,7 +105,7 @@ def _rerata(xs):
 
 
 def brier_score(probs_list, labels):
-    """Multi-class Brier score (rentang 0..2, sesuai RENCANA_ANALISIS_RQ2.md §2.3)."""
+    """Multi-class Brier score (rentang 0..2)."""
     if not probs_list:
         return None
     total = 0.0

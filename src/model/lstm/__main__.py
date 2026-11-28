@@ -11,6 +11,8 @@ Tahap:
     verifikasi-kunci-2 audit integritas segel Kunci-2 terhadap MANIFEST_KUNCI_2_LSTM.json
     lanjutan           model-akhir -> kalibrasi -> keputusan -> kunci-2
     semua              fitur -> pembanding -> walk-forward -> model-akhir -> kalibrasi -> keputusan -> kunci-2
+    gambar             visualisasi PNG dokumentasi dari keluaran tahap di atas (butuh matplotlib dan
+                       PyTorch; tidak termasuk `semua`, tidak mengubah keluaran maupun segel Kunci-2)
 
 Sebelum tahap apa pun: berkas Kunci-1 dicek terhadap manifest, a/b/T/k konfigurasi dicek terhadap
 Kunci-1, dan SHA-256 data masukan `runs/<nama>/data/` dicek terhadap `references/<nama>.json`.
@@ -44,7 +46,7 @@ from . import (
 URUTAN_AWAL = ("fitur", "pembanding", "walk-forward")
 URUTAN_LANJUTAN = ("model-akhir", "kalibrasi", "keputusan", "kunci-2")
 URUTAN = URUTAN_AWAL + URUTAN_LANJUTAN
-TAHAP = URUTAN + ("verifikasi-kunci-2", "lanjutan", "semua")
+TAHAP = URUTAN + ("verifikasi-kunci-2", "lanjutan", "semua", "gambar")
 GALAT = (kunci.KunciError, kunci_2.Kunci2Error, jalur.DataInputBerbeda, fitur.AtrKosong,
          fitur.LookAheadError, TestDataLeak, ConfigError, FileNotFoundError,
          ModuleNotFoundError, ValueError, RuntimeError)
@@ -71,6 +73,9 @@ def _jalankan(tahap, paths, k, sumber, device, cfg_name):
         return keputusan.ringkas(keputusan.run_keputusan(paths, k, sumber))
     if tahap == "kunci-2":
         return kunci_2.ringkas(kunci_2.run_kunci_2(paths, k, sumber, cfg_name))
+    if tahap == "gambar":
+        from . import gambar      # diimpor malas: subpaket gambar tidak ikut segel Kunci-2
+        return gambar.ringkas(gambar.run_gambar(paths, k, device=device))
     return kunci_2.ringkas_verifikasi(kunci_2.verifikasi_kunci_2(paths, k, sumber))
 
 

@@ -1,14 +1,14 @@
 """Tahap 3 (RM-24): validasi walk-forward LightGBM dan pemilihan konfigurasi.
 
 Port setia dari `Pemodelan PDH-PDL/walk_forward.py`. Delapan konfigurasi LightGBM (grid Kunci-1,
-`kunci_1_rq2.json` -> `teknis.lightgbm`) dilatih pada lima lipatan walk-forward berjangkar: latih
+`kunci_1_analisis.json` -> `teknis.lightgbm`) dilatih pada lima lipatan walk-forward berjangkar: latih
 2016..y-1 (dengan purging), validasi tahun y, untuk y = 2019..2023 (Proposal v2 IV.II.4).
 Konfigurasi dengan rata-rata log loss out-of-fold (OOF) terkecil dipilih; selisih <= toleransi
 dianggap seri dan dimenangkan konfigurasi yang lebih sederhana (pohon lebih sedikit, lalu kedalaman
 lebih kecil, lalu min_child_samples lebih besar).
 
-Regresi logistik tidak lagi menjadi kandidat (keputusan 22 Nov 2026, menunggu Adendum 3), sehingga
-LightGBM menjadi model akhir berdasarkan rancangan. Probabilitas walk-forward tidak dikalibrasi.
+Konfigurasi terpilih menjadi model akhir jalur Gradient Boosting; regresi logistik bukan kandidat
+(`docs/KETETAPAN_PENELITIAN.md` §13). Probabilitas walk-forward tidak dikalibrasi.
 Prediksi OOF model terpilih dibandingkan secara deskriptif dengan OOF pembanding B0/B1 (tahap 2).
 Hanya data dev yang dimuat. Butuh lightgbm dan numpy (`pip install -e '.[model]'`).
 """
@@ -28,7 +28,7 @@ if CLASSES != ("Reversal", "Continuation", "Netral"):
     raise RuntimeError("kolom p_rev/p_cont/p_net mengandaikan urutan kelas Kunci-1")
 
 TAHUN_VALIDASI = pembanding.TAHUN_VALIDASI
-# Grid dan parameter teknis yang dikunci (Proposal v2 IV.II.6; kunci_1_rq2.json → teknis).
+# Grid dan parameter teknis yang dikunci (Proposal v2 IV.II.6; kunci_1_analisis.json → teknis).
 GRID_TERKUNCI = {"max_depth": [2, 3], "n_estimators": [100, 300], "min_child_samples": [20, 50]}
 TEKNIS_TERKUNCI = {"objective": "multiclass", "learning_rate": 0.05, "deterministic": True,
                    "num_threads": 1}
@@ -287,8 +287,8 @@ def _lingkungan():
 
 
 # ---------------------------------------------------------------- tahap
-CATATAN = ("regresi logistik tidak lagi menjadi kandidat (keputusan 22 Nov 2026, menunggu "
-           "Adendum 3); LightGBM menjadi model akhir berdasarkan rancangan.")
+CATATAN = ("Konfigurasi LightGBM terpilih menjadi model akhir jalur Gradient Boosting; regresi "
+           "logistik bukan kandidat.")
 
 
 def cek_pembanding_segar(paths, fp, lp):

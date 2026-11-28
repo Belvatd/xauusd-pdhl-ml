@@ -1,0 +1,78 @@
+{
+  "status_data_uji_saat_ditetapkan": "belum dibuka",
+  "model_dievaluasi": [
+    "GB",
+    "LSTM"
+  ],
+  "putusan": {
+    "rq1_dan_rq2": "per model, dengan kriteria yang sama",
+    "koreksi_uji_jamak_antarmodel": "tidak ada",
+    "pemilihan_model_dari_hasil_uji": "tidak ada"
+  },
+  "gb_vs_lstm": {
+    "status": "deskriptif",
+    "selisih": [
+      "log loss LSTM - GB",
+      "R bersih per event SM GB - SM LSTM pada setiap S"
+    ],
+    "kesepakatan": "matriks rekomendasi SM kedua model pada delta_utama",
+    "tafsir": "tiga arah: lebih baik, lebih buruk, tidak dapat disimpulkan",
+    "pengaruh_pada_putusan_rq": "tidak ada"
+  },
+  "pengecualian_hash_skrip_kunci_uji": {
+    "pdhl_data/events.py": {
+      "manifest": "f9d9f6a7d28032fd910a477d51d379a460cc2ee25d590097f480c343065af3c6",
+      "kini": "1c8f7196ef4597c564082643b5cb7440dc5247b4e3e60ae22404e2ccb53dfeb7"
+    }
+  },
+  "nilai_kosong": {
+    "GB": "diteruskan ke LightGBM sebagai NaN; jumlah dilaporkan; model akhir memperlakukan NaN sama dengan 0 (data latih tanpa nilai kosong)",
+    "jumlah_nilai_kosong_diharapkan": 0,
+    "LSTM": "eksekusi berhenti sebelum pelabelan; penanganannya diputuskan peneliti dan dicatat sebelum dilanjutkan",
+    "jendela_label_melewati_akhir_data": "event dikeluarkan dan jumlahnya dilaporkan (diharapkan 0)"
+  },
+  "konvensi": {
+    "desimal_berkas_beku": 10,
+    "argmax_seri": "kelas yang lebih dulu pada urutan [Reversal, Continuation, Netral]",
+    "penyebut_nol": "F1 dihitung 0; precision dan recall dilaporkan kosong",
+    "roc_auc": "satu-lawan-semua, Mann-Whitney dengan peringkat rata-rata untuk seri",
+    "pr_auc": "average precision, ambang pada setiap nilai skor berbeda; acuan = prevalensi",
+    "pembanding_pada_tabel_klasifikasi": [
+      "B0",
+      "B1"
+    ],
+    "rincian_per_level": [
+      "log_loss",
+      "brier",
+      "ece_per_kelas"
+    ],
+    "urutan_event": [
+      "decision_ts_ny",
+      "event_id"
+    ],
+    "maximum_drawdown": "penurunan terbesar R bersih kumulatif dari puncak sebelumnya, titik awal 0; pada setiap S",
+    "spread_gambar_r_kumulatif": [
+      0.0,
+      0.25
+    ],
+    "kurva_cakupan_kinerja": "setiap S pada grid",
+    "shap": "LightGBM pred_contrib atas skor mentah per kelas; ringkasan global rata-rata |SHAP| pada dev, one-hot dijumlahkan per fitur asal; ketergantungan f13 terhadap Reversal; tanpa penjelasan lokal; LSTM tidak diinterpretasi"
+  },
+  "eksekusi_tunggal": {
+    "alur_beku_per_model": "interpreter tempat model disegel; pembulatan 10 desimal berkas antara seperti tahap pemodelan; m_rev dan m_cont dari segel masing-masing",
+    "dua_jalan": "jalan pertama menyegel Kunci-2 GB, verifikasi, dan gladi tanpa membaca data uji; pembukaan hanya pada pemanggilan berikutnya dengan bendera eksplisit",
+    "gladi": {
+      "data": "kalibrasi 2024",
+      "toleransi": 1e-09,
+      "bila_gagal_atau_acuan_tidak_ada": "data uji tidak dibuka",
+      "boleh_dilewati": [
+        "interval bootstrap"
+      ]
+    },
+    "prediksi_sebelum_label": "SHA-256 prediksi dicatat di log sebelum pelabelan",
+    "evaluasi": "hanya dari berkas beku",
+    "sekali_jalan": "prediksi tidak dihitung ulang sesudah berkas beku ada; evaluasi ulang dicatat di log",
+    "pembukaan_terputus": "pengulangan hanya dengan alasan tertulis yang dicatat di log; SHA-256 prediksi harus sama dengan yang sudah tercatat",
+    "kode_dan_acuan": "src/, configs/, references/, pyproject.toml harus sudah di-commit; commit dicatat di log; pembukaan wajib memakai configs/kunci_1/ dan references/<nama>.json milik repo"
+  }
+}

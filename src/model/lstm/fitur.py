@@ -65,7 +65,7 @@ class LookAheadError(RuntimeError):
 
 
 class AtrKosong(ValueError):
-    """ATR kosong pada bar atau event: data berasal dari pipeline sebelum adendum ATR (v1.1.0)."""
+    """ATR kosong pada bar atau event: data berasal dari pipeline data sebelum v1.1.0."""
 
 
 class PointInTime:
@@ -169,7 +169,7 @@ def _atr_bar(r):
     raw = r.get("atr14_h1", "")
     if raw == "":
         raise AtrKosong(f"bar {r['bar_idx']} ({r['ts_ny']}): atr14_h1 kosong. Data ini berasal dari "
-                        "pipeline sebelum v1.1.0 (adendum ATR 2026-11-24); jalankan ulang "
+                        "pipeline data sebelum v1.1.0; jalankan ulang "
                         "`python -m pdhl_data run`.")
     atr = float(raw)
     if not (math.isfinite(atr) and atr > 0):
@@ -246,7 +246,7 @@ def _same(a, b):
 def _atr_harian(e):
     if e.get("atr14_d_prev", "") == "":
         raise AtrKosong(f"{e['event_id']}: atr14_d_prev kosong. Data ini berasal dari pipeline "
-                        "sebelum v1.1.0 (adendum ATR 2026-11-24).")
+                        "sebelum v1.1.0.")
     atr_d = _num(e, "atr14_d_prev")
     if atr_d <= 0:
         raise ValueError(f"{e['event_id']}: atr14_d_prev harus > 0, didapat {atr_d}")

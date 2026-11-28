@@ -170,7 +170,6 @@ def _bangun_param_beku(cfg_name, kunci, rantai, sumber):
         "pembanding_akhir_dev": pb["akhir"],
         "lingkungan": dict(ma["lingkungan"]),
         "versi_pdhl_data": sumber.get("versi_pdhl_data"),
-        "commit": sumber.get("commit"),
     }
 
 
