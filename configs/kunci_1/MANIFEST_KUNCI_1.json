@@ -1,11 +1,10 @@
 {
-  "dibuat_utc": "2026-11-17T16:20:55+00:00",
-  "keterangan": "Kunci-1 lengkap (parameter label, fitur tambahan, B1, rencana RQ2). Perubahan sesudah ini hanya sebagai adendum bertanggal; manifest baru ditulis berdampingan, yang lama tidak ditimpa.",
+  "dibuat_utc": "2026-11-28T17:23:32+00:00",
+  "keterangan": "Kunci-1: parameter label, fitur, analisis, dan eksekusi tunggal yang ditetapkan sebelum data uji dibuka (docs/KETETAPAN_PENELITIAN.md). Naskah bertanggal sebelumnya tersimpan di riwayat git, tag kunci-1-arsip-2026-11-28.",
   "sha256": {
-    "kunci_1.json": "79312eb3c948c51f97350c539e140d888e2f71498ec03f863241e5687449b810",
-    "kunci_1_fitur.json": "a7fe1cb503a6763aba31eab1f9ef485121e99dbaa309fc6b9dd27b16b6559cac",
-    "kunci_1_rq2.json": "86e4f38c0a2d9c0d2e09fc157d15d4ea29c283006ae6afd1dee0e026970a8b15",
-    "KUNCI-1_parameter_label.md": "73f6c7e1445828ce0f648bffba09018576278aed96faabb0b0ebe1b4e7ecb56a",
-    "RENCANA_ANALISIS_RQ2.md": "82289f6e890b8fc8b84378795dee57e78a260ff4f76b4974bdfd83cba944aed7"
+    "kunci_1.json": "b32265516d0a290cec2f8cc66b333968e44323f17d1d525b41e0e0aec6c9d069",
+    "kunci_1_fitur.json": "e3586f35d9b5689b15203c0216df5c18e2b0b2fbcf064d3df6acb360ca1f11e4",
+    "kunci_1_analisis.json": "dbc591eb20bb57f4f5782b2393f761587dcd40ad370da008566088e9b7494250",
+    "kunci_1_eksekusi.json": "74df083eca704e2e2dac01ff47886b1b31b22196344ee2643223c5b05f5f6554"
   }
 }

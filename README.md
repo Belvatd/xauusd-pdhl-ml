@@ -110,10 +110,10 @@ PYTHONPATH=src python3 -m model.gradient_boosting semua --config configs/tesis.j
 ```
 
 - Parameter dibaca dari salinan Kunci-1 di `configs/kunci_1/`, yang dicek terhadap manifest SHA-256
-  (manifest dasar dan manifest terakhir arsip).
+  (`MANIFEST_KUNCI_1.json`).
 - Fitur 13–15: f13 *wick* penolakan, f14 CMF-21 bertanda
   *d*, dan f15 *permutation entropy* 48 *return*. Kode menolak berjalan bila nama atau jendela
-  fitur berbeda dari `kunci_1_adendum_4.json`.
+  fitur berbeda dari `kunci_1_fitur.json`.
 - Data masukan dicek terhadap `references/tesis.json`.
 - Bar tanpa `atr14_h1` atau event tanpa `atr14_d_prev` langsung ditolak (data pipeline < 1.1.0).
 - Tahap fitur dan baseline hanya memakai stdlib; LightGBM hanya dibutuhkan tahap *walk-forward* dan
@@ -189,7 +189,7 @@ PYTHONPATH=src .venv/bin/python -m model.evaluasi_uji jalankan --config configs/
 PYTHONPATH=src .venv/bin/python -m model.evaluasi_uji jalankan --config configs/tesis.json --buka-data-uji
 ```
 
-- Syarat: `src/` dan `configs/` sudah di-*commit*, arsip Kunci-1 dan kedua Kunci-2 cocok dengan
+- Syarat: `src/` dan `configs/` sudah di-*commit*, Kunci-1 dan kedua Kunci-2 cocok dengan
   manifestnya, dan gladi mereproduksi artefak tahap pemodelan.
 - Keluaran di `runs/tesis/eksekusi_uji/`: `beku/` (prediksi beku hanya-baca), `evaluasi/`
   (`laporan_evaluasi_uji.md`, rekonsiliasi, gambar), `gladi/`, dan `log_pembukaan.jsonl`.
@@ -201,8 +201,9 @@ PYTHONPATH=src .venv/bin/python -m model.evaluasi_uji jalankan --config configs/
 ## Ketetapan penelitian
 
 Semua ketetapan yang berlaku (RQ, label, fitur, pembanding, kriteria, bootstrap, protokol eksekusi)
-ada di satu dokumen: [docs/KETETAPAN_PENELITIAN.md](docs/KETETAPAN_PENELITIAN.md). Naskah bertanggal di
-`configs/kunci_1/` adalah arsip praregistrasi ber-hash dan tidak perlu dibaca untuk memahami kode.
+ada di satu dokumen: [docs/KETETAPAN_PENELITIAN.md](docs/KETETAPAN_PENELITIAN.md). Angkanya dibaca kode
+dari empat berkas di `configs/kunci_1/` (label, fitur, analisis, eksekusi), yang dijaga satu manifest
+SHA-256. Naskah bertanggal sebelum penggabungan ada di riwayat git, tag `kunci-1-arsip-2026-11-28`.
 
 ## Aturan data uji
 

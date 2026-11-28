@@ -1,11 +1,10 @@
 """Protokol pembukaan data uji: rantai verifikasi dan penerbit izin baca `kunci_uji/`.
 
-Urutan yang wajib lolos sebelum data uji boleh dibaca (docs/KETETAPAN_PENELITIAN.md §11; `configs/<nama>.json`
--> lock.aturan; README `kunci_uji/`):
+Urutan yang wajib lolos sebelum data uji boleh dibaca (docs/KETETAPAN_PENELITIAN.md §11;
+`configs/<nama>.json` -> lock.aturan; README `kunci_uji/`):
 
-1. `cek_rantai_kunci_1`  setiap manifest arsip Kunci-1 cocok dengan berkasnya dan saling
-                         mencatat hash manifest sebelumnya.
-2. `cek_git`             kode `src/` dan `configs/` sudah di-commit (commit dicatat di log).
+1. `cek_kunci_1`         keempat berkas parameter Kunci-1 cocok dengan manifestnya.
+2. `cek_git`             kode, Kunci-1, dan acuan sudah di-commit (commit dicatat di log).
 3. `cek_segel`           Kunci-2 GB dan LSTM utuh; label, δ, dan peluang B0/B1 kedua segel sama.
 4. `cek_kunci_uji`       SHA-256 ketiga berkas uji cocok dengan manifest kunci uji dan acuan
                          reproduksi. Hanya byte yang di-hash; isinya tidak diurai.
@@ -24,10 +23,9 @@ from pdhl_data import common, split
 from ..gradient_boosting import kunci_2 as gb_k2
 from ..lstm import kunci_2 as lstm_k2
 
-MANIFEST_DASAR = "MANIFEST_KUNCI_1.json"
-MANIFEST_LANJUTAN = ("MANIFEST_KUNCI_1_ADENDUM_3.json", "MANIFEST_KUNCI_1_ADENDUM_4.json",
-                    "MANIFEST_KUNCI_1_ADENDUM_5.json")
-EKSEKUSI_JSON = "kunci_1_adendum_5.json"
+MANIFEST_KUNCI_1 = "MANIFEST_KUNCI_1.json"
+EKSEKUSI_JSON = "kunci_1_eksekusi.json"
+BERKAS_KUNCI_1 = ("kunci_1.json", "kunci_1_fitur.json", "kunci_1_analisis.json", EKSEKUSI_JSON)
 BERKAS_UJI = ("events_test.csv", "bars_test.csv", "sessions_test.csv")
 MODEL = ("GB", "LSTM")
 TOL_M = 1e-12            # m_rev/m_cont kedua segel dihitung di Python berbeda (bit terakhir sum())
@@ -70,18 +68,13 @@ def _beda_hash(folder, harapan):
     return beda
 
 
-# ---------------------------------------------------------------- 1. arsip Kunci-1
+# ---------------------------------------------------------------- 1. Kunci-1
 def muat_ketetapan_eksekusi(path):
-    """Ketetapan eksekusi terbaca mesin (`kunci_1_adendum_5.json`); menolak isi tidak lengkap."""
+    """Ketetapan eksekusi terbaca mesin (`kunci_1_eksekusi.json`); menolak isi tidak lengkap."""
     raw = _json(path)
-    boot, kon = raw.get("bootstrap", {}), raw.get("konvensi", {})
+    kon = raw.get("konvensi", {})
     cek = {
-        "nomor berkas harus 5": raw.get("adendum") == 5,
         "model_dievaluasi harus [GB, LSTM]": tuple(raw.get("model_dievaluasi", ())) == MODEL,
-        "bootstrap.pembangkit harus random.Random": boot.get("pembangkit") == "random.Random",
-        "bootstrap.tingkat_sensitivitas harus di antara 0 dan 1":
-            isinstance(boot.get("tingkat_sensitivitas"), float)
-            and 0 < boot["tingkat_sensitivitas"] < 1,
         "pengecualian_hash_skrip_kunci_uji harus objek":
             isinstance(raw.get("pengecualian_hash_skrip_kunci_uji"), dict),
         "konvensi.spread_gambar_r_kumulatif harus daftar angka":
@@ -95,62 +88,42 @@ def muat_ketetapan_eksekusi(path):
     return raw
 
 
-def cek_rantai_kunci_1(kunci_dir):
-    """Manifest dasar dan setiap manifest lanjutan harus cocok dengan berkas dan manifest sebelumnya.
+def cek_kunci_1(kunci_dir):
+    """Manifest Kunci-1 harus mencatat tepat keempat berkas parameter, dengan hash yang cocok.
 
     Mengembalikan {"manifest": {nama manifest: sha}, "berkas": {nama berkas: sha},
     "ketetapan": ketetapan eksekusi}."""
     kunci_dir = Path(kunci_dir)
-    dasar = _json(kunci_dir / MANIFEST_DASAR).get("sha256") or {}
-    beda = _beda_hash(kunci_dir, dasar)
-    if not dasar or beda:
-        raise ProtokolError(f"berkas Kunci-1 berbeda dari {MANIFEST_DASAR}: {', '.join(beda) or '-'}")
-    berkas, sebelumnya = dict(dasar), [MANIFEST_DASAR]
-    for nama in MANIFEST_LANJUTAN:
-        raw = _json(kunci_dir / nama)
-        sha, lama = raw.get("sha256") or {}, raw.get("manifest_sebelumnya") or {}
-        if set(lama) != set(sebelumnya):
-            raise ProtokolError(f"{nama}: manifest_sebelumnya harus memuat tepat "
-                                f"{', '.join(sebelumnya)}")
-        if not set(berkas) <= set(sha):
-            raise ProtokolError(f"{nama}: tidak mencatat ulang seluruh berkas manifest sebelumnya")
-        if any(sha[n] != h for n, h in berkas.items()):
-            raise ProtokolError(f"{nama}: hash berkas lama berbeda dari manifest sebelumnya")
-        beda = _beda_hash(kunci_dir, sha) + _beda_hash(kunci_dir, lama)
-        if beda:
-            raise ProtokolError(f"berkas Kunci-1 berbeda dari {nama}: {', '.join(beda)}. Perubahan "
-                                "arsip Kunci-1 tidak boleh diubah.")
-        berkas, sebelumnya = dict(sha), sebelumnya + [nama]
-    if EKSEKUSI_JSON not in berkas:
-        raise ProtokolError(f"{MANIFEST_LANJUTAN[-1]}: {EKSEKUSI_JSON} tidak tercatat")
-    return {"manifest": {n: common.sha256_file(kunci_dir / n) for n in sebelumnya},
-            "berkas": berkas, "ketetapan": muat_ketetapan_eksekusi(kunci_dir / EKSEKUSI_JSON)}
-
-
-def tulis_manifest_terakhir(kunci_dir, dibuat_utc):
-    """Tulis manifest terakhir arsip Kunci-1 dari isi naskah terakhir yang sekarang.
-
-    Manifest sebelumnya harus cocok lebih dulu. Dipanggil lewat tahap `segel-ketetapan`,
-    yang menolak bila Kunci-2 GB sudah disegel atau data uji sudah dibuka."""
-    kunci_dir = Path(kunci_dir)
-    sebelumnya = [MANIFEST_DASAR, *MANIFEST_LANJUTAN[:-1]]
-    lama = _json(kunci_dir / sebelumnya[-1])["sha256"]
-    beda = _beda_hash(kunci_dir, lama)
+    berkas = _json(kunci_dir / MANIFEST_KUNCI_1).get("sha256") or {}
+    if set(berkas) != set(BERKAS_KUNCI_1):
+        raise ProtokolError(f"{MANIFEST_KUNCI_1} harus mencatat tepat {', '.join(BERKAS_KUNCI_1)}")
+    beda = _beda_hash(kunci_dir, berkas)
     if beda:
-        raise ProtokolError(f"berkas Kunci-1 berbeda dari {sebelumnya[-1]}: {', '.join(beda)}")
+        raise ProtokolError(f"berkas Kunci-1 berbeda dari {MANIFEST_KUNCI_1}: {', '.join(beda)}. "
+                            "Berkas Kunci-1 tidak boleh diubah.")
+    return {"manifest": {MANIFEST_KUNCI_1: common.sha256_file(kunci_dir / MANIFEST_KUNCI_1)},
+            "berkas": dict(berkas),
+            "ketetapan": muat_ketetapan_eksekusi(kunci_dir / EKSEKUSI_JSON)}
+
+
+def tulis_manifest_kunci_1(kunci_dir, dibuat_utc):
+    """Tulis `MANIFEST_KUNCI_1.json` dari isi keempat berkas parameter yang sekarang.
+
+    Dipanggil lewat tahap `segel-ketetapan`, yang menolak bila Kunci-2 GB sudah disegel atau data
+    uji sudah dibuka."""
+    kunci_dir = Path(kunci_dir)
+    hilang = [n for n in BERKAS_KUNCI_1 if not (kunci_dir / n).exists()]
+    if hilang:
+        raise ProtokolError(f"berkas Kunci-1 tidak ada: {', '.join(hilang)}")
     muat_ketetapan_eksekusi(kunci_dir / EKSEKUSI_JSON)
     manifest = {
         "dibuat_utc": dibuat_utc,
-        "keterangan": "Kunci-1 Adendum 5 (28 Nov 2026): GB dan LSTM sama-sama dievaluasi pada data "
-                      "uji (ADENDUM_3.md 2.7 dicabut); rincian bootstrap, konvensi metrik pendukung, "
-                      "dan pelaksanaan eksekusi tunggal. Manifest lama tidak ditimpa; sembilan "
-                      "berkas sebelumnya tidak berubah (hash sama dengan "
-                      "MANIFEST_KUNCI_1_ADENDUM_4.json).",
-        "manifest_sebelumnya": {n: common.sha256_file(kunci_dir / n) for n in sebelumnya},
-        "sha256": {**lama, **{n: common.sha256_file(kunci_dir / n)
-                              for n in ("ADENDUM_5.md", EKSEKUSI_JSON)}},
+        "keterangan": "Kunci-1: parameter label, fitur, analisis, dan eksekusi tunggal yang "
+                      "ditetapkan sebelum data uji dibuka (docs/KETETAPAN_PENELITIAN.md). Naskah "
+                      "bertanggal sebelumnya tersimpan di riwayat git, tag kunci-1-arsip-2026-11-28.",
+        "sha256": {n: common.sha256_file(kunci_dir / n) for n in BERKAS_KUNCI_1},
     }
-    path = kunci_dir / MANIFEST_LANJUTAN[-1]
+    path = kunci_dir / MANIFEST_KUNCI_1
     sementara = path.with_name(path.name + ".tmp")
     sementara.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     os.replace(sementara, path)

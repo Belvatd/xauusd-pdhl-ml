@@ -1,0 +1,136 @@
+{
+  "kelas": [
+    "Reversal",
+    "Continuation",
+    "Netral"
+  ],
+  "rq1": {
+    "metrik_utama": "log_loss",
+    "log_basis": "e",
+    "clip_probabilitas": 1e-15,
+    "pembanding": [
+      "B0",
+      "B1"
+    ],
+    "B1_laplace_bila_sel_kosong": 1,
+    "ece_bin": 10,
+    "kriteria": "batas_atas_IK95 < 0 untuk B0 dan B1"
+  },
+  "rq2": {
+    "strategi": {
+      "SM": "aturan keputusan model pada delta_utama",
+      "S0": "semua sentuhan sebagai reversal",
+      "S1": "reversal bila f13_wick_penolakan >= theta B1, selain itu abstain"
+    },
+    "delta_utama": 0.1,
+    "delta_grid": [
+      0.0,
+      0.1,
+      0.2,
+      0.3
+    ],
+    "spread_usd": [
+      0.0,
+      0.15,
+      0.25,
+      0.35,
+      0.5,
+      1.0
+    ],
+    "koefisien_biaya_R": {
+      "Reversal": "1 / (b * ATR_event)",
+      "Continuation": "1 / (a * ATR_event)",
+      "Abstain": 0
+    },
+    "selisih": [
+      "SM-S0",
+      "SM-S1"
+    ],
+    "kriteria": "batas_bawah_IK95 > 0 untuk SM-S0 dan SM-S1 pada spread itu"
+  },
+  "bootstrap": {
+    "klaster": "week_start",
+    "n": 2000,
+    "seed": 20261117,
+    "interval": "persentil",
+    "tingkat": 0.95,
+    "tingkat_sensitivitas": 0.975,
+    "minggu": "Senin dari session_date; minggu diurutkan naik",
+    "pembangkit": "random.Random",
+    "tarikan": "ulangan berurutan; setiap ulangan n_minggu kali randrange(n_minggu)",
+    "indeks_bersama": "satu matriks untuk kedua model, D0, D1, semua selisih R bersih pada semua S, dan selisih GB vs LSTM",
+    "kuantil": "persentil, interpolasi linear",
+    "penjumlahan": "math.fsum"
+  },
+  "teknis": {
+    "seed_model": 20261119,
+    "lightgbm": {
+      "objective": "multiclass",
+      "learning_rate": 0.05,
+      "max_depth": [
+        2,
+        3
+      ],
+      "n_estimators": [
+        100,
+        300
+      ],
+      "min_child_samples": [
+        20,
+        50
+      ],
+      "deterministic": true,
+      "num_threads": 1
+    },
+    "toleransi_seri_logloss": 1e-06,
+    "temperature_rentang": [
+      0.05,
+      20.0
+    ]
+  },
+  "ditunda": {
+    "sensitivitas_label": {
+      "a": [
+        1.5,
+        2.0,
+        3.0
+      ],
+      "b": [
+        1.0
+      ],
+      "T": [
+        4,
+        8,
+        12
+      ]
+    },
+    "pembanding_responden": {
+      "pengisi": 11,
+      "lolos": 9,
+      "b_median": 1.0,
+      "b_iqr": [
+        0.9375,
+        1.625
+      ],
+      "b_n": 8,
+      "a_median": 3.0,
+      "a_iqr": [
+        2.75,
+        3.0
+      ],
+      "a_n": 8,
+      "rasio_a_b_median": 2.0,
+      "T_median": "±2 jam",
+      "T_q1": "±2 jam",
+      "T_q3": "Lebih dari 1 hari / tanpa batas",
+      "k_modus": 0,
+      "k_distribusi": {
+        "0": 7,
+        "1": 1,
+        "2": 1
+      },
+      "proporsi_tf_kecil": 0.5556,
+      "proporsi_saat_menyentuh": 0.0
+    }
+  }
+}

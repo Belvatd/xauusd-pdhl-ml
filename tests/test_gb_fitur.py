@@ -533,8 +533,7 @@ class TestRunFitur(unittest.TestCase):
             self.assertEqual([r["event_id"] for r in rows], [e["event_id"] for e in events])
             self.assertTrue({"f14_cmf21_d", "f15_pe48"} <= set(rows[0]))
             self.assertEqual(recon["kunci1_sha256_sesuai_manifest"],
-                             {n: KUNCI.manifest_sha256[n]
-                              for n in (kunci.FITUR_JSON, kunci.FITUR_TAMBAHAN_JSON)})
+                             {kunci.FITUR_JSON: KUNCI.manifest_sha256[kunci.FITUR_JSON]})
             self.assertFalse({"f14_engulfing_d", "f15_volume_relatif"} & set(rows[0]))
             self.assertTrue((paths.output / "fitur_rekonsiliasi.json").exists())
             self.assertFalse((paths.input / "features_dev.csv").exists())

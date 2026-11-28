@@ -29,7 +29,7 @@ from pdhl_data.pipeline import run_paths  # noqa: E402
 KUNCI_DIR = ROOT / "configs" / "kunci_1"
 CFG = load_config(ROOT / "configs" / "tesis.json")
 GIT = {"commit": "c0ffee", "ada_perubahan_belum_commit": False}
-PRM = evaluasi.muat_param(KUNCI_DIR, protokol.cek_rantai_kunci_1(KUNCI_DIR)["ketetapan"])
+PRM = evaluasi.muat_param(KUNCI_DIR, protokol.cek_kunci_1(KUNCI_DIR)["ketetapan"])
 
 
 def bersihkan(root):
@@ -87,6 +87,7 @@ class TestEvaluasiHitungTangan(unittest.TestCase):
         self.assertEqual(h["deskriptif"]["n_netral"], 1)
         self.assertEqual(h["deskriptif"]["per_level"], {"PDH": 3, "PDL": 1})
         self.assertEqual(h["parameter"]["bootstrap"]["n"], 2000)
+        self.assertEqual(h["parameter"]["bootstrap"]["tingkat_sensitivitas"], 0.975)
 
     def test_log_loss_dan_selisih(self):
         gb = self.h["rq1"]["model"]["GB"]
@@ -582,13 +583,13 @@ class TestCli(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             kunci = Path(tmp) / "kunci_1"
             shutil.copytree(KUNCI_DIR, kunci)
-            sebelum = (kunci / protokol.MANIFEST_LANJUTAN[-1]).read_text()
+            sebelum = (kunci / protokol.MANIFEST_KUNCI_1).read_text()
             (Path(tmp) / "tesis" / "model" / "gradient_boosting" / "kunci_2").mkdir(parents=True)
             args = ["segel-ketetapan", "--config", str(ROOT / "configs" / "tesis.json"),
                     "--runs-dir", tmp, "--kunci-dir", str(kunci)]
             with mock.patch("sys.stderr", io.StringIO()):
                 self.assertEqual(utama.main(args), 1)
-            self.assertEqual((kunci / protokol.MANIFEST_LANJUTAN[-1]).read_text(), sebelum)
+            self.assertEqual((kunci / protokol.MANIFEST_KUNCI_1).read_text(), sebelum)
 
 
 RUNS_GLADI = os.environ.get("PDHL_RUNS_GLADI")

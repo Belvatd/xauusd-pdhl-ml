@@ -16,7 +16,7 @@ from pdhl_data.common import CLASSES
 MANIFEST = "MANIFEST_KUNCI_1.json"
 LABEL_JSON = "kunci_1.json"
 FITUR_JSON = "kunci_1_fitur.json"
-RQ2_JSON = "kunci_1_rq2.json"
+ANALISIS_JSON = "kunci_1_analisis.json"
 LABEL_KEYS = ("a", "b", "T", "k")
 FITUR_DASAR = 12
 MAKS_TAMBAHAN = 3
@@ -91,7 +91,7 @@ def cek_manifest(kunci_dir):
     expected = _baca_json(kunci_dir / MANIFEST).get("sha256")
     if not isinstance(expected, dict) or not expected:
         raise KunciError(f"{kunci_dir / MANIFEST}: bagian sha256 kosong")
-    tanpa_hash = [n for n in (LABEL_JSON, FITUR_JSON, RQ2_JSON) if n not in expected]
+    tanpa_hash = [n for n in (LABEL_JSON, FITUR_JSON, ANALISIS_JSON) if n not in expected]
     if tanpa_hash:
         raise KunciError(f"{kunci_dir / MANIFEST}: berkas yang dimuat tidak tercatat di manifest: "
                          f"{', '.join(tanpa_hash)}")
@@ -104,7 +104,7 @@ def cek_manifest(kunci_dir):
             beda.append(name)
     if beda:
         raise KunciError(f"berkas Kunci-1 berbeda dari {MANIFEST}: {', '.join(beda)}. "
-                         "Berkas arsip Kunci-1 tidak boleh diubah.")
+                         "Berkas Kunci-1 tidak boleh diubah.")
     return dict(expected)
 
 
@@ -121,12 +121,12 @@ def load_fitur(path):
     return raw
 
 
-def load_rq2(path):
-    """Parameter analisis dari `kunci_1_rq2.json`; nilai inti dicek terhadap ketetapan."""
+def load_analisis(path):
+    """Parameter analisis dari `kunci_1_analisis.json`; nilai inti dicek terhadap ketetapan."""
     raw = _baca_json(path)
-    rq21, rq22, sup = raw.get("rq2_1", {}), raw.get("rq2_2", {}), raw.get("pendukung", {})
+    rq21, sup = raw.get("rq1", {}), raw.get("rq2", {})
     teknis = raw.get("teknis", {})
-    boot = rq21.get("bootstrap", {})
+    boot = raw.get("bootstrap", {})
     clip, laplace = rq21.get("clip_probabilitas"), rq21.get("B1_laplace_bila_sel_kosong")
     ece_bin = rq21.get("ece_bin")
     tol = teknis.get("toleransi_seri_logloss")
@@ -137,8 +137,6 @@ def load_rq2(path):
         "kelas harus [Reversal, Continuation, Netral]": tuple(raw.get("kelas", ())) == CLASSES,
         "bootstrap harus 2.000 ulangan klaster week_start":
             boot.get("n") == 2000 and boot.get("klaster") == "week_start",
-        "K plasebo harus 1.000": rq22.get("K") == 1000,
-        "SS plasebo harus 20 set": rq22.get("ss_jumlah_set") == 20,
         "delta_utama harus 0,1 dan ada di delta_grid":
             sup.get("delta_utama") == 0.1 and isinstance(delta_grid, list)
             and all(_angka(d) and d >= 0 for d in delta_grid) and 0.1 in delta_grid,
@@ -175,9 +173,9 @@ def muat_kunci(cfg, kunci_dir):
     label = _baca_json(kunci_dir / LABEL_JSON)
     cek_label(cfg["label"], label)
     fitur = load_fitur(kunci_dir / FITUR_JSON)
-    rq2 = load_rq2(kunci_dir / RQ2_JSON)
-    rq21 = rq2["rq2_1"]
-    sup = rq2["pendukung"]
+    rq2 = load_analisis(kunci_dir / ANALISIS_JSON)
+    rq21 = rq2["rq1"]
+    sup = rq2["rq2"]
     seed_dasar = int(rq2["teknis"]["seed_model"])
     t_lo, t_hi = rq2["teknis"]["temperature_rentang"]
     return Kunci(

@@ -29,11 +29,13 @@ def ubah_json(path, mutate):
     path.write_text(json.dumps(raw))
 
 
+BERKAS = {"kunci_1.json", "kunci_1_fitur.json", "kunci_1_analisis.json", "kunci_1_eksekusi.json"}
+
+
 class TestKunciRepo(unittest.TestCase):
     def test_salinan_repo_cocok_dengan_manifest(self):
-        sha = kunci.cek_manifest(KUNCI_DIR)
-        self.assertEqual(set(sha), {"kunci_1.json", "kunci_1_fitur.json", "kunci_1_rq2.json",
-                                    "KUNCI-1_parameter_label.md", "RENCANA_ANALISIS_RQ2.md"})
+        self.assertEqual(set(kunci.cek_manifest(KUNCI_DIR)), BERKAS)
+        self.assertEqual({p.name for p in KUNCI_DIR.iterdir()}, BERKAS | {kunci.MANIFEST})
 
     def test_muat_kunci_nilai_terkunci(self):
         k = kunci.muat_kunci(CFG, KUNCI_DIR)
@@ -49,14 +51,6 @@ class TestKunciRepo(unittest.TestCase):
     def test_kunci_dir_bawaan_di_samping_config(self):
         self.assertEqual(kunci.kunci_dir_bawaan(ROOT / "configs" / "tesis.json"), KUNCI_DIR)
 
-    def test_manifest_terakhir_mencakup_seluruh_berkas_arsip(self):
-        sha = kunci.cek_manifest_terakhir(KUNCI_DIR)
-        self.assertEqual(set(sha), {"kunci_1.json", "kunci_1_fitur.json", "kunci_1_rq2.json",
-                                    "KUNCI-1_parameter_label.md", "RENCANA_ANALISIS_RQ2.md",
-                                    "ADENDUM_3.md", "kunci_1_adendum_3.json",
-                                    "ADENDUM_4.md", "kunci_1_adendum_4.json",
-                                    "ADENDUM_5.md", "kunci_1_adendum_5.json"})
-
     def test_muat_kunci_fitur_tambahan(self):
         k = kunci.muat_kunci(CFG, KUNCI_DIR)
         f13, f14, f15 = k.fitur_tambahan
@@ -65,66 +59,42 @@ class TestKunciRepo(unittest.TestCase):
         self.assertEqual((f14["jendela_bar"], f14["bertanda_d"]), (21, True))
         self.assertEqual((f15["jendela_return"], f15["orde_m"], f15["tunda"], f15["bertanda_d"]),
                          (48, 3, 1, False))
-        self.assertEqual(len(k.manifest_sha256), 11)
-        self.assertEqual(k.manifest_sha256[kunci.FITUR_TAMBAHAN_JSON],
-                         common.sha256_file(KUNCI_DIR / kunci.FITUR_TAMBAHAN_JSON))
+        self.assertEqual(set(k.manifest_sha256), BERKAS)
+        self.assertEqual(k.manifest_sha256[kunci.FITUR_JSON],
+                         common.sha256_file(KUNCI_DIR / kunci.FITUR_JSON))
         self.assertAlmostEqual(k.theta, 2 / 3, places=9)              # aturan B1
 
 
-class TestFiturTambahanRusak(unittest.TestCase):
-    """Berkas fitur 13-15 hanya dipakai bila rantai manifest arsipnya utuh."""
-
-    def _ditolak(self, rusak, fungsi=None):
+class TestFiturRusak(unittest.TestCase):
+    def test_berkas_fitur_diubah_ditolak(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = salin_kunci(tmp)
-            rusak(d)
+            ubah_json(d / kunci.FITUR_JSON, lambda r: r["fitur_tambahan"][1].update(jendela_bar=14))
             with self.assertRaises(kunci.KunciError):
-                (fungsi or (lambda p: kunci.muat_kunci(CFG, p)))(d)
+                kunci.muat_kunci(CFG, d)
 
-    def test_berkas_fitur_tambahan_diubah_ditolak(self):
-        self._ditolak(lambda d: ubah_json(d / kunci.FITUR_TAMBAHAN_JSON,
-                                          lambda r: r["fitur_tambahan"][1].update(jendela_bar=14)))
-
-    def test_manifest_terakhir_hilang_ditolak(self):
-        self._ditolak(lambda d: (d / kunci.MANIFEST_TERAKHIR).unlink())
-
-    def test_manifest_sebelumnya_berubah_ditolak(self):
-        def rusak(d):
-            p = d / "MANIFEST_KUNCI_1_ADENDUM_3.json"
-            p.write_text(p.read_text() + "\n")
-        self._ditolak(rusak, kunci.cek_manifest_terakhir)
-
-    def test_manifest_terakhir_tanpa_berkas_fitur_ditolak(self):
-        self._ditolak(lambda d: ubah_json(d / kunci.MANIFEST_TERAKHIR,
-                                          lambda r: r["sha256"].pop(kunci.FITUR_TAMBAHAN_JSON)),
-                      kunci.cek_manifest_terakhir)
-
-    def test_manifest_terakhir_tanpa_rantai_ke_manifest_dasar_ditolak(self):
-        self._ditolak(lambda d: ubah_json(d / kunci.MANIFEST_TERAKHIR,
-                                          lambda r: r["manifest_sebelumnya"].pop(kunci.MANIFEST)),
-                      kunci.cek_manifest_terakhir)
-
-    def test_isi_berkas_fitur_tambahan_tidak_valid_ditolak(self):
+    def test_isi_berkas_fitur_tidak_valid_ditolak(self):
         rusak = {
-            "nomor_berkas": lambda r: r.update(adendum=5),
             "nomor_fitur": lambda r: r["fitur_tambahan"][0].update(no=12),
             "nama_kosong": lambda r: r["fitur_tambahan"][2].update(nama=""),
             "jumlah_fitur": lambda r: r.update(jumlah_fitur_akhir=14),
             "kurang_satu": lambda r: r["fitur_tambahan"].pop(),
             "bukan_daftar": lambda r: r.update(fitur_tambahan=None),
-            "theta_beda": lambda r: r["B1"].update(theta=0.5),
+            "theta_di_luar_rentang": lambda r: r["B1"].update(theta=1.5),
+            "tanpa_b1": lambda r: r.pop("B1"),
         }
         for nama, mutate in rusak.items():
             with self.subTest(nama), tempfile.TemporaryDirectory() as tmp:
-                p = Path(tmp) / "fitur_tambahan.json"
-                p.write_text((KUNCI_DIR / kunci.FITUR_TAMBAHAN_JSON).read_text())
+                p = Path(tmp) / "fitur.json"
+                p.write_text((KUNCI_DIR / kunci.FITUR_JSON).read_text())
                 ubah_json(p, mutate)
                 with self.assertRaises(kunci.KunciError):
-                    kunci.load_fitur_tambahan(p, 0.6666666667)
+                    kunci.load_fitur(p)
 
-    def test_isi_berkas_fitur_tambahan_repo_valid(self):
-        raw = kunci.load_fitur_tambahan(KUNCI_DIR / kunci.FITUR_TAMBAHAN_JSON, 0.6666666667)
+    def test_isi_berkas_fitur_repo_valid(self):
+        raw = kunci.load_fitur(KUNCI_DIR / kunci.FITUR_JSON)
         self.assertEqual(raw["jumlah_fitur_akhir"], 15)
+        self.assertEqual(raw["B1"]["theta"], 0.6666666667)
 
 
 class TestKunciRusak(unittest.TestCase):
@@ -138,14 +108,21 @@ class TestKunciRusak(unittest.TestCase):
     def test_berkas_hilang_ditolak(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = salin_kunci(tmp)
-            (d / "RENCANA_ANALISIS_RQ2.md").unlink()
+            (d / "kunci_1_eksekusi.json").unlink()
             with self.assertRaises(kunci.KunciError):
                 kunci.cek_manifest(d)
+
+    def test_manifest_hilang_ditolak(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = salin_kunci(tmp)
+            (d / kunci.MANIFEST).unlink()
+            with self.assertRaises(kunci.KunciError):
+                kunci.muat_kunci(CFG, d)
 
     def test_manifest_tanpa_berkas_yang_dimuat_ditolak(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = salin_kunci(tmp)
-            ubah_json(d / kunci.MANIFEST, lambda r: r["sha256"].pop("kunci_1_rq2.json"))
+            ubah_json(d / kunci.MANIFEST, lambda r: r["sha256"].pop(kunci.ANALISIS_JSON))
             with self.assertRaises(kunci.KunciError):
                 kunci.cek_manifest(d)
 
@@ -154,34 +131,19 @@ class TestKunciRusak(unittest.TestCase):
         with self.assertRaises(kunci.KunciError):
             kunci.muat_kunci(cfg, KUNCI_DIR)
 
-    def test_theta_tidak_valid_ditolak(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            p = Path(tmp) / "k.json"
-            p.write_text(json.dumps({"B1": {"theta": 1.5}, "jumlah_fitur_akhir": 15,
-                                     "fitur_tambahan": [{}, {}, {}]}))
-            with self.assertRaises(kunci.KunciError):
-                kunci.load_fitur(p)
-
-    def test_jumlah_fitur_harus_12_tambah_tambahan(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            p = Path(tmp) / "k.json"
-            p.write_text(json.dumps({"B1": {"theta": 0.6}, "jumlah_fitur_akhir": 14,
-                                     "fitur_tambahan": [{}, {}, {}]}))
-            with self.assertRaises(kunci.KunciError):
-                kunci.load_fitur(p)
-
-    def test_rq2_menyimpang_ditolak(self):
+    def test_analisis_menyimpang_ditolak(self):
         rusak = {
             "kelas_salah": lambda r: r.update(kelas=["Netral", "Reversal", "Continuation"]),
-            "bootstrap_kecil": lambda r: r["rq2_1"]["bootstrap"].update(n=100),
-            "clip_salah": lambda r: r["rq2_1"].update(clip_probabilitas=0.0),
-            "laplace_salah": lambda r: r["rq2_1"].update(B1_laplace_bila_sel_kosong=-1),
+            "bootstrap_kecil": lambda r: r["bootstrap"].update(n=100),
+            "klaster_salah": lambda r: r["bootstrap"].update(klaster="hari"),
+            "clip_salah": lambda r: r["rq1"].update(clip_probabilitas=0.0),
+            "laplace_salah": lambda r: r["rq1"].update(B1_laplace_bila_sel_kosong=-1),
             "toleransi_salah": lambda r: r["teknis"].update(toleransi_seri_logloss=-1),
-            "delta_bukan_grid": lambda r: r["pendukung"].update(delta_utama=0.15),
-            "ece_bin_nol": lambda r: r["rq2_1"].update(ece_bin=0),
-            "ece_bin_pecahan": lambda r: r["rq2_1"].update(ece_bin=10.5),
-            "delta_grid_bukan_angka": lambda r: r["pendukung"].update(delta_grid=[0.1, "x"]),
-            "delta_grid_null": lambda r: r["pendukung"].update(delta_grid=None),
+            "delta_bukan_grid": lambda r: r["rq2"].update(delta_utama=0.15),
+            "ece_bin_nol": lambda r: r["rq1"].update(ece_bin=0),
+            "ece_bin_pecahan": lambda r: r["rq1"].update(ece_bin=10.5),
+            "delta_grid_bukan_angka": lambda r: r["rq2"].update(delta_grid=[0.1, "x"]),
+            "delta_grid_null": lambda r: r["rq2"].update(delta_grid=None),
             "rentang_tau_bool": lambda r: r["teknis"].update(temperature_rentang=[True, 20.0]),
             "rentang_tau_terbalik": lambda r: r["teknis"].update(temperature_rentang=[20.0, 0.05]),
             "rentang_tau_nol": lambda r: r["teknis"].update(temperature_rentang=[0.0, 20.0]),
@@ -189,11 +151,11 @@ class TestKunciRusak(unittest.TestCase):
         }
         for name, mutate in rusak.items():
             with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
-                p = Path(tmp) / "rq2.json"
-                p.write_text((KUNCI_DIR / "kunci_1_rq2.json").read_text())
+                p = Path(tmp) / "analisis.json"
+                p.write_text((KUNCI_DIR / kunci.ANALISIS_JSON).read_text())
                 ubah_json(p, mutate)
                 with self.assertRaises(kunci.KunciError):
-                    kunci.load_rq2(p)
+                    kunci.load_analisis(p)
 
 
 class TestDataInput(unittest.TestCase):

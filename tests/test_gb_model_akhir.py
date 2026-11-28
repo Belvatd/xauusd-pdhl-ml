@@ -1,7 +1,6 @@
 """Tes tahap 4: model akhir, kalibrasi temperature scaling, parameter keputusan (RM-25 s.d. 27).
 
-Port dari `Pemodelan PDH-PDL/tests/test_model_akhir.py` (Proposal v2 IV.II.6–IV.II.8;
-RENCANA_ANALISIS_RQ2.md §2.1, §2.3, §4.3, §5). Tes tanpa LightGBM memakai model palsu (stdlib)
+Port dari `Pemodelan PDH-PDL/tests/test_model_akhir.py` (docs/KETETAPAN_PENELITIAN.md §5, §6). Tes tanpa LightGBM memakai model palsu (stdlib)
 sehingga bisa jalan di CI; tes LightGBM dilewati bila pustakanya tidak ada, dan tes data asli
 dilewati bila `runs/tesis` belum dibuat atau fiturnya dihitung dengan daftar fitur lain.
 """

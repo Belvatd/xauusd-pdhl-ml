@@ -40,8 +40,8 @@ def buat_run(tmp):
     ma.run_model_akhir(paths, tma.KUNCI, SUMBER, latih=tma.latih_palsu, skor=tma.skor_palsu,
                        prediksi=tma.prediksi_palsu)
     (paths.data / "pembanding_oof_dev.csv").write_text("event_id,session_date\n")
-    for nama in ("fitur_rekonsiliasi.json", "pembanding_rekonsiliasi.json"):
-        (paths.output / nama).write_text("{}\n")
+    (paths.output / "fitur_rekonsiliasi.json").write_text(json.dumps({"theta_b1": tma.KUNCI.theta}))
+    (paths.output / "pembanding_rekonsiliasi.json").write_text("{}\n")
     return paths
 
 
@@ -72,8 +72,7 @@ class TestKunci2Gb(unittest.TestCase):
         self.assertEqual(param["model"]["model_sha256"], common.sha256_file(d / ma.MODEL_BERKAS))
         self.assertEqual(len(param["fitur"]["kolom_fitur"]), 21)
         m = res["manifest"]
-        self.assertEqual(set(m["manifest_kunci_1_sha256"]),
-                         {protokol.MANIFEST_DASAR, *protokol.MANIFEST_LANJUTAN})
+        self.assertEqual(set(m["manifest_kunci_1_sha256"]), {protokol.MANIFEST_KUNCI_1})
         self.assertEqual(len(m["skrip_gb_sha256"]), len(kunci_2.SCRIPTS))
         self.assertEqual(set(m["artefak_tahap"]), set(kunci_2.ARTEFAK))
         self.assertIn("τ", (d / kunci_2.CERT_NAME).read_text())
@@ -127,18 +126,34 @@ class TestKunci2Gb(unittest.TestCase):
             self._segel()
         self.assertIn("features_calib.csv", str(cm.exception))
 
-    def test_data_pipeline_atau_arsip_kunci_1_berubah_sesudah_segel_ditolak(self):
+    def test_data_pipeline_atau_kunci_1_berubah_sesudah_segel_ditolak(self):
         self._segel()
         lain = {**SUMBER, "sumber_sha256": {"bars_devcalib.csv": "1" * 64}}
         with self.assertRaises(kunci_2.Kunci2Error):
             kunci_2.verifikasi_kunci_2(self.paths, tma.KUNCI, lain, KUNCI_DIR)
         salinan = Path(self.tmp) / "kunci_1"
         shutil.copytree(KUNCI_DIR, salinan)
-        m = salinan / protokol.MANIFEST_LANJUTAN[-1]
+        m = salinan / protokol.MANIFEST_KUNCI_1
         m.write_text(m.read_text() + " ")
         with self.assertRaises(kunci_2.Kunci2Error) as cm:
             kunci_2.verifikasi_kunci_2(self.paths, tma.KUNCI, SUMBER, salinan)
-        self.assertIn(protokol.MANIFEST_LANJUTAN[-1], str(cm.exception))
+        self.assertIn(protokol.MANIFEST_KUNCI_1, str(cm.exception))
+
+    def test_parameter_model_berbeda_dari_kunci_1_ditolak(self):
+        """Yang dibandingkan nilai parameternya: theta, parameter LightGBM, rentang τ."""
+        p = self.paths.output / "fitur_rekonsiliasi.json"
+        p.write_text(json.dumps({"theta_b1": 0.5}))
+        with self.assertRaises(kunci_2.Kunci2Error) as cm:
+            self._segel()
+        self.assertIn("theta B1", str(cm.exception))
+        p.write_text(json.dumps({"theta_b1": tma.KUNCI.theta}))
+        rp = self.paths.output / "model_akhir_rekonsiliasi.json"
+        recon = json.loads(rp.read_text())
+        recon["params"]["learning_rate"] = 0.1
+        rp.write_text(json.dumps(recon))
+        with self.assertRaises(kunci_2.Kunci2Error) as cm:
+            self._segel()
+        self.assertIn("parameter LightGBM", str(cm.exception))
 
     def test_tanpa_model_akhir_ditolak(self):
         (self.paths.output / "model_akhir_rekonsiliasi.json").unlink()

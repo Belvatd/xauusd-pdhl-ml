@@ -2,7 +2,7 @@
 
 Satu perintah, dijalankan dua kali (docs/KETETAPAN_PENELITIAN.md §11):
 
-1. Tanpa bendera: cek rantai arsip Kunci-1, cek commit git, segel Kunci-2 GB bila belum ada,
+1. Tanpa bendera: cek manifest Kunci-1, cek commit git, segel Kunci-2 GB bila belum ada,
    verifikasi Kunci-2 GB dan LSTM, gladi penuh pada kalibrasi 2024, cocokkan hash kunci uji, lalu
    BERHENTI. Isi data uji tidak dibaca. Periksa segel dan laporan gladi.
 2. Dengan `--buka-data-uji`: ulangi semua cek, catat pembukaan di log, baca data uji, prediksi kedua
@@ -20,7 +20,7 @@ Pilihan:
     --python-gb, --python-lstm   interpreter pekerja (bawaan: PDHL_PYTHON_GB / PDHL_PYTHON_LSTM,
                             lalu interpreter yang sedang berjalan)
 
-Tahap `segel-ketetapan` menulis ulang manifest terakhir arsip Kunci-1 sesudah naskah terakhirnya
+Tahap `segel-ketetapan` menulis ulang `MANIFEST_KUNCI_1.json` sesudah berkas parameter Kunci-1
 disunting. Ditolak bila Kunci-2 GB sudah disegel atau data uji sudah dibuka.
 
 Contoh:
@@ -136,7 +136,7 @@ def _audit(K, rantai, segel, ku, info_git, manifest_beku, log):
     mulai = [b for b in log if b["peristiwa"] == "mulai"]
     return [
         f"Commit kode: `{(info_git or {}).get('commit')}`.",
-        "Manifest arsip Kunci-1: " + ", ".join(f"`{n}` `{h[:12]}…`"
+        "Manifest Kunci-1: " + ", ".join(f"`{n}` `{h[:12]}…`"
                                                      for n, h in rantai["manifest"].items()) + ".",
         f"Kunci uji: dikunci {ku['dikunci_pada']}, manifest `{ku['manifest_sha256'][:16]}…`; "
         f"pengecualian hash skrip: {json.dumps(ku['pengecualian_skrip'], sort_keys=True) or '-'}.",
@@ -205,11 +205,10 @@ def _buka(K, rantai, segel, ku, info_git, pk_gb, pk_lstm, alasan_ulang):
 def jalankan(args, *, pekerja_gb=None, pekerja_lstm=None, git=None):
     """Titik masuk; `pekerja_*` dan `git` dapat diganti versi palsu untuk tes."""
     K = _siapkan(args)
-    rantai = protokol.cek_rantai_kunci_1(K.kunci_dir)
+    rantai = protokol.cek_kunci_1(K.kunci_dir)
     prm = evaluasi.muat_param(K.kunci_dir, rantai["ketetapan"])
     info_git = (git or protokol.info_git)()
-    print(f"[kunci-1] rantai manifest cocok ({len(rantai['manifest'])} manifest, "
-          f"{len(rantai['berkas'])} berkas)")
+    print(f"[kunci-1] {len(rantai['berkas'])} berkas parameter cocok dengan manifest")
     segel_baru = False
     if not args.gladi:
         protokol.cek_git(info_git)
@@ -264,24 +263,24 @@ def jalankan(args, *, pekerja_gb=None, pekerja_lstm=None, git=None):
 
 
 def segel_ketetapan(args):
-    """Tulis ulang manifest terakhir arsip Kunci-1; hanya sebelum Kunci-2 GB dan data uji dibuka."""
+    """Tulis ulang manifest Kunci-1; hanya sebelum Kunci-2 GB disegel dan data uji dibuka."""
     cfg = load_config(args.config)
     kunci_dir = Path(args.kunci_dir or gb_kunci.kunci_dir_bawaan(args.config))
     p_gb, jalur = gb_jalur.model_paths(cfg, args.runs_dir), beku.jalur_uji(cfg, args.runs_dir)
     if gb_k2.kunci_2_dir(p_gb).exists() or beku.status(jalur) != beku.BELUM:
         raise protokol.ProtokolError("Kunci-2 GB sudah disegel atau data uji sudah dibuka; "
-                                     "arsip Kunci-1 tidak boleh diubah lagi")
+                                     "Kunci-1 tidak boleh diubah lagi")
     waktu = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
-    path = kunci_dir / protokol.MANIFEST_LANJUTAN[-1]
+    path = kunci_dir / protokol.MANIFEST_KUNCI_1
     lama = path.read_bytes() if path.exists() else None
     try:
-        protokol.tulis_manifest_terakhir(kunci_dir, waktu)
-        protokol.cek_rantai_kunci_1(kunci_dir)
+        protokol.tulis_manifest_kunci_1(kunci_dir, waktu)
+        protokol.cek_kunci_1(kunci_dir)
     except BaseException:
         if lama is not None:                   # manifest lama tidak boleh hilang bila gagal
             path.write_bytes(lama)
         raise
-    print(f"[kunci-1] manifest terakhir ditulis: {path}")
+    print(f"[kunci-1] manifest ditulis: {path}")
     return 0
 
 

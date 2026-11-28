@@ -1,7 +1,7 @@
 """Tahap 3 (RM-24): validasi walk-forward LightGBM dan pemilihan konfigurasi.
 
 Port setia dari `Pemodelan PDH-PDL/walk_forward.py`. Delapan konfigurasi LightGBM (grid Kunci-1,
-`kunci_1_rq2.json` -> `teknis.lightgbm`) dilatih pada lima lipatan walk-forward berjangkar: latih
+`kunci_1_analisis.json` -> `teknis.lightgbm`) dilatih pada lima lipatan walk-forward berjangkar: latih
 2016..y-1 (dengan purging), validasi tahun y, untuk y = 2019..2023 (Proposal v2 IV.II.4).
 Konfigurasi dengan rata-rata log loss out-of-fold (OOF) terkecil dipilih; selisih <= toleransi
 dianggap seri dan dimenangkan konfigurasi yang lebih sederhana (pohon lebih sedikit, lalu kedalaman
@@ -28,7 +28,7 @@ if CLASSES != ("Reversal", "Continuation", "Netral"):
     raise RuntimeError("kolom p_rev/p_cont/p_net mengandaikan urutan kelas Kunci-1")
 
 TAHUN_VALIDASI = pembanding.TAHUN_VALIDASI
-# Grid dan parameter teknis yang dikunci (Proposal v2 IV.II.6; kunci_1_rq2.json → teknis).
+# Grid dan parameter teknis yang dikunci (Proposal v2 IV.II.6; kunci_1_analisis.json → teknis).
 GRID_TERKUNCI = {"max_depth": [2, 3], "n_estimators": [100, 300], "min_child_samples": [20, 50]}
 TEKNIS_TERKUNCI = {"objective": "multiclass", "learning_rate": 0.05, "deterministic": True,
                    "num_threads": 1}

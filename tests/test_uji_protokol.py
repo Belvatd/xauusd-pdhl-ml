@@ -1,4 +1,4 @@
-"""Tes protokol pembukaan data uji: rantai arsip Kunci-1, git, segel, kunci uji, izin, dan label."""
+"""Tes protokol pembukaan data uji: manifest Kunci-1, git, segel, kunci uji, izin, dan label."""
 import json
 import os
 import shutil
@@ -41,53 +41,62 @@ def salin_kunci(tmp):
     return dst
 
 
-class TestRantaiKunci1(unittest.TestCase):
-    def test_rantai_arsip_repo_cocok(self):
-        r = protokol.cek_rantai_kunci_1(KUNCI_DIR)
-        self.assertEqual(list(r["manifest"]), [protokol.MANIFEST_DASAR, *protokol.MANIFEST_LANJUTAN])
-        self.assertEqual(len(r["berkas"]), 11)
-        self.assertIn("ADENDUM_5.md", r["berkas"])
+class TestKunci1(unittest.TestCase):
+    def test_kunci_1_repo_cocok(self):
+        r = protokol.cek_kunci_1(KUNCI_DIR)
+        self.assertEqual(list(r["manifest"]), [protokol.MANIFEST_KUNCI_1])
+        self.assertEqual(set(r["berkas"]), set(protokol.BERKAS_KUNCI_1))
+        self.assertEqual({p.name for p in KUNCI_DIR.iterdir()},
+                         {*protokol.BERKAS_KUNCI_1, protokol.MANIFEST_KUNCI_1})
         ketetapan = r["ketetapan"]
         self.assertEqual(ketetapan["model_dievaluasi"], ["GB", "LSTM"])
-        self.assertEqual(ketetapan["bootstrap"]["tingkat_sensitivitas"], 0.975)
         self.assertEqual(ketetapan["konvensi"]["spread_gambar_r_kumulatif"], [0.0, 0.25])
 
     def test_pengecualian_hash_events_sesuai_kode_sekarang(self):
-        ketetapan = protokol.cek_rantai_kunci_1(KUNCI_DIR)["ketetapan"]
+        ketetapan = protokol.cek_kunci_1(KUNCI_DIR)["ketetapan"]
         pk = ketetapan["pengecualian_hash_skrip_kunci_uji"]
         self.assertEqual(list(pk), ["pdhl_data/events.py"])
         self.assertEqual(pk["pdhl_data/events.py"]["kini"],
                          common.sha256_file(ROOT / "src" / "pdhl_data" / "events.py"))
 
-    def test_berkas_arsip_berubah_ditolak(self):
+    def test_berkas_berubah_ditolak(self):
         with tempfile.TemporaryDirectory() as tmp:
-            for nama in ("ADENDUM_5.md", "ADENDUM_3.md", "kunci_1_rq2.json"):
+            for nama in protokol.BERKAS_KUNCI_1:
                 with self.subTest(berkas=nama):
                     d = salin_kunci(Path(tmp) / nama)
                     (d / nama).write_text((d / nama).read_text() + "\n")
                     with self.assertRaises(protokol.ProtokolError):
-                        protokol.cek_rantai_kunci_1(d)
+                        protokol.cek_kunci_1(d)
 
-    def test_manifest_lama_berubah_atau_hilang_ditolak(self):
+    def test_manifest_hilang_atau_tidak_lengkap_ditolak(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = salin_kunci(Path(tmp) / "a")
-            m = d / protokol.MANIFEST_LANJUTAN[0]
-            m.write_text(m.read_text() + " ")
+            (d / protokol.MANIFEST_KUNCI_1).unlink()
             with self.assertRaises(protokol.ProtokolError):
-                protokol.cek_rantai_kunci_1(d)
+                protokol.cek_kunci_1(d)
             d = salin_kunci(Path(tmp) / "b")
-            (d / protokol.MANIFEST_LANJUTAN[-1]).unlink()
+            m = d / protokol.MANIFEST_KUNCI_1
+            raw = json.loads(m.read_text())
+            raw["sha256"].pop(protokol.EKSEKUSI_JSON)
+            m.write_text(json.dumps(raw))
             with self.assertRaises(protokol.ProtokolError):
-                protokol.cek_rantai_kunci_1(d)
+                protokol.cek_kunci_1(d)
 
-    def test_manifest_terakhir_bisa_ditulis_ulang_sesudah_suntingan(self):
+    def test_manifest_bisa_ditulis_ulang_sesudah_suntingan(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = salin_kunci(tmp)
-            (d / "ADENDUM_5.md").write_text((d / "ADENDUM_5.md").read_text() + "\nCatatan.\n")
+            p = d / protokol.EKSEKUSI_JSON
+            raw = json.loads(p.read_text())
+            raw["konvensi"]["spread_gambar_r_kumulatif"] = [0.0, 0.5]
+            p.write_text(json.dumps(raw))
             with self.assertRaises(protokol.ProtokolError):
-                protokol.cek_rantai_kunci_1(d)
-            protokol.tulis_manifest_terakhir(d, "2026-11-28T00:00:00+00:00")
-            self.assertIn("ADENDUM_5.md", protokol.cek_rantai_kunci_1(d)["berkas"])
+                protokol.cek_kunci_1(d)
+            protokol.tulis_manifest_kunci_1(d, "2026-11-29T00:00:00+00:00")
+            r = protokol.cek_kunci_1(d)
+            self.assertEqual(r["ketetapan"]["konvensi"]["spread_gambar_r_kumulatif"], [0.0, 0.5])
+            (d / "kunci_1_fitur.json").unlink()
+            with self.assertRaises(protokol.ProtokolError):
+                protokol.tulis_manifest_kunci_1(d, "2026-11-29T00:00:00+00:00")
 
     def test_ketetapan_eksekusi_tidak_lengkap_ditolak(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -148,7 +157,7 @@ class TestKunciUjiDanIzin(unittest.TestCase):
         self.addCleanup(bersihkan, self.tmp)
         self.rp = run_paths(CFG, self.tmp)
         self.info = uji_sintetis.tulis_run(self.rp, CFG)
-        self.ketetapan = protokol.cek_rantai_kunci_1(KUNCI_DIR)["ketetapan"]
+        self.ketetapan = protokol.cek_kunci_1(KUNCI_DIR)["ketetapan"]
 
     def test_kunci_uji_utuh_diterima_tanpa_mengurai_isi(self):
         ku = protokol.cek_kunci_uji(CFG, self.rp, None, self.ketetapan)
@@ -253,7 +262,7 @@ class TestLabelUji(unittest.TestCase):
         self.assertEqual({r["label"] for r in rows}, set(common.CLASSES))
 
     def test_label_uji_sama_dengan_label_event_dan_purge_dilaporkan(self):
-        ketetapan = protokol.cek_rantai_kunci_1(KUNCI_DIR)["ketetapan"]
+        ketetapan = protokol.cek_kunci_1(KUNCI_DIR)["ketetapan"]
         ku = protokol.cek_kunci_uji(CFG, self.rp, None, ketetapan)
         izin = protokol.terbitkan_izin(self.rp, ku, buka_data_uji=True)
         data = data_uji.muat_terkunci(izin, self.rp.data, LABEL, ku["event_uji"])

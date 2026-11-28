@@ -51,7 +51,7 @@ perubahan rumus sesudah itu adalah fitur 14 dan 15 (Bagian 3).
 
 ```mermaid
 flowchart LR
-    D["runs/tesis/data/<br/>bars, events, labels<br/>(pipeline v1.1.0)"] --> C{"Cek:<br/>rantai manifest<br/>arsip Kunci-1,<br/>a/b/T/k,<br/>SHA-256 masukan"}
+    D["runs/tesis/data/<br/>bars, events, labels<br/>(pipeline v1.1.0)"] --> C{"Cek:<br/>manifest Kunci-1,<br/>a/b/T/k,<br/>SHA-256 masukan"}
     C --> F["1 · fitur<br/>15 fitur point-in-time<br/>dev + calib"]
     F --> B["2 · pembanding<br/>B0, B1<br/>akhir + OOF 2019–2023"]
     F --> W["3 · walk-forward<br/>8 konfigurasi × 5 lipatan"]
@@ -99,7 +99,7 @@ berarti "menuju atau melewati level".
 | 15 | `f15_pe48` | *Permutation entropy* ternormalisasi atas 48 *log return* terakhir s.d. *t*\* (49 *close*), orde 3, tunda 1 (46 pola ordinal): −Σ *p* ln *p* / ln 3!. Nilai yang sama diurutkan menurut kemunculan. Rentang [0, 1]; tidak bertanda *d* | *t*\* |
 
 Fitur 13–15 mengikuti [KETETAPAN_PENELITIAN.md](KETETAPAN_PENELITIAN.md) §3 (parameter terbaca mesin:
-`kunci_1_adendum_4.json`):
+`kunci_1_fitur.json`):
 
 - f13 adalah rasio *wick* penolakan;
 - f14 menggantikan `f14_engulfing_d`, dan f15 menggantikan `f15_volume_relatif`;
@@ -164,7 +164,7 @@ Model selalu dilatih pada masa lalu dan dinilai pada tahun berikutnya (lipatan b
 | Pemilihan | rata-rata *log loss* OOF terkecil atas seluruh event 2019–2023 |
 | Seri (selisih ≤ 10⁻⁶) | pohon lebih sedikit → kedalaman lebih kecil → `min_child_samples` lebih besar |
 
-Grid dan parameter teknis dibaca dari `kunci_1_rq2.json`, lalu dicocokkan lagi dengan nilai terkunci di
+Grid dan parameter teknis dibaca dari `kunci_1_analisis.json`, lalu dicocokkan lagi dengan nilai terkunci di
 kode. Bila berbeda, proses berhenti. Probabilitas *walk-forward* tidak dikalibrasi. Selisih *log loss*
 model terpilih − B0/B1 per tahun dilaporkan secara deskriptif, bukan sebagai uji keunggulan.
 
@@ -200,8 +200,8 @@ hanya deskriptif dan tidak dipakai untuk memilih δ atau parameter lain.
 
 | Pengaman | Isi | Galat bila dilanggar |
 |---|---|---|
-| Manifest Kunci-1 | `configs/kunci_1/` = salinan byte-identik berkas Kunci-1; SHA-256 dicek terhadap manifest dasar dan manifest terakhir (yang mencatat ulang seluruh berkas dan hash manifest sebelumnya) | `KunciError` |
-| Fitur sesuai kunci (baru) | Nama fitur 13–15, jendela CMF (21), dan parameter *permutation entropy* (48 *return*, orde 3, tunda 1) di kode = `kunci_1_adendum_4.json`; θ B1 di berkas itu = `kunci_1_fitur.json`. Rumus MFM, aturan nilai seri, dan normalisasi dijaga tes unit, bukan pemeriksaan ini. SHA-256 `kunci_1_fitur.json` dan `kunci_1_adendum_4.json` dicatat di `fitur_rekonsiliasi.json` dan `model_akhir_rekonsiliasi.json` | `KunciError` |
+| Manifest Kunci-1 | SHA-256 keempat berkas parameter dicek terhadap `MANIFEST_KUNCI_1.json` | `KunciError` |
+| Fitur sesuai kunci (baru) | Nama fitur 13–15, jendela CMF (21), dan parameter *permutation entropy* (48 *return*, orde 3, tunda 1) di kode = `kunci_1_fitur.json`. Rumus MFM, aturan nilai seri, dan normalisasi dijaga tes unit, bukan pemeriksaan ini. SHA-256 `kunci_1_fitur.json` dicatat di `fitur_rekonsiliasi.json` dan `model_akhir_rekonsiliasi.json` | `KunciError` |
 | Label | a/b/T/k `configs/tesis.json` = `kunci_1.json` | `KunciError` |
 | Data masukan | SHA-256 `bars_devcalib`, `events_{dev,calib}`, `labels_{dev,calib}` = `references/tesis.json`. Acuan wajib ada, kecuali dengan `--tanpa-acuan` | `DataInputBerbeda` / `FileNotFoundError` |
 | Urutan tahap | OOF pembanding harus dihitung dari `features_dev.csv` dan `labels_dev.csv` yang sekarang (hash di `pembanding_rekonsiliasi.json`) | `ValueError` |

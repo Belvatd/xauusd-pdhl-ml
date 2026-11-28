@@ -6,8 +6,7 @@ Mencerminkan `model.lstm.kunci_2`. Yang dibekukan (`docs/KETETAPAN_PENELITIAN.md
 - `kunci_2_gb.json`       konfigurasi, kolom fitur, τ, m_rev, m_cont, δ dan grid δ, peluang B0/B1
                           akhir, metode SHAP, versi pustaka, commit
 - `KUNCI-2_gb_beku.md`    sertifikat yang bisa dibaca manusia
-- `MANIFEST_KUNCI_2_GB.json`  SHA-256 berkas beku, artefak tahap, skrip GB, seluruh manifest arsip
-                          Kunci-1, serta data masukan pipeline
+- `MANIFEST_KUNCI_2_GB.json`  SHA-256 berkas beku, artefak tahap, skrip GB, manifest Kunci-1, serta data masukan pipeline
 
 Segel ditulis sekali ke `runs/<nama>/model/gradient_boosting/kunci_2/` (hanya-baca). Menjalankan
 ulang aman: isi diverifikasi identik dan tidak pernah ditimpa. Hanya pustaka standar yang dipakai;
@@ -60,7 +59,7 @@ def _skrip_sha256():
 
 
 def manifest_kunci_1_sha256(kunci_dir):
-    """SHA-256 setiap manifest arsip Kunci-1 yang ada di `kunci_dir`."""
+    """SHA-256 manifest Kunci-1 di `kunci_dir`."""
     berkas = sorted(Path(kunci_dir).glob("MANIFEST_KUNCI_1*.json"))
     if not berkas:
         raise Kunci2Error(f"{kunci_dir}: tidak ada manifest Kunci-1")
@@ -85,6 +84,9 @@ def _audit_rantai(paths, kunci, sumber):
         raise FileNotFoundError(f"{rp} / {mp} belum ada; jalankan tahap `model-akhir` dulu")
     recon = json.loads(rp.read_text(encoding="utf-8"))
     masukan = model_akhir._masukan(paths)
+    if not (paths.output / "fitur_rekonsiliasi.json").exists():
+        raise FileNotFoundError(f"{paths.output / 'fitur_rekonsiliasi.json'} belum ada; jalankan "
+                                "tahap `fitur` dulu")
     beda = [n for n, p in masukan.items() if recon["sumber_sha256"].get(n) != common.sha256_file(p)]
     if beda:
         raise Kunci2Error(f"masukan model akhir berubah sejak RM-25: {', '.join(beda)}; jalankan "
@@ -93,10 +95,15 @@ def _audit_rantai(paths, kunci, sumber):
     if common.sha256_bytes(teks_model) != recon["model_sha256"]:
         raise Kunci2Error(f"{mp} berbeda dari model_sha256 di rekonsiliasi RM-25")
     aturan = recon["aturan_keputusan"]
+    fitur_recon = json.loads((paths.output / "fitur_rekonsiliasi.json").read_text(encoding="utf-8"))
+    # Nilai parameter yang dipakai model harus sama dengan Kunci-1 sekarang. Yang dibandingkan
+    # nilainya, bukan hash berkas Kunci-1, sehingga tata ulang berkas tidak membatalkan model.
     cek = {
         "kolom_fitur": recon["kolom_fitur"] == wf.kolom_fitur(),
-        "Kunci-1 (hash berkas)": all(kunci.manifest_sha256.get(n) == h for n, h in
-                                    recon["kunci1_sha256_sesuai_manifest"].items()),
+        "parameter LightGBM": recon["params"] == wf.params_lgbm(recon["konfigurasi"], kunci.teknis),
+        "rentang τ": [float(v) for v in recon["kalibrasi"]["rentang"]]
+                     == [float(v) for v in kunci.teknis["temperature_rentang"]],
+        "theta B1": fitur_recon.get("theta_b1") == kunci.theta,
         "a/b": (aturan["a"], aturan["b"]) == (kunci.a, kunci.b),
         "delta": aturan["delta"] == kunci.delta and tuple(aturan["delta_grid"]) == kunci.delta_grid,
         "data masukan pipeline": recon.get("sumber_pipeline_sha256") == sumber.get("sumber_sha256"),
@@ -196,7 +203,7 @@ def run_kunci_2(paths, kunci, sumber, cfg_name, label, kunci_dir):
 
 
 def verifikasi_kunci_2(paths, kunci, sumber=None, kunci_dir=None):
-    """Segel di disk harus utuh dan masih sesuai arsip Kunci-1, data masukan, dan skrip GB."""
+    """Segel di disk harus utuh dan masih sesuai Kunci-1, data masukan, dan skrip GB."""
     d = kunci_2_dir(paths)
     try:
         manifest = segel.verifikasi(d, MANIFEST_NAME)

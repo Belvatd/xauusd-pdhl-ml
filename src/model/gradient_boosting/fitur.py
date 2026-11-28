@@ -27,9 +27,9 @@ from typing import NamedTuple
 from pdhl_data import common
 from pdhl_data.common import SPLIT_END
 
-from .kunci import FITUR_TAMBAHAN_JSON, FITUR_DASAR, FITUR_JSON, KunciError
+from .kunci import FITUR_DASAR, FITUR_JSON, KunciError
 
-BERKAS_KUNCI_FITUR = (FITUR_JSON, FITUR_TAMBAHAN_JSON)   # hash keduanya dicatat di rekonsiliasi
+BERKAS_KUNCI_FITUR = (FITUR_JSON,)   # hash-nya dicatat di rekonsiliasi
 F14, F15 = "f14_cmf21_d", "f15_pe48"
 FEATURE_COLS = [
     "f01_jenis_level", "f02_rentang_hari_sebelumnya", "f03_jarak_level_open_sesi", "f04_sesi",

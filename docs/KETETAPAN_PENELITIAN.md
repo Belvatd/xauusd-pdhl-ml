@@ -3,9 +3,8 @@
 Dokumen ini memuat **keadaan akhir** semua ketetapan yang dikunci sebelum data uji dibuka, dalam satu
 tempat. Kode dan laporan merujuk ke bagian dokumen ini.
 
-Naskah asli yang bertanggal dan ber-hash tetap tersimpan di `configs/kunci_1/` sebagai arsip
-praregistrasi (Lampiran). Bila dokumen ini dan arsip berbeda, arsip yang berlaku, dan dokumen ini
-harus diperbaiki.
+Angkanya dibaca kode dari empat berkas ber-hash di `configs/kunci_1/` (Lampiran). Bila dokumen ini
+dan berkas itu berbeda, berkas itu yang berlaku, dan dokumen ini harus diperbaiki.
 
 ## 1. Pertanyaan penelitian dan model
 
@@ -49,7 +48,7 @@ koreksi uji jamak antarmodel.
 | 14 | `f14_cmf21_d` | *Chaikin Money Flow* 21 bar sampai bar keputusan, bertanda *d* |
 | 15 | `f15_pe48` | *Permutation entropy* ternormalisasi atas 48 *log return*, orde 3, tunda 1; tidak bertanda *d* |
 
-f04 (sesi) dan f05 (hari) dikodekan *one-hot*. Parameter terbaca mesin: `kunci_1_adendum_4.json`.
+f04 (sesi) dan f05 (hari) dikodekan *one-hot*. Parameter terbaca mesin: `kunci_1_fitur.json`.
 
 **LSTM, 13 fitur per bar:** jarak ke level, badan, rentang, dua *wick*, jarak EMA50, rezim
 volatilitas, volume relatif per jam, jam dan hari (sin/cos), jeda antarbar. Jarak harga dibagi ATR bar
@@ -190,19 +189,23 @@ seperti §7. Perbandingan ini tidak mengubah putusan RQ1 maupun RQ2.
 - **Tidak dipakai:** pembanding regresi logistik (B2), uji level plasebo, evaluasi pengguna, fitur
   *engulfing* dan volume relatif.
 
-## Lampiran: arsip praregistrasi
+## Lampiran: berkas parameter
 
-Naskah di `configs/kunci_1/` tidak diubah sesudah tanggalnya. Setiap manifest mencatat SHA-256
-berkasnya dan manifest sebelumnya, sehingga rantainya tidak bisa diganti sebagian.
+Angka di dokumen ini dibaca kode dari `configs/kunci_1/`. `MANIFEST_KUNCI_1.json` mencatat SHA-256
+keempat berkas; kode menolak berjalan bila ada yang berbeda, dan kedua segel Kunci-2 mencatat hash
+manifest itu.
 
-| Berkas | Tanggal | Sumber untuk bagian |
+| Berkas | Isi | Bagian |
 | --- | --- | --- |
-| `KUNCI-1_parameter_label.md`, `kunci_1.json` | 7 Nov 2026 | §2 (label) |
-| `kunci_1_fitur.json` | 17 Nov 2026 | §3 (f13), §4 (B1) |
-| `RENCANA_ANALISIS_RQ2.md`, `kunci_1_rq2.json` | 17 Nov 2026 | §5, §6, §7 (grid), §8 |
-| `ADENDUM_3.md`, `kunci_1_adendum_3.json` | 25 Nov 2026 | §1 (RQ), §4 (S0, S1), §6, §7, §12, §13 |
-| `ADENDUM_4.md`, `kunci_1_adendum_4.json` | 25 Nov 2026 | §3 (f14, f15) |
-| `ADENDUM_5.md`, `kunci_1_adendum_5.json` | 28 Nov 2026 | §1 (dua model), §8–§11, §13 |
+| `kunci_1.json` | Label: *a*, *b*, *T*, *k* | §2 |
+| `kunci_1_fitur.json` | Fitur 13–15 dan aturan B1 | §3, §4 |
+| `kunci_1_analisis.json` | RQ1, RQ2, *bootstrap*, teknis LightGBM, analisis yang ditunda | §5–§8, §13 |
+| `kunci_1_eksekusi.json` | Dua model, konvensi metrik, pelaksanaan eksekusi tunggal | §1, §9–§11 |
 
-Manifest: `MANIFEST_KUNCI_1.json`, lalu `MANIFEST_KUNCI_1_ADENDUM_3.json`, `_4.json`, `_5.json`.
-Manifest terakhir mencatat ulang seluruh berkas dan ketiga manifest sebelumnya.
+Berkas boleh disunting sampai Kunci-2 GB disegel; sesudah menyunting, jalankan
+`python -m model.evaluasi_uji segel-ketetapan --config configs/tesis.json` untuk menulis ulang
+manifestnya. Sesudah Kunci-2 disegel, berkas ini tidak boleh berubah.
+
+**Riwayat.** Ketetapan ini semula tersebar di naskah bertanggal 7, 17, 25, dan 28 November 2026
+dengan rantai manifest sendiri. Naskah dan manifest asli itu tersimpan di riwayat git pada tag
+`kunci-1-arsip-2026-11-28`, dibuat sebelum data uji dibuka.

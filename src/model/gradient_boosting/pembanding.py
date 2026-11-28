@@ -3,7 +3,7 @@
 Port setia dari `Pemodelan PDH-PDL/pembanding.py`. B0 = frekuensi kelas pada data latih. B1 = frekuensi
 kelas pada data latih, dipisah menurut aturan heuristik wick (f13 >= 2/3, `kunci_1_fitur.json`);
 kelompok yang tidak memiliki salah satu kelas diberi koreksi Laplace (+1 per kelas,
-`kunci_1_rq2.json`). Keduanya dihitung:
+`kunci_1_analisis.json`). Keduanya dihitung:
 
 1. sekali pada seluruh data pengembangan 2016-2023 (pembanding akhir untuk Kunci-2), dan
 2. ulang pada data latih setiap lipatan walk-forward (validasi 2019-2023), dengan purging event

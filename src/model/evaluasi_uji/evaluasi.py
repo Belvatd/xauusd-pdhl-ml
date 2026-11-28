@@ -46,19 +46,19 @@ class Param:
 
 
 def muat_param(kunci_dir, ketetapan):
-    """Parameter evaluasi dari arsip Kunci-1 (label, analisis, dan ketetapan eksekusi)."""
+    """Parameter evaluasi dari Kunci-1 (label, analisis, dan ketetapan eksekusi)."""
     kunci_dir = Path(kunci_dir)
     label = json.loads((kunci_dir / "kunci_1.json").read_text(encoding="utf-8"))
-    rq2 = json.loads((kunci_dir / "kunci_1_rq2.json").read_text(encoding="utf-8"))
-    rq21, sup, boot = rq2["rq2_1"], rq2["pendukung"], rq2["rq2_1"]["bootstrap"]
+    analisis = json.loads((kunci_dir / "kunci_1_analisis.json").read_text(encoding="utf-8"))
+    rq1, rq2, boot = analisis["rq1"], analisis["rq2"], analisis["bootstrap"]
     if boot["klaster"] != "week_start" or boot["interval"] != "persentil":
         raise ValueError("bootstrap Kunci-1 harus klaster week_start dengan interval persentil")
-    return Param(a=float(label["a"]), b=float(label["b"]), clip=float(rq21["clip_probabilitas"]),
-                 n_bin=int(rq21["ece_bin"]), delta=float(sup["delta_utama"]),
-                 delta_grid=tuple(float(d) for d in sup["delta_grid"]),
-                 spread=tuple(float(s) for s in sup["spread_usd"]), boot_n=int(boot["n"]),
+    return Param(a=float(label["a"]), b=float(label["b"]), clip=float(rq1["clip_probabilitas"]),
+                 n_bin=int(rq1["ece_bin"]), delta=float(rq2["delta_utama"]),
+                 delta_grid=tuple(float(d) for d in rq2["delta_grid"]),
+                 spread=tuple(float(s) for s in rq2["spread_usd"]), boot_n=int(boot["n"]),
                  boot_seed=int(boot["seed"]), tingkat=float(boot["tingkat"]),
-                 tingkat_sensitivitas=float(ketetapan["bootstrap"]["tingkat_sensitivitas"]),
+                 tingkat_sensitivitas=float(boot["tingkat_sensitivitas"]),
                  spread_gambar=tuple(float(s) for s in
                                      ketetapan["konvensi"]["spread_gambar_r_kumulatif"]))
 

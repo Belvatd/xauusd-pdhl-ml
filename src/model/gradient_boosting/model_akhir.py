@@ -4,11 +4,11 @@ Port setia dari `Pemodelan PDH-PDL/model_akhir.py`.
 
 1. Konfigurasi terpilih walk-forward (RM-24, `walk_forward_rekonsiliasi.json`) dilatih sekali pada
    seluruh data pengembangan 2016–2023 (purging di batas 2024-01-01) dengan parameter terkunci
-   (Proposal v2 IV.II.6; `kunci_1_rq2.json` -> teknis). Model disimpan sebagai teks LightGBM beserta
+   (Proposal v2 IV.II.6; `kunci_1_analisis.json` -> teknis). Model disimpan sebagai teks LightGBM beserta
    SHA-256-nya untuk Kunci-2.
 2. Temperature scaling (Guo dkk., 2017): p = softmax(z / τ) atas skor mentah LightGBM. τ
    meminimalkan log loss data kalibrasi 2024, dicari dengan golden-section pada rentang terkunci
-   (RENCANA_ANALISIS_RQ2.md §5). Kalibrasi dilaporkan sebelum/sesudah τ: log loss, Brier, ECE per
+   (docs/KETETAPAN_PENELITIAN.md §5). Kalibrasi dilaporkan sebelum/sesudah τ: log loss, Brier, ECE per
    kelas, dan diagram reliabilitas (§2.3). B0/B1 pada 2024 ditampilkan sebagai acuan.
 3. m_rev dan m_cont = rata-rata R posisi reversal dan continuation pada event Netral dev
    (Proposal v2 IV.II.8). δ diambil dari kunci. Pratinjau aturan keputusan pada 2024 bersifat
@@ -33,8 +33,7 @@ LEVEL = ("PDH", "PDL")
 RENTANG_SPLIT = {"dev": (RESEARCH_START, DEV_END),
                  "calib": (DEV_END + dt.timedelta(days=1), CALIB_END)}
 BATAS_DEV = DEV_END + dt.timedelta(days=1)
-BERKAS_KUNCI1 = (kunci_mod.LABEL_JSON, kunci_mod.FITUR_JSON, kunci_mod.FITUR_TAMBAHAN_JSON,
-                 kunci_mod.RQ2_JSON)
+BERKAS_KUNCI1 = (kunci_mod.LABEL_JSON, kunci_mod.FITUR_JSON, kunci_mod.ANALISIS_JSON)
 TOL_TAU = 1e-8                      # toleransi lebar selang golden-section (implementasi)
 N_GRID_CEK = 400                    # grid log-spasi untuk memastikan minimum global τ
 TOL_R = 1e-8                        # R di CSV dibulatkan 10 desimal

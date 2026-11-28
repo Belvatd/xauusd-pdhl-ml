@@ -20,7 +20,7 @@ ke sana.
 
 1. **Sekali jalan.** Data uji dibuka satu kali. Sesudah berkas prediksi beku tertulis, prediksi tidak
    pernah dihitung ulang. Evaluasi hanya membaca berkas beku dan boleh dibuat ulang.
-2. **Segel dulu.** Data uji baru dibuka sesudah arsip Kunci-1, Kunci-2 GB, dan
+2. **Segel dulu.** Data uji baru dibuka sesudah Kunci-1, Kunci-2 GB, dan
    Kunci-2 LSTM lolos verifikasi, dan `src/`, `configs/`, `references/`, `pyproject.toml` sudah
    di-*commit*.
 3. **Gladi dulu.** Alur yang sama dijalankan pada kalibrasi 2024 dan harus mereproduksi artefak tahap
@@ -84,7 +84,7 @@ Pilihan lain:
 | `--alasan-ulang "..."` | Wajib bila pembukaan sebelumnya terputus sebelum beku. Alasannya dicatat di log. Bila prediksi sempat tercatat, sidik prediksi pada pengulangan harus sama persis; kalau tidak, *event* tidak dilabeli. |
 | `--tanpa-acuan`, `--kunci-dir`, `--reference` | Hanya untuk gladi dan uji. Ditolak bersama `--buka-data-uji`. |
 | `--python-gb`, `--python-lstm` | Interpreter pekerja; mengalahkan variabel lingkungan. |
-| `segel-ketetapan` (tahap) | Menulis ulang manifest terakhir arsip Kunci-1 sesudah naskah terakhirnya disunting. Ditolak bila Kunci-2 GB sudah disegel atau data uji sudah dibuka. |
+| `segel-ketetapan` (tahap) | Menulis ulang `MANIFEST_KUNCI_1.json` sesudah berkas parameter Kunci-1 disunting. Ditolak bila Kunci-2 GB sudah disegel atau data uji sudah dibuka. |
 
 Kunci-2 GB juga bisa disegel dan dicek terpisah:
 
@@ -106,7 +106,7 @@ oleh kode. Jangan menjalankan dua pembukaan bersamaan.
 
 ```mermaid
 flowchart TD
-    A["Arsip Kunci-1<br/>rantai manifest"] --> B["git bersih"]
+    A["Kunci-1<br/>cocok dengan manifest"] --> B["git bersih"]
     B --> C["Kunci-2 GB dan LSTM<br/>utuh dan konsisten"]
     C --> D["Gladi kalibrasi 2024<br/>cocok dengan artefak pemodelan"]
     D --> E["Hash kunci uji<br/>= manifest = acuan"]
@@ -207,7 +207,7 @@ python3 -m unittest discover -s tests -v
 | Berkas | Cakupan |
 | --- | --- |
 | `tests/test_uji_metrik.py` | *Bootstrap*, metrik peluang dan klasifikasi, metrik strategi; nilai hitung tangan dan uji silang dengan implementasi GB/LSTM. |
-| `tests/test_uji_protokol.py` | Rantai arsip Kunci-1, git, konsistensi segel, kunci uji, izin, pelabelan, pekerja, segel. |
+| `tests/test_uji_protokol.py` | Manifest Kunci-1, git, konsistensi segel, kunci uji, izin, pelabelan, pekerja, segel. |
 | `tests/test_uji_eksekusi.py` | Evaluasi hitung tangan; dua-jalan ujung ke ujung pada run sintetis dengan pekerja palsu. |
 | `tests/test_gb_kunci_2.py` | Segel Kunci-2 GB. |
 
