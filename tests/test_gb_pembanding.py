@@ -1,4 +1,4 @@
-"""Tes tahap 2 baseline non-model B0 dan B1 (RM-23; Kunci-1 Adendum 1-2, keputusan 22 Nov 2026).
+"""Tes tahap 2 baseline non-model B0 dan B1 (RM-23).
 
 Port dari `Pemodelan PDH-PDL/tests/test_pembanding.py`, ditambah tes `run_pembanding`.
 """

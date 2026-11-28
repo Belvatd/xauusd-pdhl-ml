@@ -216,7 +216,7 @@ class TestGambarDataAsli(unittest.TestCase):
         s = data.struktur_model(self.D["model_path"])
         self.assertEqual(s["jumlah_pohon"], 300)
         self.assertEqual(len(s["isi_daun"]), 1161)          # 261 pohon × 4 daun + 39 × 3
-        self.assertEqual(sum(1 for c in s["isi_daun"] if c < 50), 11)   # run Adendum 4
+        self.assertEqual(sum(1 for c in s["isi_daun"] if c < 50), 11)   # run 27 Nov 2026
         self.assertEqual(set(s["gain"]) - {"f04_sesi", "f05_hari"},
                          set(data.NUMERIK))           # semua 15 fitur terpakai
 

@@ -110,8 +110,8 @@ PYTHONPATH=src python3 -m model.gradient_boosting semua --config configs/tesis.j
 ```
 
 - Parameter dibaca dari salinan Kunci-1 di `configs/kunci_1/`, yang dicek terhadap manifest SHA-256
-  (manifest dasar dan manifest Adendum 4).
-- Fitur 13–15 mengikuti Kunci-1 Adendum 4 (25 Nov 2026): f13 *wick* penolakan, f14 CMF-21 bertanda
+  (manifest dasar dan manifest terakhir arsip).
+- Fitur 13–15: f13 *wick* penolakan, f14 CMF-21 bertanda
   *d*, dan f15 *permutation entropy* 48 *return*. Kode menolak berjalan bila nama atau jendela
   fitur berbeda dari `kunci_1_adendum_4.json`.
 - Data masukan dicek terhadap `references/tesis.json`.
@@ -120,7 +120,7 @@ PYTHONPATH=src python3 -m model.gradient_boosting semua --config configs/tesis.j
   model akhir. Tahap `gambar` butuh matplotlib (`pip install -e '.[model,viz]'`) dan menulis ke
   `runs/tesis/model/gradient_boosting/gambar/`.
 
-**Status 27 Nov 2026:** keempat tahap sudah dijalankan ulang dengan fitur Adendum 4. Konfigurasi
+**Status 27 Nov 2026:** keempat tahap sudah dijalankan ulang dengan 15 fitur yang berlaku. Konfigurasi
 terpilih tetap `d2_n100_m50`, dengan log loss OOF 2019–2023 0,9282 (model − B0 −0,0416, model − B1
 −0,0396). Nilai τ = 1,0100, dan log loss 2024 sesudah τ 0,9351. Baseline B0/B1, fitur f01–f13,
 *m*rev, dan *m*cont identik dengan hasil lama. Hasil dengan fitur 14–15 lama (*engulfing*, volume
@@ -172,6 +172,38 @@ PYTHONPATH=src python3 -m model.lstm verifikasi-kunci-2 --config configs/tesis.j
 - Tahap `fitur`, `pembanding`, `keputusan`, `kunci-2`, dan `verifikasi-kunci-2` berjalan murni dengan stdlib; `torch` & `numpy` hanya dibutuhkan untuk `walk-forward`, `model-akhir`, dan `kalibrasi`.
 - Dokumentasi lengkap ada di [docs/lstm/PEMODELAN_LSTM.md](docs/lstm/PEMODELAN_LSTM.md) dan panduan interaktif pemula di [docs/lstm/panduan_lstm_pemula.html](docs/lstm/panduan_lstm_pemula.html).
 
+## Evaluasi data uji (eksekusi tunggal)
+
+Satu perintah membuka data uji, melabelinya, menjalankan model akhir GB dan LSTM dari segel Kunci-2,
+dan menulis laporan RQ1/RQ2. Perintah dijalankan dua kali: tanpa bendera (segel Kunci-2 GB, verifikasi,
+gladi kalibrasi 2024; isi data uji tidak dibaca), lalu dengan `--buka-data-uji`.
+
+```bash
+export PDHL_PYTHON_GB="../Pemodelan PDH-PDL/.venv/bin/python"   # Python 3.10 + LightGBM
+export PDHL_PYTHON_LSTM=".venv/bin/python"                       # Python 3.13 + PyTorch
+
+# Jalan pertama: periksa segel dan laporan gladi sesudahnya.
+PYTHONPATH=src .venv/bin/python -m model.evaluasi_uji jalankan --config configs/tesis.json
+
+# Jalan kedua: eksekusi tunggal. Tidak dapat diulang.
+PYTHONPATH=src .venv/bin/python -m model.evaluasi_uji jalankan --config configs/tesis.json --buka-data-uji
+```
+
+- Syarat: `src/` dan `configs/` sudah di-*commit*, arsip Kunci-1 dan kedua Kunci-2 cocok dengan
+  manifestnya, dan gladi mereproduksi artefak tahap pemodelan.
+- Keluaran di `runs/tesis/eksekusi_uji/`: `beku/` (prediksi beku hanya-baca), `evaluasi/`
+  (`laporan_evaluasi_uji.md`, rekonsiliasi, gambar), `gladi/`, dan `log_pembukaan.jsonl`.
+- Sesudah berkas beku ada, prediksi tidak pernah dihitung ulang; perintah yang sama hanya membuat
+  ulang evaluasi dari berkas beku.
+- Status 28 Nov 2026: kode dan gladi selesai; Kunci-2 GB resmi dan data uji **belum** dijalankan.
+- Dokumentasi lengkap: [docs/EVALUASI_DATA_UJI.md](docs/EVALUASI_DATA_UJI.md).
+
+## Ketetapan penelitian
+
+Semua ketetapan yang berlaku (RQ, label, fitur, pembanding, kriteria, bootstrap, protokol eksekusi)
+ada di satu dokumen: [docs/KETETAPAN_PENELITIAN.md](docs/KETETAPAN_PENELITIAN.md). Naskah bertanggal di
+`configs/kunci_1/` adalah arsip praregistrasi ber-hash dan tidak perlu dibaca untuk memahami kode.
+
 ## Aturan data uji
 
 - Data uji (2025-01-02 – 2026-07-31) dikunci di `runs/tesis/kunci_uji/`. Data ini tidak dipakai untuk
@@ -193,6 +225,8 @@ PYTHONPATH=src python3 -m model.lstm verifikasi-kunci-2 --config configs/tesis.j
   Bila dibaca lewat `load_model_csv`, baris 2025–2026 ditolak.
 - Kunci resmi tetap yang lama, yaitu 2026-11-07 (`Pemodelan PDH-PDL/kunci_uji/`, di luar repo). Kunci di
   `runs/` adalah reproduksi dengan SHA-256 yang sama.
+- Satu-satunya pembaca isi `kunci_uji/` adalah `model.evaluasi_uji.data_uji.muat_terkunci`, dan hanya
+  dengan izin yang terbit sesudah semua segel lolos dan `--buka-data-uji` diberikan.
 
 ## Reproduksi
 
@@ -217,12 +251,18 @@ configs/        parameter label (tesis.json) dan salinan Kunci-1 (kunci_1/, deng
 references/     SHA-256 dan angka rekonsiliasi acuan; gradient_boosting_lama/ = hasil lama pemodelan
 src/pdhl_data/  paket pipeline (common, config, events, split, labels, pipeline, CLI)
 src/model/gradient_boosting/
-                pemodelan GB: kunci, jalur, fitur, laporan_fitur, pembanding, walk_forward, bandingkan, CLI
+                pemodelan GB: kunci, jalur, fitur, laporan_fitur, pembanding, walk_forward, bandingkan,
+                model_akhir, kunci_2, CLI
 src/model/lstm/ pemodelan LSTM: kunci, jalur, fitur, arsitektur, pembanding, walk_forward, model_akhir,
                 kalibrasi, keputusan, kunci_2, CLI
-tests/          unittest (pipeline data, test_gb_*, test_lstm_*)
+src/model/evaluasi_uji/
+                eksekusi tunggal data uji: protokol, data_uji, pekerja GB/LSTM, beku, bootstrap, metrik,
+                evaluasi, gladi, laporan, gambar, CLI
+src/model/segel.py
+                folder segel hanya-baca + manifest SHA-256 (Kunci-2 GB, berkas prediksi beku)
+tests/          unittest (pipeline data, test_gb_*, test_lstm_*, test_uji_*)
 notebooks/      notebook Google Colab (00_setup_colab.ipynb)
-docs/           spesifikasi data, pemodelan GB, dan subfolder docs/lstm/ (panduan HTML & dokumentasi LSTM)
+docs/           spesifikasi data, pemodelan GB, evaluasi data uji, dan subfolder docs/lstm/
 requirements-model.txt / requirements-lstm.txt
                 daftar dependensi terpisah untuk jalur GB dan jalur LSTM
 data/raw/       XAUUSD_H1.csv (data mentah)

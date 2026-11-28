@@ -1,10 +1,9 @@
 """Tahap 1 (RM-22): 15 fitur point-in-time untuk setiap event dev dan calib.
 
 Fitur 1-12 mengikuti Proposal Final v2 IV.II.5 (Tabel 4.5) dan merupakan port setia dari
-`Pemodelan PDH-PDL/fitur.py`. Fitur 13-15 mengikuti Kunci-1 Adendum 4 tanggal 25 November 2026
-(`configs/kunci_1/kunci_1_adendum_4.json`): f13 rasio wick penolakan (tetap), f14 Chaikin Money
-Flow 21 bar bertanda d, dan f15 permutation entropy atas 48 log return. Aturan B1 tetap dari
-`kunci_1_fitur.json`. Jarak harga dinyatakan dalam ATR(14) H1 pada bar keputusan, kecuali fitur 2
+`Pemodelan PDH-PDL/fitur.py`. Fitur 13-15 (`docs/KETETAPAN_PENELITIAN.md` §3): f13 rasio wick
+penolakan, f14 Chaikin Money Flow 21 bar bertanda d, dan f15 permutation entropy atas 48 log
+return. Aturan B1 dari `kunci_1_fitur.json`. Jarak harga dinyatakan dalam ATR(14) H1 pada bar keputusan, kecuali fitur 2
 dan 12 yang memakai ATR harian sesi sebelumnya. Faktor arah d = +1 (PDH) / -1 (PDL), sehingga nilai
 positif berarti "menuju atau melewati level". Fitur 15 tidak bertanda d.
 
@@ -12,12 +11,12 @@ Point-in-time: setiap akses ke bar dan EMA lewat `PointInTime`, yang melempar `L
 bila indeksnya melewati bar keputusan. `uji_pemotongan` membuktikan hal yang sama secara empiris:
 fitur yang dihitung dari data yang dipotong pada bar keputusan harus identik.
 
-Guard ATR (adendum ATR 2026-11-24): setiap bar `bars_devcalib.csv` wajib memiliki `atr14_h1` dan
+Guard ATR: setiap bar `bars_devcalib.csv` wajib memiliki `atr14_h1` dan
 setiap event wajib memiliki `atr14_d_prev` > 0. Data dari pipeline sebelum v1.1.0, yang ATR awal
 2015-nya kosong, langsung ditolak. Fitur dev/calib yang kosong juga dianggap galat.
 
 Guard Kunci-1: `cek_kunci_fitur` menolak berjalan bila nama atau jendela fitur 13-15 di berkas ini
-berbeda dari Adendum 4.
+berbeda dari Kunci-1.
 """
 import json
 import math
@@ -28,9 +27,9 @@ from typing import NamedTuple
 from pdhl_data import common
 from pdhl_data.common import SPLIT_END
 
-from .kunci import ADENDUM_FITUR_JSON, FITUR_DASAR, FITUR_JSON, KunciError
+from .kunci import FITUR_TAMBAHAN_JSON, FITUR_DASAR, FITUR_JSON, KunciError
 
-BERKAS_KUNCI_FITUR = (FITUR_JSON, ADENDUM_FITUR_JSON)   # hash keduanya dicatat di rekonsiliasi
+BERKAS_KUNCI_FITUR = (FITUR_JSON, FITUR_TAMBAHAN_JSON)   # hash keduanya dicatat di rekonsiliasi
 F14, F15 = "f14_cmf21_d", "f15_pe48"
 FEATURE_COLS = [
     "f01_jenis_level", "f02_rentang_hari_sebelumnya", "f03_jarak_level_open_sesi", "f04_sesi",
@@ -58,7 +57,7 @@ class LookAheadError(RuntimeError):
 
 
 class AtrKosong(ValueError):
-    """ATR kosong pada bar atau event: data berasal dari pipeline sebelum adendum ATR (v1.1.0)."""
+    """ATR kosong pada bar atau event: data berasal dari pipeline data sebelum v1.1.0."""
 
 
 class PointInTime:
@@ -208,7 +207,7 @@ def compute_ema(values, n=EMA_N):
 
 
 def cek_kunci_fitur(kunci):
-    """Nama dan jendela fitur 13-15 di kode harus sama dengan Kunci-1 (Adendum 4)."""
+    """Nama dan jendela fitur 13-15 di kode harus sama dengan Kunci-1."""
     tambahan = list(kunci.fitur_tambahan)
     per_nama = {f.get("nama"): f for f in tambahan}
     f14, f15 = per_nama.get(F14, {}), per_nama.get(F15, {})
@@ -223,7 +222,7 @@ def cek_kunci_fitur(kunci):
     }
     beda = [pesan for pesan, ok in cek.items() if not ok]
     if beda:
-        raise KunciError("fitur di kode berbeda dari Kunci-1 Adendum 4: " + "; ".join(beda))
+        raise KunciError("fitur di kode berbeda dari Kunci-1: " + "; ".join(beda))
 
 
 # ---------------------------------------------------------------- persiapan
@@ -231,7 +230,7 @@ def _atr_bar(r):
     raw = r.get("atr14_h1", "")
     if raw == "":
         raise AtrKosong(f"bar {r['bar_idx']} ({r['ts_ny']}): atr14_h1 kosong. Data ini berasal dari "
-                        "pipeline sebelum v1.1.0 (adendum ATR 2026-11-24); jalankan ulang "
+                        "pipeline data sebelum v1.1.0; jalankan ulang "
                         "`python -m pdhl_data run`.")
     atr = float(raw)
     if not (math.isfinite(atr) and atr > 0):
@@ -284,7 +283,7 @@ def _same(a, b):
 def _atr_harian(e):
     if e.get("atr14_d_prev", "") == "":
         raise AtrKosong(f"{e['event_id']}: atr14_d_prev kosong. Data ini berasal dari pipeline "
-                        "sebelum v1.1.0 (adendum ATR 2026-11-24).")
+                        "sebelum v1.1.0.")
     return _num(e, "atr14_d_prev")
 
 

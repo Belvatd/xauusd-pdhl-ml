@@ -33,7 +33,7 @@ LEVEL = ("PDH", "PDL")
 RENTANG_SPLIT = {"dev": (RESEARCH_START, DEV_END),
                  "calib": (DEV_END + dt.timedelta(days=1), CALIB_END)}
 BATAS_DEV = DEV_END + dt.timedelta(days=1)
-BERKAS_KUNCI1 = (kunci_mod.LABEL_JSON, kunci_mod.FITUR_JSON, kunci_mod.ADENDUM_FITUR_JSON,
+BERKAS_KUNCI1 = (kunci_mod.LABEL_JSON, kunci_mod.FITUR_JSON, kunci_mod.FITUR_TAMBAHAN_JSON,
                  kunci_mod.RQ2_JSON)
 TOL_TAU = 1e-8                      # toleransi lebar selang golden-section (implementasi)
 N_GRID_CEK = 400                    # grid log-spasi untuk memastikan minimum global τ

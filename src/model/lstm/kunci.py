@@ -104,12 +104,12 @@ def cek_manifest(kunci_dir):
             beda.append(name)
     if beda:
         raise KunciError(f"berkas Kunci-1 berbeda dari {MANIFEST}: {', '.join(beda)}. "
-                         "Perubahan Kunci-1 hanya lewat adendum bertanggal dan manifest baru.")
+                         "Berkas arsip Kunci-1 tidak boleh diubah.")
     return dict(expected)
 
 
 def load_fitur(path):
-    """Fitur tambahan dan aturan B1 (Adendum 1 Kunci-1, 17 November 2026)."""
+    """Aturan B1 dari `kunci_1_fitur.json`."""
     raw = _baca_json(path)
     theta = raw.get("B1", {}).get("theta")
     if not _angka(theta) or not 0 < theta < 1:
@@ -122,7 +122,7 @@ def load_fitur(path):
 
 
 def load_rq2(path):
-    """Rencana analisis RQ2 (Adendum 2 Kunci-1). Nilai inti harus sama dengan Proposal Final v2."""
+    """Parameter analisis dari `kunci_1_rq2.json`; nilai inti dicek terhadap ketetapan."""
     raw = _baca_json(path)
     rq21, rq22, sup = raw.get("rq2_1", {}), raw.get("rq2_2", {}), raw.get("pendukung", {})
     teknis = raw.get("teknis", {})

@@ -1,18 +1,17 @@
 """Parameter terkunci Kunci-1 untuk pemodelan Gradient Boosting.
 
-`configs/kunci_1/` berisi salinan byte-identik berkas Kunci-1 (7 dan 17 November 2026) beserta
-`MANIFEST_KUNCI_1.json`, ditambah adendum bertanggal yang masing-masing punya manifest sendiri.
+`configs/kunci_1/` adalah arsip praregistrasi: naskah bertanggal beserta rantai manifest SHA-256.
 Sebelum tahap apa pun dijalankan, SHA-256 setiap berkas dicocokkan dengan manifest dasar dan dengan
-manifest adendum terakhir (`MANIFEST_KUNCI_1_ADENDUM_4.json`, yang juga mencatat hash manifest
-sebelumnya), dan a/b/T/k di `configs/<nama>.json` harus sama dengan `kunci_1.json`. Dengan begitu
-parameter fitur, baseline, dan walk-forward tidak bisa berubah diam-diam.
+manifest terakhir (yang mencatat ulang seluruh berkas dan hash semua manifest sebelumnya), dan
+a/b/T/k di `configs/<nama>.json` harus sama dengan `kunci_1.json`. Dengan begitu parameter fitur,
+baseline, dan walk-forward tidak bisa berubah diam-diam. Ketetapan yang berlaku dirangkum di
+`docs/KETETAPAN_PENELITIAN.md`.
 
 Berkas yang dipakai:
     kunci_1.json            parameter label a/b/T/k (a/b juga dipakai nilai harapan R)
-    kunci_1_fitur.json      aturan B1 (theta wick). Daftar fitur tambahannya (Adendum 1) sudah
-                            digantikan Adendum 4
-    kunci_1_adendum_4.json  fitur tambahan 13-15 yang berlaku (Adendum 4, 25 November 2026):
-                            f13 wick penolakan, f14 CMF-21 bertanda d, f15 permutation entropy 48
+    kunci_1_fitur.json      aturan B1 (theta wick); hanya bagian `B1` yang dipakai
+    kunci_1_adendum_4.json  fitur 13-15: f13 wick penolakan, f14 CMF-21 bertanda d,
+                            f15 permutation entropy 48
     kunci_1_rq2.json        kelas, clip log loss, Laplace B1, grid/teknis LightGBM, seed,
                             toleransi seri, bin ECE, rentang τ, δ dan grid δ
 """
@@ -25,11 +24,11 @@ from pdhl_data import common
 from pdhl_data.common import CLASSES
 
 MANIFEST = "MANIFEST_KUNCI_1.json"
-MANIFEST_ADENDUM = "MANIFEST_KUNCI_1_ADENDUM_4.json"   # manifest terakhir, s.d. Adendum 4
+MANIFEST_TERAKHIR = "MANIFEST_KUNCI_1_ADENDUM_5.json"   # mencatat ulang seluruh berkas arsip
 LABEL_JSON = "kunci_1.json"
 FITUR_JSON = "kunci_1_fitur.json"
-ADENDUM_FITUR_JSON = "kunci_1_adendum_4.json"
-ADENDUM_FITUR_NO = 4
+FITUR_TAMBAHAN_JSON = "kunci_1_adendum_4.json"
+NO_BERKAS_FITUR_TAMBAHAN = 4
 RQ2_JSON = "kunci_1_rq2.json"
 LABEL_KEYS = ("a", "b", "T", "k")
 FITUR_DASAR = 12          # fitur 1-12 Proposal Final v2 IV.II.5 (Tabel 4.5)
@@ -55,8 +54,8 @@ class Kunci:
     delta: float               # ambang nilai harapan aturan keputusan (R)
     delta_grid: tuple          # δ untuk kurva cakupan (deskriptif)
     teknis: dict               # bagian `teknis` kunci_1_rq2.json (grid LightGBM, seed, rentang τ)
-    fitur_tambahan: tuple      # fitur 13-15 yang berlaku (Adendum 4): nama dan parameter jendela
-    manifest_sha256: dict      # nama berkas Kunci-1 dan adendum -> SHA-256 (sudah dicek)
+    fitur_tambahan: tuple      # fitur 13-15: nama dan parameter jendela
+    manifest_sha256: dict      # nama berkas arsip Kunci-1 -> SHA-256 (sudah dicek)
 
 
 def _baca_json(path):
@@ -89,7 +88,7 @@ def cek_manifest(kunci_dir):
     beda = _beda_hash(kunci_dir, expected)
     if beda:
         raise KunciError(f"berkas Kunci-1 berbeda dari {MANIFEST}: {', '.join(beda)}. "
-                         "Perubahan Kunci-1 hanya lewat adendum bertanggal dan manifest baru.")
+                         "Berkas arsip Kunci-1 tidak boleh diubah.")
     return dict(expected)
 
 
@@ -105,44 +104,44 @@ def _beda_hash(kunci_dir, expected):
     return beda
 
 
-def cek_manifest_adendum(kunci_dir):
-    """Manifest adendum terakhir harus cocok dengan seluruh berkas dan manifest sebelumnya.
+def cek_manifest_terakhir(kunci_dir):
+    """Manifest terakhir harus cocok dengan seluruh berkas arsip dan semua manifest sebelumnya.
 
-    Manifest ini mencatat ulang kelima berkas dasar, berkas setiap adendum, dan SHA-256 manifest
-    sebelumnya. Rantai Kunci-1 -> adendum karena itu tidak bisa diganti sebagian. Mengembalikan
-    salinan hash berkasnya."""
+    Manifest ini mencatat ulang setiap berkas arsip dan SHA-256 manifest sebelumnya, sehingga
+    rantainya tidak bisa diganti sebagian. Mengembalikan salinan hash berkasnya."""
     kunci_dir = Path(kunci_dir)
-    path = kunci_dir / MANIFEST_ADENDUM
+    path = kunci_dir / MANIFEST_TERAKHIR
     raw = _baca_json(path)
     expected, sebelumnya = raw.get("sha256"), raw.get("manifest_sebelumnya")
-    if not isinstance(expected, dict) or ADENDUM_FITUR_JSON not in expected:
-        raise KunciError(f"{path}: {ADENDUM_FITUR_JSON} tidak tercatat di bagian sha256")
+    if not isinstance(expected, dict) or FITUR_TAMBAHAN_JSON not in expected:
+        raise KunciError(f"{path}: {FITUR_TAMBAHAN_JSON} tidak tercatat di bagian sha256")
     if not isinstance(sebelumnya, dict) or MANIFEST not in sebelumnya:
         raise KunciError(f"{path}: manifest_sebelumnya harus memuat {MANIFEST}")
     beda = _beda_hash(kunci_dir, expected) + _beda_hash(kunci_dir, sebelumnya)
     if beda:
-        raise KunciError(f"berkas Kunci-1 berbeda dari {MANIFEST_ADENDUM}: {', '.join(beda)}. "
-                         "Perubahan Kunci-1 hanya lewat adendum bertanggal dan manifest baru.")
+        raise KunciError(f"berkas Kunci-1 berbeda dari {MANIFEST_TERAKHIR}: {', '.join(beda)}. "
+                         "Berkas arsip Kunci-1 tidak boleh diubah.")
     return dict(expected)
 
 
-def load_adendum_fitur(path, theta_dasar):
-    """Fitur tambahan 13-15 yang berlaku (Adendum 4 Kunci-1, 25 November 2026).
+def load_fitur_tambahan(path, theta_dasar):
+    """Fitur 13-15 dari `kunci_1_adendum_4.json`.
 
-    Adendum 4 hanya mengganti fitur tambahan; aturan B1 tetap, sehingga theta di adendum harus
-    sama dengan `theta_dasar` dari `kunci_1_fitur.json`."""
+    Aturan B1 berasal dari `kunci_1_fitur.json`; theta di berkas ini harus sama dengan
+    `theta_dasar` dari sana."""
     raw = _baca_json(path)
     extra, b1 = raw.get("fitur_tambahan"), raw.get("B1")
     theta = b1.get("theta") if isinstance(b1, dict) else None
     checks = {
-        f"adendum harus {ADENDUM_FITUR_NO}": raw.get("adendum") == ADENDUM_FITUR_NO,
+        f"nomor berkas harus {NO_BERKAS_FITUR_TAMBAHAN}":
+            raw.get("adendum") == NO_BERKAS_FITUR_TAMBAHAN,
         "fitur_tambahan harus daftar fitur no. 13, 14, 15 yang bernama":
             isinstance(extra, list) and all(isinstance(e, dict) for e in extra)
             and tuple(e.get("no") for e in extra) == NO_FITUR_TAMBAHAN
             and all(isinstance(e.get("nama"), str) and e["nama"] for e in extra),
         f"jumlah_fitur_akhir harus {FITUR_DASAR + len(NO_FITUR_TAMBAHAN)}":
             raw.get("jumlah_fitur_akhir") == FITUR_DASAR + len(NO_FITUR_TAMBAHAN),
-        f"B1.theta harus sama dengan {FITUR_JSON} (aturan B1 tidak diubah Adendum 4)":
+        f"B1.theta harus sama dengan {FITUR_JSON} (aturan B1)":
             _angka(theta) and theta == theta_dasar,
     }
     bad = [msg for msg, ok in checks.items() if not ok]
@@ -152,10 +151,7 @@ def load_adendum_fitur(path, theta_dasar):
 
 
 def load_fitur(path):
-    """Aturan B1 dan fitur tambahan Adendum 1 (17 November 2026).
-
-    Yang masih berlaku dari berkas ini adalah aturan B1. Daftar fitur tambahannya digantikan
-    Adendum 4 (`load_adendum_fitur`)."""
+    """Aturan B1 dari `kunci_1_fitur.json`. Fitur 13-15 dimuat `load_fitur_tambahan`."""
     raw = _baca_json(path)
     theta = raw.get("B1", {}).get("theta")
     if not _angka(theta) or not 0 < theta < 1:
@@ -168,7 +164,7 @@ def load_fitur(path):
 
 
 def load_rq2(path):
-    """Rencana analisis RQ2 (Adendum 2 Kunci-1). Nilai inti harus sama dengan Proposal Final v2."""
+    """Parameter analisis dari `kunci_1_rq2.json`; nilai inti dicek terhadap ketetapan."""
     raw = _baca_json(path)
     rq21, rq22, sup = raw.get("rq2_1", {}), raw.get("rq2_2", {}), raw.get("pendukung", {})
     teknis = raw.get("teknis", {})
@@ -212,13 +208,13 @@ def cek_label(cfg_label, kunci_label):
 
 
 def muat_kunci(cfg, kunci_dir):
-    """Cek kedua manifest, cek label, lalu kembalikan nilai Kunci-1 untuk tahap pemodelan."""
+    """Cek manifest dasar dan terakhir, cek label, lalu kembalikan nilai Kunci-1."""
     kunci_dir = Path(kunci_dir)
-    sha = {**cek_manifest(kunci_dir), **cek_manifest_adendum(kunci_dir)}
+    sha = {**cek_manifest(kunci_dir), **cek_manifest_terakhir(kunci_dir)}
     label = _baca_json(kunci_dir / LABEL_JSON)
     cek_label(cfg["label"], label)
     fitur = load_fitur(kunci_dir / FITUR_JSON)
-    adendum = load_adendum_fitur(kunci_dir / ADENDUM_FITUR_JSON, fitur["B1"]["theta"])
+    tambahan = load_fitur_tambahan(kunci_dir / FITUR_TAMBAHAN_JSON, fitur["B1"]["theta"])
     rq2 = load_rq2(kunci_dir / RQ2_JSON)
     rq21, sup = rq2["rq2_1"], rq2["pendukung"]
     return Kunci(theta=float(fitur["B1"]["theta"]),
@@ -229,5 +225,5 @@ def muat_kunci(cfg, kunci_dir):
                  ece_bin=int(rq21["ece_bin"]), delta=float(sup["delta_utama"]),
                  delta_grid=tuple(float(d) for d in sup["delta_grid"]),
                  teknis=rq2["teknis"],
-                 fitur_tambahan=tuple(dict(e) for e in adendum["fitur_tambahan"]),
+                 fitur_tambahan=tuple(dict(e) for e in tambahan["fitur_tambahan"]),
                  manifest_sha256=sha)

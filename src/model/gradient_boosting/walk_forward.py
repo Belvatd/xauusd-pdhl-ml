@@ -7,8 +7,8 @@ Konfigurasi dengan rata-rata log loss out-of-fold (OOF) terkecil dipilih; selisi
 dianggap seri dan dimenangkan konfigurasi yang lebih sederhana (pohon lebih sedikit, lalu kedalaman
 lebih kecil, lalu min_child_samples lebih besar).
 
-Regresi logistik tidak lagi menjadi kandidat (keputusan 22 Nov 2026, menunggu Adendum 3), sehingga
-LightGBM menjadi model akhir berdasarkan rancangan. Probabilitas walk-forward tidak dikalibrasi.
+Konfigurasi terpilih menjadi model akhir jalur Gradient Boosting; regresi logistik bukan kandidat
+(`docs/KETETAPAN_PENELITIAN.md` §13). Probabilitas walk-forward tidak dikalibrasi.
 Prediksi OOF model terpilih dibandingkan secara deskriptif dengan OOF pembanding B0/B1 (tahap 2).
 Hanya data dev yang dimuat. Butuh lightgbm dan numpy (`pip install -e '.[model]'`).
 """
@@ -287,8 +287,8 @@ def _lingkungan():
 
 
 # ---------------------------------------------------------------- tahap
-CATATAN = ("regresi logistik tidak lagi menjadi kandidat (keputusan 22 Nov 2026, menunggu "
-           "Adendum 3); LightGBM menjadi model akhir berdasarkan rancangan.")
+CATATAN = ("Konfigurasi LightGBM terpilih menjadi model akhir jalur Gradient Boosting; regresi "
+           "logistik bukan kandidat.")
 
 
 def cek_pembanding_segar(paths, fp, lp):

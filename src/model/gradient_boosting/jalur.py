@@ -5,8 +5,8 @@ Masukan dibaca dari `runs/<config>/data/` (keluaran pipeline `pdhl_data`). Kelua
 dicatat di manifest kunci uji, tidak pernah ditulisi kode pemodelan.
 
 Sebelum tahap apa pun dijalankan, SHA-256 data masukan dicocokkan dengan `references/<config>.json`.
-Pemeriksaan ini mencegah pemodelan memakai data dari pipeline lama, yaitu sebelum adendum ATR
-2026-11-24 (v1.1.0), saat ATR awal 2015 masih kosong.
+Pemeriksaan ini mencegah pemodelan memakai data dari pipeline data sebelum v1.1.0, yang ATR awal
+2015-nya masih kosong.
 """
 import subprocess
 from dataclasses import dataclass
@@ -75,7 +75,7 @@ def cek_data_input(paths, reference):
         raise DataInputBerbeda(
             f"data masukan berbeda dari acuan reproduksi: {', '.join(beda)}. Jalankan ulang "
             "`python -m pdhl_data run --config configs/<nama>.json` dengan kode pipeline versi "
-            f">= 1.1.0 (adendum ATR 2026-11-24). Versi terpasang: {pdhl_data.__version__}.")
+            f">= 1.1.0. Versi terpasang: {pdhl_data.__version__}.")
     return sha
 
 

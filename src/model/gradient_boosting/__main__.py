@@ -9,6 +9,9 @@ Tahap:
     semua          fitur -> pembanding -> walk-forward -> model-akhir -> bandingkan
     gambar         22 visualisasi PNG dari keluaran tahap di atas (butuh matplotlib; tidak
                    termasuk `semua`)
+    kunci-2        bekukan model akhir, τ, m, δ, B0/B1 dan segel MANIFEST_KUNCI_2_GB.json (tidak
+                   termasuk `semua`; dijalankan sekali sebelum eksekusi tunggal data uji)
+    verifikasi-kunci-2   cek segel Kunci-2 terhadap berkas, Kunci-1, data masukan, dan skrip
 
 Sebelum tahap apa pun: berkas Kunci-1 dicek terhadap manifest, a/b/T/k konfigurasi dicek terhadap
 Kunci-1, dan SHA-256 data masukan `runs/<nama>/data/` dicek terhadap `references/<nama>.json`.
@@ -26,12 +29,13 @@ from pdhl_data.common import TestDataLeak
 from pdhl_data.config import ConfigError, load_config
 from pdhl_data.pipeline import load_reference
 
-from . import (bandingkan, fitur, gambar, jalur, kunci, laporan_fitur, model_akhir, pembanding,
-               walk_forward)
+from . import (bandingkan, fitur, gambar, jalur, kunci, kunci_2, laporan_fitur, model_akhir,
+               pembanding, walk_forward)
 
 URUTAN = ("fitur", "pembanding", "walk-forward", "model-akhir", "bandingkan")
-TAHAP = URUTAN + ("gambar", "semua")
-GALAT = (kunci.KunciError, jalur.DataInputBerbeda, fitur.AtrKosong, fitur.LookAheadError,
+TAHAP = URUTAN + ("gambar", "kunci-2", "verifikasi-kunci-2", "semua")
+GALAT = (kunci.KunciError, kunci_2.Kunci2Error, jalur.DataInputBerbeda, fitur.AtrKosong,
+         fitur.LookAheadError,
          bandingkan.AcuanLamaRusak, TestDataLeak, ConfigError, FileNotFoundError,
          ModuleNotFoundError, ValueError, RuntimeError)
 
@@ -40,7 +44,13 @@ def _repo_dir(config_path):
     return Path(config_path).resolve().parent.parent
 
 
-def _jalankan(tahap, paths, k, sumber, acuan_lama, cfg_name):
+def _jalankan(tahap, paths, k, sumber, acuan_lama, cfg, kunci_dir):
+    cfg_name = cfg["name"]
+    if tahap == "kunci-2":
+        return kunci_2.ringkas(kunci_2.run_kunci_2(paths, k, sumber, cfg_name, cfg["label"],
+                                                   kunci_dir))
+    if tahap == "verifikasi-kunci-2":
+        return kunci_2.ringkas_verifikasi(kunci_2.verifikasi_kunci_2(paths, k, sumber, kunci_dir))
     if tahap == "fitur":
         recon = fitur.run_fitur(paths, k, sumber)
         laporan_fitur.tulis_laporan_fitur(paths)
@@ -71,7 +81,8 @@ def _sumber(args, cfg, paths):
 
 def jalankan(args):
     cfg = load_config(args.config)
-    k = kunci.muat_kunci(cfg, args.kunci_dir or kunci.kunci_dir_bawaan(args.config))
+    kunci_dir = args.kunci_dir or kunci.kunci_dir_bawaan(args.config)
+    k = kunci.muat_kunci(cfg, kunci_dir)
     paths = jalur.model_paths(cfg, args.runs_dir)
     daftar = URUTAN if args.tahap == "semua" else (args.tahap,)
     print(f"[config] {cfg['name']}: Kunci-1 cocok dengan manifest ({len(k.manifest_sha256)} berkas), "
@@ -80,7 +91,7 @@ def jalankan(args):
     acuan_lama = args.acuan_lama or _repo_dir(args.config) / "references" / "gradient_boosting_lama"
     for tahap in daftar:
         print(f"[{tahap}]")
-        print(_jalankan(tahap, paths, k, sumber, acuan_lama, cfg["name"]))
+        print(_jalankan(tahap, paths, k, sumber, acuan_lama, cfg, kunci_dir))
     print(f"[selesai] keluaran di {paths.root}")
     return 0
 

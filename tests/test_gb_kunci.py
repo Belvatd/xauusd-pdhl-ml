@@ -49,14 +49,15 @@ class TestKunciRepo(unittest.TestCase):
     def test_kunci_dir_bawaan_di_samping_config(self):
         self.assertEqual(kunci.kunci_dir_bawaan(ROOT / "configs" / "tesis.json"), KUNCI_DIR)
 
-    def test_manifest_adendum_mencakup_seluruh_berkas(self):
-        sha = kunci.cek_manifest_adendum(KUNCI_DIR)
+    def test_manifest_terakhir_mencakup_seluruh_berkas_arsip(self):
+        sha = kunci.cek_manifest_terakhir(KUNCI_DIR)
         self.assertEqual(set(sha), {"kunci_1.json", "kunci_1_fitur.json", "kunci_1_rq2.json",
                                     "KUNCI-1_parameter_label.md", "RENCANA_ANALISIS_RQ2.md",
                                     "ADENDUM_3.md", "kunci_1_adendum_3.json",
-                                    "ADENDUM_4.md", "kunci_1_adendum_4.json"})
+                                    "ADENDUM_4.md", "kunci_1_adendum_4.json",
+                                    "ADENDUM_5.md", "kunci_1_adendum_5.json"})
 
-    def test_muat_kunci_fitur_tambahan_adendum_4(self):
+    def test_muat_kunci_fitur_tambahan(self):
         k = kunci.muat_kunci(CFG, KUNCI_DIR)
         f13, f14, f15 = k.fitur_tambahan
         self.assertEqual([f["nama"] for f in k.fitur_tambahan],
@@ -64,14 +65,14 @@ class TestKunciRepo(unittest.TestCase):
         self.assertEqual((f14["jendela_bar"], f14["bertanda_d"]), (21, True))
         self.assertEqual((f15["jendela_return"], f15["orde_m"], f15["tunda"], f15["bertanda_d"]),
                          (48, 3, 1, False))
-        self.assertEqual(len(k.manifest_sha256), 9)
-        self.assertEqual(k.manifest_sha256[kunci.ADENDUM_FITUR_JSON],
-                         common.sha256_file(KUNCI_DIR / kunci.ADENDUM_FITUR_JSON))
-        self.assertAlmostEqual(k.theta, 2 / 3, places=9)              # B1 tidak diubah Adendum 4
+        self.assertEqual(len(k.manifest_sha256), 11)
+        self.assertEqual(k.manifest_sha256[kunci.FITUR_TAMBAHAN_JSON],
+                         common.sha256_file(KUNCI_DIR / kunci.FITUR_TAMBAHAN_JSON))
+        self.assertAlmostEqual(k.theta, 2 / 3, places=9)              # aturan B1
 
 
-class TestAdendumRusak(unittest.TestCase):
-    """Adendum 4 (fitur 14-15) hanya dipakai bila rantai manifestnya utuh."""
+class TestFiturTambahanRusak(unittest.TestCase):
+    """Berkas fitur 13-15 hanya dipakai bila rantai manifest arsipnya utuh."""
 
     def _ditolak(self, rusak, fungsi=None):
         with tempfile.TemporaryDirectory() as tmp:
@@ -80,32 +81,32 @@ class TestAdendumRusak(unittest.TestCase):
             with self.assertRaises(kunci.KunciError):
                 (fungsi or (lambda p: kunci.muat_kunci(CFG, p)))(d)
 
-    def test_adendum_diubah_ditolak(self):
-        self._ditolak(lambda d: ubah_json(d / kunci.ADENDUM_FITUR_JSON,
+    def test_berkas_fitur_tambahan_diubah_ditolak(self):
+        self._ditolak(lambda d: ubah_json(d / kunci.FITUR_TAMBAHAN_JSON,
                                           lambda r: r["fitur_tambahan"][1].update(jendela_bar=14)))
 
-    def test_manifest_adendum_hilang_ditolak(self):
-        self._ditolak(lambda d: (d / kunci.MANIFEST_ADENDUM).unlink())
+    def test_manifest_terakhir_hilang_ditolak(self):
+        self._ditolak(lambda d: (d / kunci.MANIFEST_TERAKHIR).unlink())
 
     def test_manifest_sebelumnya_berubah_ditolak(self):
         def rusak(d):
             p = d / "MANIFEST_KUNCI_1_ADENDUM_3.json"
             p.write_text(p.read_text() + "\n")
-        self._ditolak(rusak, kunci.cek_manifest_adendum)
+        self._ditolak(rusak, kunci.cek_manifest_terakhir)
 
-    def test_manifest_adendum_tanpa_berkas_fitur_ditolak(self):
-        self._ditolak(lambda d: ubah_json(d / kunci.MANIFEST_ADENDUM,
-                                          lambda r: r["sha256"].pop(kunci.ADENDUM_FITUR_JSON)),
-                      kunci.cek_manifest_adendum)
+    def test_manifest_terakhir_tanpa_berkas_fitur_ditolak(self):
+        self._ditolak(lambda d: ubah_json(d / kunci.MANIFEST_TERAKHIR,
+                                          lambda r: r["sha256"].pop(kunci.FITUR_TAMBAHAN_JSON)),
+                      kunci.cek_manifest_terakhir)
 
-    def test_manifest_adendum_tanpa_rantai_ke_manifest_dasar_ditolak(self):
-        self._ditolak(lambda d: ubah_json(d / kunci.MANIFEST_ADENDUM,
+    def test_manifest_terakhir_tanpa_rantai_ke_manifest_dasar_ditolak(self):
+        self._ditolak(lambda d: ubah_json(d / kunci.MANIFEST_TERAKHIR,
                                           lambda r: r["manifest_sebelumnya"].pop(kunci.MANIFEST)),
-                      kunci.cek_manifest_adendum)
+                      kunci.cek_manifest_terakhir)
 
-    def test_isi_adendum_tidak_valid_ditolak(self):
+    def test_isi_berkas_fitur_tambahan_tidak_valid_ditolak(self):
         rusak = {
-            "nomor_adendum": lambda r: r.update(adendum=5),
+            "nomor_berkas": lambda r: r.update(adendum=5),
             "nomor_fitur": lambda r: r["fitur_tambahan"][0].update(no=12),
             "nama_kosong": lambda r: r["fitur_tambahan"][2].update(nama=""),
             "jumlah_fitur": lambda r: r.update(jumlah_fitur_akhir=14),
@@ -115,14 +116,14 @@ class TestAdendumRusak(unittest.TestCase):
         }
         for nama, mutate in rusak.items():
             with self.subTest(nama), tempfile.TemporaryDirectory() as tmp:
-                p = Path(tmp) / "adendum.json"
-                p.write_text((KUNCI_DIR / kunci.ADENDUM_FITUR_JSON).read_text())
+                p = Path(tmp) / "fitur_tambahan.json"
+                p.write_text((KUNCI_DIR / kunci.FITUR_TAMBAHAN_JSON).read_text())
                 ubah_json(p, mutate)
                 with self.assertRaises(kunci.KunciError):
-                    kunci.load_adendum_fitur(p, 0.6666666667)
+                    kunci.load_fitur_tambahan(p, 0.6666666667)
 
-    def test_isi_adendum_repo_valid(self):
-        raw = kunci.load_adendum_fitur(KUNCI_DIR / kunci.ADENDUM_FITUR_JSON, 0.6666666667)
+    def test_isi_berkas_fitur_tambahan_repo_valid(self):
+        raw = kunci.load_fitur_tambahan(KUNCI_DIR / kunci.FITUR_TAMBAHAN_JSON, 0.6666666667)
         self.assertEqual(raw["jumlah_fitur_akhir"], 15)
 
 

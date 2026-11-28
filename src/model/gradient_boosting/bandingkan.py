@@ -1,11 +1,11 @@
-"""Bandingkan rekonsiliasi baru dengan hasil lama (dihitung sebelum adendum ATR 2026-11-24).
+"""Bandingkan rekonsiliasi baru dengan hasil lama (dihitung dengan pipeline data sebelum v1.1.0).
 
 Hasil lama disimpan di `references/gradient_boosting_lama/` (salinan `Pemodelan PDH-PDL/output/*.json`,
 22 November 2026). Setiap angka di rekonsiliasi diratakan menjadi `jalur.kunci` -> nilai, lalu diberi
 status:
 
     IDENTIK     sama persis
-    BEDA_KECIL  |selisih| <= 1e-9 x max(1, |nilai|); yang diharapkan dari adendum ATR (atr14_d_prev
+    BEDA_KECIL  |selisih| <= 1e-9 x max(1, |nilai|); yang diharapkan dari pipeline v1.1.0 (atr14_d_prev
                 event dev 2016 berubah <= 4,6e-10 relatif, sehingga f02/f12 ikut bergeser sangat kecil)
     BEDA        perlu ditinjau
     HANYA_LAMA / HANYA_BARU   kunci hanya ada di salah satu sisi
@@ -13,9 +13,8 @@ status:
 Kunci jejak audit (hash sumber, lingkungan, versi, commit) memang pasti berbeda, jadi diabaikan.
 Modul ini hanya menulis laporan; ia tidak menghentikan proses.
 
-Sesudah Kunci-1 Adendum 4 (25 November 2026) fitur 14-15 diganti, sedangkan acuan lama dihitung
-dengan fitur 14-15 lama. Karena itu yang masih diharapkan IDENTIK atau BEDA_KECIL hanyalah fitur
-f01-f13 dan seluruh baseline B0/B1. Angka f14/f15 lama muncul sebagai HANYA_LAMA dan yang baru
+Acuan lama dihitung dengan fitur 14-15 lama (engulfing, volume relatif). Karena itu yang masih
+diharapkan IDENTIK atau BEDA_KECIL hanyalah fitur f01-f13 dan seluruh baseline B0/B1. Angka f14/f15 lama muncul sebagai HANYA_LAMA dan yang baru
 sebagai HANYA_BARU, sedangkan walk-forward dan model akhir memang berbeda (BEDA).
 """
 import json
@@ -101,9 +100,9 @@ def laporan(hasil, asal):
     lines = ["# Perbandingan dengan Hasil Lama (Gradient Boosting)", "",
              f"Acuan lama: {asal.get('keterangan', '–')}", "",
              f"Status: IDENTIK = sama persis; BEDA_KECIL = |selisih| ≤ {TOL:g} × max(1, |nilai|), "
-             "efek yang diharapkan dari adendum ATR; BEDA = perlu ditinjau. Hash sumber, "
+             "efek yang diharapkan dari pipeline data v1.1.0; BEDA = perlu ditinjau. Hash sumber, "
              "lingkungan, versi, dan commit diabaikan.", "",
-             "Catatan Adendum 4: acuan lama dihitung dengan fitur 14-15 lama. Yang masih diharapkan "
+             "Catatan: acuan lama dihitung dengan fitur 14-15 lama. Yang masih diharapkan "
              "IDENTIK atau BEDA_KECIL hanyalah fitur f01-f13 dan seluruh baseline B0/B1. Angka "
              "f14/f15, walk-forward, dan model akhir memang berbeda dari acuan lama.", "",
              "## Ringkasan", "",

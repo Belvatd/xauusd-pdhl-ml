@@ -7,7 +7,7 @@ Tahap (urutan menjalankan):
     walk_forward   tahap 3 (RM-24): validasi walk-forward 8 konfigurasi LightGBM dan pemilihannya
     model_akhir    tahap 4 (RM-25 s.d. RM-27): model akhir, kalibrasi τ, parameter keputusan
                    (laporan dan diagram reliabilitas di `laporan_model_akhir`)
-    bandingkan     selisih angka rekonsiliasi baru terhadap hasil lama (sebelum adendum ATR)
+    bandingkan     selisih angka rekonsiliasi baru terhadap hasil lama (pipeline data sebelum v1.1.0)
 
 Pendukung:
     kunci          memuat dan memvalidasi parameter Kunci-1 (`configs/kunci_1/`, cek manifest SHA-256)

@@ -23,6 +23,7 @@ viz = ["matplotlib==3.10.9"]
 pdhl-data = "pdhl_data.__main__:main"
 pdhl-gb = "model.gradient_boosting.__main__:main"
 pdhl-lstm = "model.lstm.__main__:main"
+pdhl-uji = "model.evaluasi_uji.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
