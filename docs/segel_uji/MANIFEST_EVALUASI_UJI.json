@@ -1,0 +1,75 @@
+{
+  "dikunci_pada": "2026-11-29T19:44:18+07:00",
+  "keterangan": "Segel hasil evaluasi data uji dan putusan final RQ1/RQ2 untuk GB dan LSTM. Tidak ada prediksi yang dihitung ulang; data uji tidak dibuka ulang.",
+  "berkas_evaluasi": {
+    "evaluasi_uji_rekonsiliasi.json": {
+      "sha256": "aab8b0eb038b0be92b56256e3f80507eebbd3b184f3347423b8b23dff5d7e4a9",
+      "bytes": 408365
+    },
+    "gambar_r1_1_reliabilitas.png": {
+      "sha256": "65d109d932f8de46247f6d95acbce1ad9542cce6603d3d61e0b070ad822d7605",
+      "bytes": 206945
+    },
+    "gambar_r2_1_r_kumulatif.png": {
+      "sha256": "053912af93f380eb277f074199265a6fbc9f80d66543c29c9fa664a51bf6c2b3",
+      "bytes": 232209
+    },
+    "gambar_r2_2_cakupan_kinerja.png": {
+      "sha256": "3bb23a14bb264fa17787fae814f296e1027fbcd2a7c1718bd29d0ef1127605b0",
+      "bytes": 131331
+    },
+    "gambar_s1_shap_gb.png": {
+      "sha256": "5f750407a5e5d30ef19999e8c6fc7b0a6cabac79e4fa0efb51e543a774266f92",
+      "bytes": 167343
+    },
+    "laporan_evaluasi_uji.md": {
+      "sha256": "1f276a41a1e723d7fc50726fdf6f3a267cd6fc2aa1badba73f7a48d3e45022c4",
+      "bytes": 19992
+    }
+  },
+  "putusan_final": {
+    "GB": {
+      "rq1": "tidak didukung",
+      "rq1_sensitivitas_97_5": "tidak didukung",
+      "rq2_per_spread": [
+        "tidak didukung",
+        "tidak didukung",
+        "tidak didukung",
+        "tidak didukung",
+        "tidak didukung",
+        "tidak didukung"
+      ],
+      "rq2_spread_didukung": []
+    },
+    "LSTM": {
+      "rq1": "tidak didukung",
+      "rq1_sensitivitas_97_5": "tidak didukung",
+      "rq2_per_spread": [
+        "tidak didukung",
+        "tidak didukung",
+        "tidak didukung",
+        "tidak didukung",
+        "tidak didukung",
+        "tidak didukung"
+      ],
+      "rq2_spread_didukung": []
+    }
+  },
+  "spread_usd_oz": [
+    0,
+    0.15,
+    0.25,
+    0.35,
+    0.5,
+    1
+  ],
+  "manifest_eksekusi_uji": {
+    "MANIFEST_EKSEKUSI_UJI.json": "560a3f615b8381f4b43f0bd44d52250cae6f1fb5ff8511280ac59a4c59d4ad24"
+  },
+  "sidik_prediksi_sebelum_label": "09ebf0ee5c2525b51aefab123acc15afe36881a7f760f7385be170ef2f66f09f",
+  "commit_evaluasi": "8ee09c4a7eff81dc45e6736c6bd2caec49690ae8",
+  "git_saat_segel": {
+    "commit": "57c532990653e44d466a186c84d2076674c0dc54",
+    "ada_perubahan_belum_commit": false
+  }
+}
