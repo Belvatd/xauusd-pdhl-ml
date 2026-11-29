@@ -11,7 +11,8 @@ pertanyaan penelitian:
   setelah biaya *spread* daripada tanpa seleksi (S0) dan seleksi heuristik *wick* (S1)?
 
 Ketetapan yang berlaku ada di [KETETAPAN_PENELITIAN.md](KETETAPAN_PENELITIAN.md); rujukan "§" di dokumen ini menunjuk
-ke sana.
+ke sana. Hasil dan putusan final eksekusi 29 Nov 2026 ada di
+[HASIL_EVALUASI_DATA_UJI.md](HASIL_EVALUASI_DATA_UJI.md).
 
 > **Status (28 Nov 2026).** Kode, uji, dan gladi sudah selesai. Kunci-2 GB yang resmi **belum**
 > disegel dan data uji **belum** dibuka. Keduanya dijalankan peneliti (Bagian 2).
