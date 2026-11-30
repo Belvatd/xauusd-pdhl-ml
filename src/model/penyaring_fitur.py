@@ -13,6 +13,11 @@ Kriteria otomatis (ambang di konstanta di bawah):
    8 tahun dev.
 3. Bukan duplikat: |korelasi| tertinggi dengan kolom blok A < 0,5.
 
+Opsi `--null N` (cek banyak-uji, gaya max-T Westfall–Young): label Reversal/Continuation event dev
+diacak N kali; di setiap pengacakan diambil |AUC − 0,5| terbesar di antara semua kolom yang dinilai.
+p banyak-uji sebuah kolom = porsi pengacakan yang maksimumnya >= |AUC − 0,5| kolom itu. Tiap kolom
+tetap memakai event yang terisi saja.
+
 Kriteria manual yang selalu diingatkan di laporan: mekanisme ditulis sebelum melihat data, bebas
 bocor (uji pemotongan di kode fitur), dan bertahan di luar sampel (hanya lewat ablation dan uji).
 
@@ -207,6 +212,41 @@ def nilai_satu(c, label, blok_a, calon):
             "_lab": [label[i][0] for i in ids]}
 
 
+def null_maks(label, calon, kolom, n, seed=SEED):
+    """p banyak-uji per kolom (max-T) dan sebaran maksimum |AUC − 0,5| dari label acak."""
+    import numpy as np
+    ids = [i for i in calon if label[i][0] != "Netral"]
+    y = np.array([label[i][0] == "Reversal" for i in ids])
+    per = []
+    for c in kolom:
+        idx = np.array([k for k, i in enumerate(ids) if calon[i][c] is not None])
+        x = np.array([calon[ids[k]][c] for k in idx])
+        o = np.argsort(x, kind="mergesort")
+        r = np.empty(len(x))
+        s, i = x[o], 0
+        while i < len(s):
+            j = i
+            while j + 1 < len(s) and s[j + 1] == s[i]:
+                j += 1
+            r[o[i:j + 1]] = (i + j) / 2 + 1
+            i = j + 1
+        per.append((idx, r))
+
+    def dev(yy):
+        out = []
+        for idx, r in per:
+            yc = yy[idx]
+            n1 = yc.sum()
+            n0 = len(yc) - n1
+            out.append(abs((r[yc].sum() - n1 * (n1 + 1) / 2) / (n1 * n0) - .5))
+        return np.array(out)
+    obs = dev(y)
+    rng = np.random.default_rng(seed)
+    maks = np.array([dev(rng.permutation(y)).max() for _ in range(n)])
+    return {"p": {c: float((maks >= o).mean()) for c, o in zip(kolom, obs)},
+            "maks_null_p95": float(np.percentile(maks, 95)), "n": n}
+
+
 # ---------------------------------------------------------------- keluaran
 def gambar(h, path):
     import matplotlib
@@ -260,23 +300,29 @@ def gambar(h, path):
     plt.close(fig)
 
 
-def laporan(hasil, kandidat):
+def laporan(hasil, kandidat, null=None):
     ok = lambda b: "ya" if b else "tidak"  # noqa: E731
     L = ["# Hasil penyaringan calon fitur arah (data dev 2016–2023)", "",
          f"Berkas kandidat: `{kandidat}`. Label 2/1/8, Reversal vs Continuation (Netral dikeluarkan "
          "untuk AUC arah). Penyaring ini bukan bukti fitur membantu model.", "",
          "| Kolom | Terisi | AUC arah [IK 95%] | Selisih kuintil | Tahun searah | Korelasi tertinggi (blok A) | "
-         "AUC Netral | Memisahkan | Konsisten | Bukan duplikat | Layak ablation |",
-         "|---|---|---|---|---|---|---|---|---|---|---|"]
+         "AUC Netral | Memisahkan | Konsisten | Bukan duplikat | Layak ablation |"
+         + (" p banyak-uji |" if null else ""),
+         "|---|---|---|---|---|---|---|---|---|---|---|" + ("---|" if null else "")]
     for h in hasil:
         b, kr = h["lolos"], h["korelasi_tertinggi"]
         L.append(f"| {h['kolom']} | {h['terisi']:.0%} | {h['auc_arah']:.3f} [{h['ik_arah'][0]:.3f}; "
                  f"{h['ik_arah'][1]:.3f}] | {h['selisih_kuintil']:.0%} | {h['tahun_searah']}/{h['n_tahun']} | "
                  f"{kr[0] or '–'} {kr[1]:+.2f} | {h['auc_netral']:.3f} | {ok(b['memisahkan'])} | "
-                 f"{ok(b['konsisten'])} | {ok(b['bukan_duplikat'])} | **{ok(h['layak_ablation'])}** |")
+                 f"{ok(b['konsisten'])} | {ok(b['bukan_duplikat'])} | **{ok(h['layak_ablation'])}** |"
+                 + (f" {null['p'][h['kolom']]:.3f} |" if null else ""))
     L += ["", "Ambang: IK AUC arah tidak memuat 0,5 dan selisih porsi Reversal antar kuintil ≥ "
           f"{AMBANG_SELISIH_KUINTIL:.0%}; searah pada ≥ {AMBANG_TAHUN} tahun; |korelasi| < "
-          f"{AMBANG_KORELASI}.", "",
+          f"{AMBANG_KORELASI}.", ""]
+    if null:
+        L += [f"Cek banyak-uji: {null['n']} pengacakan label; p95 maksimum |AUC − 0,5| dari label acak = "
+              f"{null['maks_null_p95']:.3f} untuk {len(hasil)} kolom. Kolom di atas derau bila p < 0,05.", ""]
+    L += [
           "Cek manual sebelum ablation: (1) mekanisme ditulis sebelum melihat data; (2) uji pemotongan "
           "di kode fitur; (3) fitur dikunci di rencana. Lolos penyaring belum berarti lolos ablation.", ""]
     return "\n".join(L)
@@ -291,6 +337,7 @@ def main(argv=None):
     ap.add_argument("--runs", type=Path, default=Path("runs/tesis"))
     ap.add_argument("--keluar", type=Path, required=True)
     ap.add_argument("--tanpa-gambar", action="store_true")
+    ap.add_argument("--null", type=int, default=0, help="jumlah pengacakan untuk cek banyak-uji (0 = tidak)")
     args = ap.parse_args(argv)
     label, blok_a, calon, kolom = muat(args.runs, args.kandidat, args.kolom)
     args.keluar.mkdir(parents=True, exist_ok=True)
@@ -304,7 +351,11 @@ def main(argv=None):
               f"selisih kuintil {h['selisih_kuintil']:.0%}, searah {h['tahun_searah']}/{h['n_tahun']}, "
               f"korelasi {h['korelasi_tertinggi'][1]:+.2f} -> "
               f"{'LAYAK ablation' if h['layak_ablation'] else 'tidak lolos'}")
-    (args.keluar / "laporan_saring.md").write_text(laporan(hasil, args.kandidat), encoding="utf-8")
+    null = null_maks(label, calon, kolom, args.null) if args.null else None
+    if null:
+        for c in kolom:
+            print(f"   p banyak-uji {c}: {null['p'][c]:.3f}")
+    (args.keluar / "laporan_saring.md").write_text(laporan(hasil, args.kandidat, null), encoding="utf-8")
     print(f"[selesai] {args.keluar / 'laporan_saring.md'}")
     return 0
 

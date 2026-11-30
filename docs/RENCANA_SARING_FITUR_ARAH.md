@@ -196,4 +196,9 @@ Total 28 calon. Semuanya dicatat di register, termasuk yang gagal.
 
 | Grup | Kode | Dikunci (commit) | Uji pemotongan | AUC arah [IK 95%] | Selisih kuintil | Tahun searah | Korelasi maks blok A | Layak ablation | p banyak-uji | Ablation | Catatan |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| | | | | | | | | | | | |
+| AB | AB1_jarak_b50_terus | `70ad613` | 0 beda | 0,525 [0,492; 0,554] | 7% | 6/8 | −0,17 | tidak | 0,483 | – | Arah berlawanan dengan dugaan |
+| AB | AB2_jarak_b50_balik | `70ad613` | 0 beda | 0,475 [0,440; 0,512] | 8% | 6/8 | −0,18 | tidak | 0,503 | – | Arah berlawanan dengan dugaan |
+| AB | AB3_jarak_b100_terus | `70ad613` | 0 beda | 0,528 [0,498; 0,558] | 8% | 6/8 | −0,16 | tidak | 0,363 | – | Arah berlawanan dengan dugaan |
+| AB | AB4_jarak_b10_terus | `70ad613` | 0 beda | 0,519 [0,486; 0,554] | 7% | 7/8 | −0,12 | tidak | 0,747 | – | |
+| AB | AB5_lewat_bulat_sentuh | `70ad613` | 0 beda | 0,495 [0,470; 0,521] | 1% | 4/8 | +0,54 | tidak | 1,000 | – | Duplikat c1 |
+| AB | AB6_posisi_kisi10 | `70ad613` | 0 beda | 0,481 [0,448; 0,512] | 5% | 5/8 | −0,07 | tidak | 0,760 | – | |

@@ -96,15 +96,23 @@ class TestPenyaring(unittest.TestCase):
         self.assertFalse(h["lolos"]["bukan_duplikat"])
         self.assertEqual(h["korelasi_tertinggi"][0], "f07_momentum_pendekatan")
 
+    def test_null_maks(self):
+        label, _, calon, _ = P.muat(self.runs, self.kandidat, ["kuat", "acak", "kosong_sebagian"])
+        n = P.null_maks(label, calon, ["kuat", "acak", "kosong_sebagian"], 100)
+        self.assertLess(n["p"]["kuat"], .05)
+        self.assertGreater(n["p"]["acak"], .05)
+        self.assertGreater(n["p"]["kosong_sebagian"], .05)
+
     def test_nilai_kosong_dan_cli(self):
         h = self.nilai("kosong_sebagian")
         self.assertAlmostEqual(h["terisi"], 2 / 3, places=2)
         keluar = Path(self.tmp.name) / "hasil"
         P.main(["--kandidat", str(self.kandidat), "--kolom", "kuat", "acak", "--runs", str(self.runs),
-                "--keluar", str(keluar), "--tanpa-gambar"])
+                "--keluar", str(keluar), "--tanpa-gambar", "--null", "50"])
         teks = (keluar / "laporan_saring.md").read_text(encoding="utf-8")
         self.assertIn("| kuat |", teks)
         self.assertIn("| acak |", teks)
+        self.assertIn("p banyak-uji", teks)
 
 
 if __name__ == "__main__":
