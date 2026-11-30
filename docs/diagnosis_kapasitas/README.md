@@ -117,3 +117,35 @@ tingkat, Random Forest, LDA, kNN; tesis juga punya LSTM dan regresi logistik). Y
 
 **Dugaan:** AUC dalam terbaik terlihat lebih tinggi (0,55–0,57), tetapi setara dengan hasil pencarian
 pada label acak. AUC luar kembali ke sekitar 0,50–0,53, dan tidak ada himpunan yang lolos bacaan.
+
+### Hasil tuning bersarang
+
+Skrip `skrip/tuning_bersarang.py`, angka di `hasil/tuning_bersarang.json`. Waktu jalan 5,5 menit.
+
+| Himpunan | Kolom | AUC dalam (2019–21): tuning terbaik | AUC dalam: konfigurasi model A | AUC luar 2022–23: tuning | AUC luar 2022–23: model A | AUC 2024: tuning | AUC 2024: model A | Lolos? |
+|---|---|---|---|---|---|---|---|---|
+| A | 17 | 0,548 | 0,534 | 0,506 | 0,539 | 0,570 | 0,611 | tidak |
+| S\* | 15 | 0,551 | 0,511 | 0,500 | 0,571 | 0,553 | 0,596 | tidak |
+| SEMUA | 52 | 0,564 | 0,532 | 0,565 | 0,562 | 0,574 | 0,603 | tidak |
+
+Pencarian yang sama dengan label diacak (himpunan SEMUA, 5 kali) menghasilkan AUC dalam terbaik
+0,465–0,529.
+
+**Bacaan:**
+
+1. **Tuning menaikkan AUC di tahun yang dipakai memilih** (0,534 → 0,548 untuk A; 0,532 → 0,564 untuk
+   SEMUA). Kenaikan itu **tidak bertahan** di tahun yang tidak dipakai memilih. Di 2022–2023 dan 2024,
+   konfigurasi hasil tuning hampir selalu **lebih buruk** daripada konfigurasi model A yang sederhana
+   (kedalaman 2, 100 pohon). Ini pola klasik overfitting pada proses pencarian.
+2. **Tidak ada himpunan yang lolos bacaan.** SEMUA hasil tuning hanya unggul tipis atas konfigurasi
+   model A di 2022–2023 (0,565 lawan 0,562), tetapi kalah di 2024 (0,574 lawan 0,603).
+3. **AUC dalam terbaik pada label asli (0,548–0,564) di atas pencarian label acak (≤ 0,529).** Jadi
+   ada sedikit struktur arah di tahun 2019–2021. Namun struktur itu tidak memberi keunggulan yang
+   konsisten di tahun lain.
+4. **AUC 2024 dengan konfigurasi model A (0,60–0,61) lebih tinggi daripada di tahun lain.** Ini
+   sejalan dengan temuan sebelumnya bahwa 2024 tahun yang "ramah reversal". Di data uji 2025–2026, AUC
+   arah model A turun ke 0,48.
+
+**Kesimpulan:** membuang fitur, mengganti model, maupun tuning hiperparameter dengan validasi bersarang
+tidak menghasilkan model arah yang lebih baik daripada konfigurasi sederhana model A. Batasnya ada
+di informasi dalam fitur, bukan di model atau pengaturannya. Dugaan sebelum dijalankan sesuai.
