@@ -97,3 +97,23 @@ Di folder `skrip/`:
 
 Angkanya ada di `hasil/`. Baseline LDA dengan label acak dan LDA walk-forward dihitung terpisah
 (50 pengacakan, seed 5) dan angkanya dicatat di tabel di atas.
+
+## 4. Tuning bersarang untuk arah (1 Desember 2026, ditulis sebelum dijalankan)
+
+Permintaan peneliti: buang fitur derau, ganti model, atau tuning. Pembuangan fitur sudah dikerjakan
+(eliminasi mundur, S\* 15 kolom, setara A). Penggantian model juga sudah (Bagian 1: LightGBM 3
+tingkat, Random Forest, LDA, kNN; tesis juga punya LSTM dan regresi logistik). Yang belum ada adalah
+**pencarian hiperparameter khusus untuk arah dengan validasi bersarang**. Itu yang diuji di sini.
+
+| Hal | Isi |
+|---|---|
+| Tugas | Biner Reversal vs Continuation (Netral dikeluarkan), dev 2016–2023 |
+| Himpunan fitur | A (17); S\* (15, hasil eliminasi mundur); SEMUA = A + MS + seluruh calon AB/LK/VO/AP/MT/WF (yang kosong menjadi NaN) |
+| Model | LightGBM biner, 40 konfigurasi acak (seed 7): num_leaves 4–63, learning rate 0,01–0,1, pohon 100–800, min data per daun 10–200, feature_fraction 0,5–1, lambda_l2 0–10 |
+| Lingkar dalam (memilih) | Tahun validasi 2019, 2020, 2021 (latih semua tahun dev sebelumnya). Konfigurasi dipilih dengan rata-rata AUC arah terbesar |
+| Lingkar luar (menilai) | Konfigurasi terpilih dinilai di 2022 dan 2023 (walk-forward) dan di 2024 (latih 2016–2023). Data uji tidak dibuka |
+| Kontrol | (a) Konfigurasi model A (kedalaman 2, 100 pohon, min 50/daun) dinilai di lingkar luar yang sama. (b) Pencarian yang sama diulang dengan label diacak (5 kali, himpunan SEMUA), untuk melihat AUC dalam terbaik yang bisa didapat dari derau |
+| Bacaan | Tuning dianggap menolong arah bila AUC luar (2022–2023 gabungan **dan** 2024) > 0,55 **dan** lebih tinggi daripada konfigurasi model A |
+
+**Dugaan:** AUC dalam terbaik terlihat lebih tinggi (0,55–0,57), tetapi setara dengan hasil pencarian
+pada label acak. AUC luar kembali ke sekitar 0,50–0,53, dan tidak ada himpunan yang lolos bacaan.
