@@ -104,3 +104,61 @@ Market structure H1/H4/D1 (swing fraktal N = 3, break dengan close) **tidak mena
 arah** sesudah sentuhan PDH/PDL di data pengembangan. Hasil ini sejalan dengan FVG, fitur arah a1–a7,
 dan fitur tesis. Data uji tidak dibuka. Dengan hasil dev seperti ini, membukanya hanya akan memberi
 angka pasca-hoc tanpa pertanyaan baru.
+
+## 6. Seleksi fitur eliminasi mundur (rencana Bagian 7; PASCA-HOC; aturan `f7e87a2`)
+
+Mulai dari A+MS (26 kolom). Konfigurasi `d2_n100_m50`, skor log loss OOF walk-forward 2019–2023.
+Dari 248 himpunan yang dievaluasi, 11 kolom dibuang sebelum berhenti.
+
+| Langkah | Dibuang | Kolom tersisa | Log loss OOF |
+|---|---|---|---|
+| 0 | – | 26 | 0,9213 |
+| 1 | a1 tren harian 5 | 25 | 0,9179 |
+| 2 | d2 wick D1 | 24 | 0,9178 |
+| 3 | MS7 break saat sentuh | 23 | 0,9166 |
+| 4 | f13 wick penolakan | 22 | 0,9155 |
+| 5 | f07 momentum pendekatan | 21 | 0,9148 |
+| 6 | f04 sesi | 20 | 0,9141 |
+| 7 | f01 jenis level | 19 | 0,9136 |
+| 8 | MS3 umur break | 18 | 0,9132 |
+| 9 | MS1_H4 | 17 | 0,9127 |
+| 10 | MS4 BOS beruntun | 16 | 0,9124 |
+| 11 | MS8 sweep | 15 | 0,9124 |
+
+Berhenti karena penghapusan terbaik berikutnya (a6) menaikkan log loss menjadi 0,9129.
+
+**S\* (15 kolom):** c1, c2, f10, f09, f03, f06, d1, f02, a6, f05 hari, f08, MS1_D1, MS2, MS5, MS6.
+
+### Pemeriksaan di kalibrasi 2024
+
+Model dilatih pada seluruh dev, tanpa τ.
+
+| Himpunan | Kolom | Log loss OOF (bias untuk S\*) | Log loss 2024 | AUC arah 2024 | AUC Netral 2024 |
+|---|---|---|---|---|---|
+| A | 17 | 0,9189 | 0,9390 | 0,592 | 0,735 |
+| A+MS | 26 | 0,9213 | 0,9396 | 0,572 | 0,730 |
+| **S\*** | **15** | 0,9124 | **0,9364** | 0,586 | 0,736 |
+
+Selisih log loss 2024 (IK 95% bootstrap mingguan):
+
+| Selisih | Rerata [IK 95%] |
+|---|---|
+| S\* − A | −0,0025 [−0,0252; +0,0190] |
+| A+MS − A | +0,0007 [−0,0141; +0,0144] |
+
+Log loss A di 2024 tanpa τ (0,9390) sama dengan catatan model akhir sebelum τ (0,9390).
+
+**Bacaan menurut aturan:** S\* lebih kecil daripada A (15 lawan 17 kolom) dan log loss 2024-nya
+tidak lebih buruk secara titik. Jadi perampingan **berhasil**. IK selisihnya memuat 0, sehingga
+kinerjanya **setara** dengan A, bukan lebih baik.
+
+Catatan:
+
+- Penurunan log loss OOF per langkah kecil (0,0000–0,0034), jauh di dalam derau. Kolom yang
+  terbuang mungkin berbeda kalau lipatan atau seed-nya diganti. Jadi urutan pembuangan jangan dibaca
+  sebagai peringkat pentingnya fitur.
+- f07 dan f13 termasuk yang dibuang, padahal keduanya fitur "arah" yang paling intuitif. AUC arah
+  2024 tidak berubah berarti (0,592 → 0,586). Ini konsisten dengan temuan bahwa fitur-fitur itu
+  tidak membawa informasi arah.
+- Yang dipertahankan kebanyakan fitur volatilitas, rentang, dan waktu (c2, f06, f02, f08, MS5, MS6),
+  yaitu bagian yang membaca Netral.

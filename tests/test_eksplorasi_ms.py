@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from model.eksplorasi_ms import ablation, fitur, struktur as S  # noqa: E402
+from model.eksplorasi_ms import ablation, fitur, seleksi, struktur as S  # noqa: E402
 
 JAM = [18, 19, 20, 21, 22, 23, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 
@@ -171,6 +171,25 @@ class TestEncode(unittest.TestCase):
         p = ablation.putusan(a, m)
         self.assertEqual(p["n"], 2)
         self.assertFalse(p["membantu"])
+
+
+class TestSeleksi(unittest.TestCase):
+    def test_eliminasi_buang_derau_dan_berhenti(self):
+        bobot = {"a": -0.03, "b": -0.02, "x": 0.004, "y": 0.001, "z": 0.0}   # x, y, z derau
+
+        def skor(kolom):
+            return 1.0 + sum(bobot[c] for c in kolom)
+        terpilih, jejak = seleksi.eliminasi(skor, ["a", "x", "b", "y", "z"])
+        self.assertEqual(terpilih, ["a", "b"])
+        self.assertEqual([j["hapus"] for j in jejak[1:]], ["x", "y", "z"])   # z seri: tetap dibuang
+        self.assertEqual(jejak[-1]["kandidat_berikut"]["hapus"], "b")
+
+    def test_ik_selisih(self):
+        tgl = [f"2024-01-{d:02d}" for d in range(1, 29)]
+        m, lo, hi = seleksi.ik_selisih([1.0] * 28, [0.5] * 28, tgl, n=200)
+        self.assertAlmostEqual(m, 0.5)
+        self.assertAlmostEqual(lo, 0.5)
+        self.assertAlmostEqual(hi, 0.5)
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ Tahap:
     fitur      fitur blok MS untuk dev dan calib, uji pemotongan; blok A dari eksplorasi FVG
     ablation   walk-forward A vs A+MS (data dev saja)
     semua      fitur -> ablation
+    seleksi    eliminasi mundur dari A+MS (rencana Bagian 7), lalu cek di kalibrasi 2024
 
 Keluaran: `runs/<nama>/model/eksplorasi_ms/`. Data uji tidak dibaca.
 """
@@ -17,12 +18,12 @@ from pdhl_data import common
 from pdhl_data.config import load_config
 from pdhl_data.pipeline import load_reference
 
-from . import ablation, fitur
+from . import ablation, fitur, seleksi
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m model.eksplorasi_ms")
-    ap.add_argument("tahap", choices=("fitur", "ablation", "semua"))
+    ap.add_argument("tahap", choices=("fitur", "ablation", "semua", "seleksi"))
     ap.add_argument("--config", required=True)
     ap.add_argument("--runs-dir", type=Path, default=Path("runs"))
     ap.add_argument("--kunci-dir", type=Path)
@@ -51,6 +52,9 @@ def main(argv=None):
     if args.tahap in ("ablation", "semua"):
         print("[ablation]")
         print(ablation.run(paths_gb.input, out, paths_gb, fvg_out, k)[1])
+    if args.tahap == "seleksi":
+        print("[seleksi]")
+        print(seleksi.ringkas(seleksi.run(paths_gb.input, out, paths_gb, k)))
     print(f"[selesai] keluaran di {out}")
     return 0
 
