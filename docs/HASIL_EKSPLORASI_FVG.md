@@ -136,6 +136,39 @@ pada sebagian spread).
 4. **Pilihan reversal tetap merugi**, seperti GB tesis: sebagian besar transaksi reversal muncul
    karena peluang Netral ("harga tidak bergerak jauh"), bukan karena model membaca pembalikan.
 
-## 9. Yang belum dikerjakan
+## 9. Label 1/1/12 (data 2016, rencana Bagian 7; kode `5d3473c`)
 
-- Label lain (mis. 1/1/12) dengan fitur yang sama.
+Run `runs/fvg_1_1_12/`: dev 1.751 event (Reversal 819, Continuation 902, Netral 30), kalibrasi 216.
+Fitur dihitung dengan kode yang sama; uji pemotongan pada 4 titik tidak ada beda. Frekuensi: F1
+59,1% (13,9% dalam target 1 ATR), F2 17,6%, F3/F4 80 event, F5 257, F6 193. Median ATR harian/ATR H1
+= 5,5719 (K tetap 5,57). B0/B1 dihitung ulang untuk label ini.
+
+| Tahun | A | A+F | A+F − A |
+|---|---|---|---|
+| 2019 | 0,7797 | 0,7719 | −0,0077 |
+| 2020 | 0,8034 | 0,8096 | +0,0062 |
+| 2021 | 0,7923 | 0,7906 | −0,0016 |
+| 2022 | 0,7607 | 0,7623 | +0,0016 |
+| 2023 | 0,7336 | 0,7372 | +0,0036 |
+| **Gabungan** | **0,7741** | **0,7745** | **+0,0004** |
+
+Kedua himpunan memilih `d2_n100_m20`. **Bacaan aturan:** A+F lebih baik pada 2 dari 5 lipatan;
+**blok F tidak membantu.**
+
+| Himpunan | Log loss OOF | − B0 (0,7706) | − B1 (0,7705) | AUC arah | AUC Netral |
+|---|---|---|---|---|---|
+| A | 0,7741 | +0,0035 | +0,0036 | 0,538 | 0,663 |
+| A+F | 0,7745 | +0,0039 | +0,0040 | 0,532 | 0,670 |
+
+Porsi gain blok F 7,1%. Fitur dengan gain terbesar: a1 tren 5 hari 15,4%, f08 12,4%, f03 8,5%.
+
+**Temuan 1/1/12:**
+
+1. **Dugaan terpenuhi.** Kedua model **lebih buruk daripada B0 dan B1** di data pengembangan. Begitu
+   Netral hilang dari label, keunggulan model ikut hilang, sama dengan Adendum 13 pada data 2010.
+2. **FVG tetap tidak membantu**, dan selisihnya (+0,0004) jauh di dalam derau.
+3. AUC arah sedikit di atas 0,5 (0,53–0,54), tetapi tidak cukup untuk mengalahkan tebakan frekuensi
+   kelas. Fitur terkuat sekarang tren harian (a1), yang sebelumnya terbukti bergantung pada rezim.
+4. **Model akhir dan data uji tidak dikerjakan.** Dengan log loss pengembangan yang sudah kalah dari
+   B0, kriteria RQ1 di data uji praktis tidak mungkin terpenuhi. Membukanya tetap keputusan
+   peneliti.
