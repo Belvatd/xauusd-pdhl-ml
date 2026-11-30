@@ -188,6 +188,47 @@ Data yang diperlukan: XAUUSD M5, 2015 – Jul 2026, dari broker yang sama. Riway
 sering terbatas. Bila tidak sampai 2016, grup ini dinilai hanya pada tahun yang tersedia, dan
 kriteria "searah ≥ 6 dari 8 tahun" diganti dengan proporsi yang sama (≥ 75% tahun).
 
+**Klarifikasi pelaksanaan AP dan MT (30 November 2026, sebelum AP/MT dihitung).**
+
+*Data yang diterima:*
+
+| Berkas | Isi | SHA-256 | Zona waktu (diperiksa) |
+|---|---|---|---|
+| `XAGUSD_H1.csv` | 2011-02-03 – 2026-11-30, 93.491 bar, tanpa header (`waktu,O,H,L,C,V`) | `d6026ab2…2713b` | UTC: korelasi return per jam dengan XAUUSD 0,75 di UTC+0, ≈ 0 di offset lain |
+| `XAUUSD_M5_HISTDATA_2009_2026.csv` | 2009-03-15 – 2026-10-23, 1.243.138 bar | `9f1962a9…dc826b` | UTC: diagregasi ke H1, close identik dengan `XAUUSD_H1.csv` di 93–95% jam sejak 2019. Di 2015–2018 feed sedikit berbeda (median selisih close $0,03–0,05), tetap UTC |
+
+Kedua berkas memuat periode uji. Pemuat fitur membuang semua bar sesudah 2024-12-31 sebelum
+menghitung apa pun.
+
+*Grup AP (hanya XAGUSD; EURUSD belum ada):*
+
+- **AP3 dan AP5 ditunda** sampai data EURUSD tersedia.
+- Bar XAGUSD dipasangkan dengan bar XAUUSD yang **berwaktu UTC sama**. Sesi dan jam NY mengikuti bar
+  XAUUSD pasangannya. Bar XAGUSD tanpa pasangan diabaikan.
+- **PDH/PDL perak** = high/low bar XAGUSD di sesi sebelumnya. Kosong bila jumlah bar perak di sesi itu
+  < 10.
+- **AP1:** 1 bila sejak awal sesi sampai bar keputusan (termasuk), high perak > PDH perak (d = +1) /
+  low perak < PDL perak (d = −1). Kosong bila bar perak di bar keputusan tidak ada.
+- **AP2:** d × (close perak di bar keputusan − PDH/PDL perak) / ATR perak. ATR perak = rata-rata
+  true range 14 bar perak terakhir sampai bar keputusan.
+- **AP4:** d × [(close emas − open sesi emas) / ATR harian emas − (close perak − open sesi perak) / ATR
+  harian perak]. ATR harian = rata-rata rentang high−low 14 sesi sebelumnya untuk masing-masing
+  instrumen.
+
+*Grup MT (XAUUSD M5):*
+
+- **Bar M5 jam sentuhan** = bar M5 dengan waktu UTC di [awal candle sentuhan, +1 jam). Semuanya
+  sudah selesai saat candle H1 sentuhan ditutup, jadi aman dari bocor. Kosong bila bar M5 di jam
+  itu < 10.
+- **Penembusan pertama** = bar M5 pertama di jam itu dengan d × (high/low − level) ≥ 0. Kalau feed M5
+  tidak menyentuh level di jam itu (bisa terjadi di 2016–2018), semua kolom MT kosong.
+- **MT1** = 5 × jumlah bar M5 di jam itu dengan d × (close − level) > 0.
+- **MT2** = d × (close M5 tepat sebelum penembusan pertama − close M5 tiga bar sebelumnya) / ATR H1.
+- **MT3** = 1 bila di jam itu ada close M5 di luar level yang kemudian diikuti close M5 kembali ke
+  dalam (d × (close − level) ≤ 0).
+- **MT4** = d × (close M5 terakhir di jam itu − level) / ATR H1.
+- **MT5** = menit (0–55) dari bar penembusan pertama.
+
 ### Grup WF — waktu fixing London (data tersedia, prioritas rendah)
 
 **Mekanisme:** beberapa studi melaporkan pola harga di sekitar fixing emas London (10.30 dan 15.00
