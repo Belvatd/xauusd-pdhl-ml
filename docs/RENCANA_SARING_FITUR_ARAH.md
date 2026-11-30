@@ -223,3 +223,30 @@ Total 28 calon. Semuanya dicatat di register, termasuk yang gagal.
 | AB | AB4_jarak_b10_terus | `70ad613` | 0 beda | 0,519 [0,486; 0,554] | 7% | 7/8 | −0,12 | tidak | 0,747 | – | |
 | AB | AB5_lewat_bulat_sentuh | `70ad613` | 0 beda | 0,495 [0,470; 0,521] | 1% | 4/8 | +0,54 | tidak | 1,000 | – | Duplikat c1 |
 | AB | AB6_posisi_kisi10 | `70ad613` | 0 beda | 0,481 [0,448; 0,512] | 5% | 5/8 | −0,07 | tidak | 0,760 | – | |
+| LK | LK1_jarak_pw_terus | `2a2930f` | 0 beda | 0,506 [0,469; 0,545] | 6% | 5/8 | −0,64 | tidak | 1,000 | – | Duplikat (blok A) |
+| LK | LK2_jarak_pd_lama_terus | `2a2930f` | 0 beda | 0,551 [0,516; 0,586] | 14% | 6/8 | −0,21 | **ya** | **0,043** | lihat Bagian 8 | Korelasi +0,85 dengan MS5 (di luar blok A) |
+| LK | LK3_equal_level | `2a2930f` | 0 beda | 0,513 [0,494; 0,532] | 0%* | 5/8 | −0,08 | tidak | 0,930 | – | Biner |
+| LK | LK4_klaster_terus | `2a2930f` | 0 beda | 0,458 [0,440; 0,477] | 0%* | 8/8 | −0,18 | tidak | 0,140 | – | Searah dugaan; tidak lolos p banyak-uji |
+| LK | LK5_jarak_likuiditas_balik | `2a2930f` | 0 beda | 0,483 [0,451; 0,513] | 7% | 4/8 | +0,37 | tidak | 0,850 | – | |
+| LK | LK6_asia_diambil | `2a2930f` | 0 beda | 0,498 [0,461; 0,535] | 0%* | 4/8 | +0,36 | tidak | 1,000 | – | Biner, terisi 53% |
+
+\* Selisih kuintil 0% untuk kolom biner/cacah: nilai seri menyatukan kuintil, sehingga kriteria
+kuintil tidak bermakna. Untuk kolom seperti ini penyaring perlu membandingkan per nilai. Perbaikan itu
+dicatat untuk grup berikutnya dan tidak mengubah status LK3/LK4/LK6, karena p banyak-uji ketiganya
+≥ 0,14.
+
+## 8. Adendum: ablation LK2 (30 November 2026, sebelum ablation dijalankan)
+
+LK2 lolos penyaring (tahap 3) dan cek banyak-uji (tahap 4, p = 0,043). Sesuai Bagian 3 tahap 5:
+
+| Hal | Isi |
+|---|---|
+| Himpunan | A (17 kolom blok A) vs A+LK2. LK2 boleh kosong (NaN, 26% event) |
+| Walk-forward | Validasi 2019–2023. Kisi 8 konfigurasi dan aturan pemilihan GB tesis; tiap himpunan memilih konfigurasinya sendiri |
+| Aturan | LK2 membantu bila log loss OOF A+LK2 < A pada ≥ 3 dari 5 lipatan |
+| Cek 2024 | Kedua himpunan dilatih di seluruh dev (purging ke 2024) dengan konfigurasi terpilih masing-masing, tanpa τ. Dilaporkan: log loss, AUC arah, AUC Netral, dan selisih log loss dengan IK 95% bootstrap mingguan |
+| Sinyal arah | Dinyatakan ada bila LK2 membantu menurut aturan **dan** AUC arah 2024 A+LK2 > A |
+
+**Catatan sebelum dijalankan:** LK2 berkorelasi +0,85 dengan MS5. Blok MS (termasuk MS5) tidak
+membantu di ablation sebelumnya, tetapi MS5 tidak pernah diuji sendirian. **Dugaan:** LK2 membantu
+di paling banyak 2 dari 5 lipatan, dan AUC arah 2024 tidak naik berarti.
