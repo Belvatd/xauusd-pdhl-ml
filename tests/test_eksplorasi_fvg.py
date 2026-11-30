@@ -209,5 +209,20 @@ class TestAblation(unittest.TestCase):
         self.assertFalse(ablation.putusan(a, af)["membantu"])
 
 
+class TestUji(unittest.TestCase):
+    def test_buka_uji_wajib_bendera(self):
+        from model.eksplorasi_fvg import uji
+        from model.evaluasi_uji.protokol import ProtokolError
+        with self.assertRaises(ProtokolError):
+            uji.run_buka_uji(None, Path("/tidak/ada"), buka_data_uji=False)
+
+    def test_kolom_ke_himpunan(self):
+        from model.eksplorasi_fvg import uji
+        for cols in HIMPUNAN.values():
+            self.assertEqual(uji._cols_dari_kolom(ablation.kolom(cols)), cols)
+        with self.assertRaises(ValueError):
+            uji._cols_dari_kolom(["x"])
+
+
 if __name__ == "__main__":
     unittest.main()

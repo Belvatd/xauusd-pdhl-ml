@@ -65,9 +65,32 @@ AUC pada OOF 2019–2023 (1.152 event), konfigurasi terpilih masing-masing:
 4. Fitur yang paling berguna tetap fitur "kapan" (f08 waktu sejak open sesi, f06 rezim volatilitas,
    sesi London), sama dengan diagnosis hasil negatif sebelumnya.
 
-## 5. Yang belum dikerjakan
+## 5. Model akhir dan kalibrasi 2024
 
-- Model akhir, kalibrasi τ pada 2024, dan evaluasi data uji. Data uji untuk fitur FVG butuh bar
-  2025–2026 (`kunci_uji/bars_test.csv`), sedangkan berkas `beku/` hanya memuat fitur GB tesis.
-  Membukanya adalah keputusan peneliti.
+Konfigurasi `d2_n100_m50` untuk kedua model, dilatih sekali pada dev (purging seperti GB tesis).
+
+| Model | τ | Log loss 2024 sebelum → sesudah τ | B0 | B1 |
+|---|---|---|---|---|
+| A | 1,0510 | 0,9390 → 0,9386 | 0,9967 | 1,0013 |
+| A+F | 1,0538 | 0,9406 → 0,9402 | 0,9967 | 1,0013 |
+
+m_rev = 0,5627 (Netral dev). Gladi 2024 dengan alur pembukaan uji yang sama menghasilkan log loss
+yang identik dengan model akhir untuk kedua model.
+
+## 6. Rencana evaluasi data uji (ditetapkan sebelum dibuka, 30 Nov 2026)
+
+Peneliti meminta data uji dibuka. Aturannya ditetapkan di sini sebelum data uji dibaca.
+
+- **Kedua model (A dan A+F) dievaluasi.** Tidak ada pemilihan model sesudah melihat hasil uji.
+- Data uji 2025 – Jul 2026 dibaca lewat izin protokol (hash kunci uji dicek). Prediksi kedua model
+  dan SHA-256-nya dicatat di log **sebelum** label dibaca.
+- Kriteria sama dengan evaluasi tesis: RQ1 (log loss terhadap B0/B1, bootstrap klaster mingguan,
+  seed tetap), RQ2 (aturan keputusan δ = 0,1 terhadap S0/S1 pada setiap spread). B0/B1 diambil dari
+  model akhir GB tesis yang sudah disegel.
+- Tambahan deskriptif: selisih log loss A+F − A dengan IK 95% bootstrap yang sama.
+- Hasilnya **eksploratif**: data uji sudah pernah dibuka untuk GB/LSTM tesis, dan fitur ini dirancang
+  sesudah hasil itu diketahui. Hasil ini tidak mengubah putusan tesis dan tidak dipakai memilih model.
+
+## 7. Yang belum dikerjakan
+
 - Label lain (mis. 1/1/12) dengan fitur yang sama.

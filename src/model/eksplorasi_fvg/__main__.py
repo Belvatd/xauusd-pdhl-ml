@@ -1,4 +1,12 @@
-"""CLI: `python -m model.eksplorasi_fvg <fitur|ablation|semua> --config configs/tesis.json`.
+"""CLI: `python -m model.eksplorasi_fvg <tahap> --config configs/tesis.json`.
+
+Tahap:
+    fitur         fitur blok A + F untuk dev dan calib, uji pemotongan
+    ablation      walk-forward A vs A+F (data dev)
+    semua         fitur -> ablation
+    model-akhir   model akhir A dan A+F, τ pada 2024, m dari Netral dev; manifest SHA-256
+    gladi         alur buka-uji pada kalibrasi 2024; log loss harus sama dengan model akhir
+    buka-uji      buka data uji (wajib --buka-data-uji), prediksi beku sebelum label, RQ1/RQ2
 
 Data masukan `runs/<nama>/data/` dicek terhadap `references/<nama>.json`; Kunci-1 dimuat untuk
 grid LightGBM, clip, toleransi seri, dan theta B1. Keluaran: `runs/<nama>/model/eksplorasi_fvg/`.
@@ -12,24 +20,30 @@ from pdhl_data import common
 from pdhl_data.config import load_config
 from pdhl_data.pipeline import load_reference
 
-from . import ablation, fitur
+from . import ablation, fitur, uji
 from .spesifikasi import LABEL
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m model.eksplorasi_fvg")
-    ap.add_argument("tahap", choices=("fitur", "ablation", "semua"))
+    ap.add_argument("tahap", choices=("fitur", "ablation", "semua", "model-akhir", "gladi", "buka-uji"))
     ap.add_argument("--config", required=True)
     ap.add_argument("--runs-dir", type=Path, default=Path("runs"))
+    ap.add_argument("--kunci-dir", type=Path)
+    ap.add_argument("--reference", type=Path)
+    ap.add_argument("--tanpa-acuan", action="store_true")
+    ap.add_argument("--buka-data-uji", action="store_true",
+                    help="wajib untuk tahap buka-uji: membaca data uji 2025-2026")
     args = ap.parse_args(argv)
 
     cfg = load_config(args.config)
     if {k: cfg["label"][k] for k in LABEL} != LABEL:
         raise SystemExit(f"label konfigurasi harus {LABEL} (spesifikasi eksplorasi FVG)")
     repo = Path(args.config).resolve().parent.parent
-    k = kunci.muat_kunci(cfg, kunci.kunci_dir_bawaan(args.config))
+    kunci_dir = args.kunci_dir or kunci.kunci_dir_bawaan(args.config)
+    k = kunci.muat_kunci(cfg, kunci_dir)
     paths_gb = jalur.model_paths(cfg, args.runs_dir)
-    reference = load_reference(repo / "references" / f"{cfg['name']}.json")
+    reference = load_reference(args.reference or repo / "references" / f"{cfg['name']}.json")
     if reference is None:
         raise SystemExit("acuan reproduksi data tidak ada")
     sha = jalur.cek_data_input(paths_gb, reference)
@@ -46,6 +60,18 @@ def main(argv=None):
     if args.tahap in ("ablation", "semua"):
         print("[ablation]")
         print(ablation.ringkas(ablation.run_ablation(paths_gb.input, out, paths_gb, k, sumber)))
+    if args.tahap == "model-akhir":
+        print("[model-akhir]")
+        param, _ = uji.run_model_akhir(paths_gb.input, out, k)
+        print(uji.ringkas_model_akhir(param))
+    if args.tahap == "gladi":
+        print("[gladi 2024]")
+        for nama, g in uji.run_gladi(args, out).items():
+            print(f"  {nama}: n {g['n']}, log loss {g['log_loss']:.6f} (model akhir "
+                  f"{g['acuan_model_akhir']:.6f})")
+    if args.tahap == "buka-uji":
+        print("[buka-uji]")
+        print(uji.ringkas_uji(*uji.run_buka_uji(args, out, args.buka_data_uji)))
     print(f"[selesai] keluaran di {out}")
     return 0
 
