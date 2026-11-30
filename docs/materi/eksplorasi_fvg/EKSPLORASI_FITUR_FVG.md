@@ -1,6 +1,6 @@
 # Eksplorasi Fitur Baru untuk Model Gradient Boosting: FVG dan Bentuk Candle Sentuhan
 
-Ringkasan proses, hasil, dan temuan. Status 30 November 2026: pengembangan selesai dan data uji sudah dibuka satu kali. Seluruh isi dokumen ini bersifat **eksploratif**.
+Ringkasan proses, hasil, dan temuan. Status 30 November 2026: pengembangan selesai, data uji sudah dibuka satu kali, dan eksplorasi diulang dengan label 1/1/12. Seluruh isi dokumen ini bersifat **eksploratif**.
 
 <!-- daftar-isi -->
 
@@ -14,6 +14,7 @@ Model *gradient boosting* penelitian ini sudah lebih baik daripada pembanding, t
 - **Arah tetap hampir lempar koin.** Kemampuan membedakan Reversal dari Continuation hanya naik dari 0,528 ke 0,535 (0,5 = acak).
 - **Fitur "candle sentuhan mengisi FVG" tidak dipakai model sama sekali**, karena kasusnya hanya 84 dalam delapan tahun.
 - **Data uji 2025–2026 menguatkan kesimpulan itu.** Fitur FVG sedikit memperburuk *log loss* (+0,0034), arah tetap tidak terprediksi, dan kedua model tidak lebih baik daripada pembanding secara meyakinkan (Bagian 8).
+- **Dengan label 1/1/12 hasilnya lebih buruk.** Begitu kelas Netral hampir hilang, kedua model kalah dari pembanding, dan FVG tetap tidak membantu (Bagian 9).
 
 ## 2. Latar belakang
 
@@ -248,3 +249,36 @@ Selisih *log loss* A+F − A pada data uji = +0,0034 [IK 95% −0,0009; +0,0076]
 2. **FVG tidak membantu di data uji**, dan arahnya malah sedikit memperburuk.
 3. **Arah tetap tidak terprediksi.** AUC arah pada 2025–2026 bahkan di bawah 0,5.
 4. **Pilihan *reversal* tetap merugi.** Pola ini sama dengan model penelitian: sebagian besar pilihan *reversal* datang dari "harga tidak akan bergerak jauh", bukan dari "harga akan berbalik".
+
+## 9. Pengulangan dengan label 1/1/12
+
+Peneliti meminta eksplorasi yang sama diulang dengan label lain: target 1 × ATR, *stop* 1 × ATR, dan batas waktu 12 *candle*. Data tetap mulai 2016, pembagian tahunnya sama, dan fitur, definisi FVG, serta aturan bacaannya tidak diubah. Rencana dan dugaan hasilnya ditulis sebelum label dibaca.
+
+Dengan label ini, hampir semua event langsung mencapai salah satu batas. Pada data pengembangan (1.751 event) hanya 30 event yang Netral; sisanya Reversal 819 dan Continuation 902. Jadi soalnya praktis hanya soal arah.
+
+**Dugaan sebelum dihitung:** keunggulan model di label sebelumnya datang dari Netral, sehingga di label 1/1/12 model akan setara dengan pembanding, dan FVG tidak akan membantu.
+
+**Tabel 12.** *Log loss* di luar sampel per tahun validasi, label 1/1/12.
+
+| Tahun | Model A | Model A+F | A+F − A |
+|---|---|---|---|
+| 2019 | 0,7797 | 0,7719 | −0,0077 |
+| 2020 | 0,8034 | 0,8096 | +0,0062 |
+| 2021 | 0,7923 | 0,7906 | −0,0016 |
+| 2022 | 0,7607 | 0,7623 | +0,0016 |
+| 2023 | 0,7336 | 0,7372 | +0,0036 |
+| **Gabungan** | **0,7741** | **0,7745** | **+0,0004** |
+
+**Tabel 13.** Perbandingan dengan pembanding (B0 = 0,7706, B1 = 0,7705) dan AUC, label 1/1/12.
+
+| Model | *Log loss* | Selisih terhadap B0 | Selisih terhadap B1 | AUC arah | AUC Netral |
+|---|---|---|---|---|---|
+| Model A | 0,7741 | +0,0035 | +0,0036 | 0,538 | 0,663 |
+| Model A+F | 0,7745 | +0,0039 | +0,0040 | 0,532 | 0,670 |
+
+Temuan label 1/1/12:
+
+1. **Dugaan terpenuhi, bahkan lebih buruk.** Kedua model kalah dari pembanding (selisih positif). Hasil ini sama dengan eksplorasi sebelumnya pada data mulai 2010 dengan label yang sama.
+2. **FVG tetap tidak membantu.** Model A+F hanya lebih baik pada 2 dari 5 tahun, dan selisih gabungannya +0,0004.
+3. **Arah sedikit di atas acak (AUC 0,53–0,54), tetapi tidak cukup.** Fitur terkuat sekarang tren lima hari, yang sebelumnya terbukti bergantung pada kondisi pasar per periode.
+4. **Data uji belum dibuka untuk label ini.** Karena model sudah kalah dari pembanding di data pengembangan, kriteria mutu peluang di data uji praktis tidak mungkin terpenuhi.
