@@ -1,0 +1,88 @@
+# Diagnosis: fitur atau kapasitas model? (dev 2016–2023, fitur blok A, deskriptif)
+
+Pertanyaan: apakah arah (Reversal vs Continuation) gagal terbaca karena fiturnya tidak membawa
+informasi, atau karena modelnya kurang fleksibel atau overfit? Data yang dipakai hanya dev
+2016–2023. Validasi memakai walk-forward 2019–2023, dengan data latih semua tahun sebelumnya.
+
+## 1. Model makin fleksibel, dengan kontrol label diacak
+
+AUC latih yang tinggi **tidak** membuktikan ada informasi. Model yang cukup fleksibel bisa
+menghafal derau. Karena itu setiap model juga dilatih dengan label latih **diacak** (5 kali). Kalau
+AUC latih dengan label asli sama dengan AUC latih dengan label acak, AUC latih itu murni hafalan.
+
+| Model | Latih (asli) | Latih (acak) | Validasi (asli) | Validasi (acak) |
+|---|---|---|---|---|
+| **Reversal vs Continuation** | | | | |
+| LGBM model A (kedalaman 2) | 0,782 | 0,772 | 0,533 | 0,512 |
+| LGBM sedang (kedalaman 6) | 1,000 | 1,000 | 0,519 | 0,514 |
+| RF teregularisasi (min 20/daun) | 0,893 | 0,915 | 0,532 | 0,498 |
+| LGBM sangat fleksibel (255 daun, tanpa regularisasi) | 1,000 | 1,000 | 0,475 | 0,501 |
+| RF penuh (pohon tanpa batas) | 1,000 | 1,000 | 0,516 | 0,497 |
+| LDA (linier) | 0,592 | 0,575 (p95 0,596) | 0,520 | – |
+| **Netral vs lainnya (kontrol positif)** | | | | |
+| LGBM model A | 0,814 | 0,771 | **0,740** | 0,506 |
+| LGBM sedang | 1,000 | 1,000 | 0,685 | 0,503 |
+| RF teregularisasi | 0,882 | 0,937 | **0,740** | 0,517 |
+| LGBM sangat fleksibel | 1,000 | 1,000 | 0,674 | 0,502 |
+| RF penuh | 1,000 | 1,000 | 0,720 | 0,527 |
+| LDA | 0,727 | – | 0,733 | – |
+
+![Kapasitas](kapasitas_latih_vs_validasi.png)
+
+Bacaan:
+
+- **AUC latih 1,000 juga muncul dengan label acak.** Kenaikan AUC latih tidak menunjukkan informasi
+  sama sekali; itu hafalan. Uji "lihat AUC di data train" tidak bisa membedakan fitur yang tidak
+  informatif dari overfitting.
+- **Ukuran yang benar adalah AUC validasi dibanding validasi label acak.**
+  - Arah: AUC validasi 0,48–0,53 di semua model. Dengan label acak 0,50–0,51. Selisihnya 0,00–0,03.
+  - Netral: AUC validasi 0,67–0,74, jauh di atas versi label acak (0,50–0,53).
+- **Model fleksibel tidak membantu arah.** Validasinya malah turun (0,475 di LGBM tanpa
+  regularisasi). Kalau masalahnya kapasitas, AUC validasi seharusnya naik ketika model diberi
+  kelonggaran. Yang terjadi di Netral sama: model paling sederhana justru yang terbaik.
+- **Pada model A (kedalaman 2), AUC latih arah hampir sama dengan versi acak** (0,782 lawan 0,772).
+  Untuk Netral selisihnya jauh lebih besar (0,814 lawan 0,771). Bahkan di data latih, fitur
+  hampir tidak memuat pola arah yang bisa dipelajari.
+
+## 2. Proyeksi PCA, t-SNE, dan LDA
+
+![Proyeksi](proyeksi_pca_tsne_lda.png)
+
+- **PCA dan t-SNE:** titik Reversal dan Continuation bercampur rata di setiap wilayah. Gugus-gugus
+  di t-SNE terbentuk oleh fitur kategori sesi × hari, bukan oleh kelas. Di dalam setiap gugus,
+  biru dan oranye tercampur.
+- **Netral berbeda:** titik hijau terkumpul di gugus tertentu (sesi tertentu) dan di satu sisi
+  PCA.
+- **LDA**, pemisah linier terbaik yang dipasang di seluruh data:
+  - Arah: AUC 0,592, masih di rentang yang bisa dicapai dengan label acak (rata-rata 0,575, p95
+    0,596). Di walk-forward turun ke 0,520.
+  - Netral: AUC in-sample 0,727 dan walk-forward 0,733. Pemisahannya nyata dan bertahan di luar
+    sampel.
+- **kNN (25 tetangga di ruang fitur asli):** AUC arah 0,488, AUC Netral 0,656. Tetangga terdekat
+  sebuah event Reversal tidak lebih sering Reversal daripada rata-rata.
+- UMAP tidak dijalankan karena paketnya tidak terpasang. PCA, t-SNE, LDA, dan kNN sudah
+  menunjukkan gambaran yang sama.
+
+## 3. Kesimpulan
+
+Dengan fitur blok A, **masalahnya ada di fitur, bukan di kapasitas model**:
+
+- Model paling sederhana sampai paling fleksibel (LightGBM, Random Forest, LDA, kNN) sama-sama
+  memberi AUC validasi arah sekitar 0,5, setara dengan label acak.
+- Pipeline, fitur, dan model yang sama mampu membaca Netral (0,67–0,74). Jadi kegagalan ini bukan
+  karena cara pengujiannya.
+
+## Skrip
+
+Di folder `skrip/`:
+
+| Skrip | Isi | Venv |
+|---|---|---|
+| `data_diag.py` | Data bersama | – |
+| `kapasitas.py ... lgbm` | Tangga kapasitas LightGBM | `Pemodelan PDH-PDL/.venv` |
+| `kapasitas.py ... rf` | Random Forest | `.venv-logreg`, scikit-learn |
+| `proyeksi.py` | PCA, t-SNE, LDA, kNN | `.venv-logreg` |
+| `gambar_diag.py` | Gambar | `Pemodelan PDH-PDL/.venv` |
+
+Angkanya ada di `hasil/`. Baseline LDA dengan label acak dan LDA walk-forward dihitung terpisah
+(50 pengacakan, seed 5) dan angkanya dicatat di tabel di atas.
