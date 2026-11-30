@@ -137,6 +137,20 @@ Volume emas sangat dipengaruhi jam, jadi semua volume dinormalkan dengan volume 
 | VO3_vol_searah | VO1 × tanda d·(close − open) candle sentuhan | Volume tinggi searah tembus → Continuation |
 | VO4_vol_hari_relatif | log(volume kumulatif sesi sampai keputusan / median volume kumulatif sampai jam yang sama, 20 sesi sebelumnya) | Hari ramai → Continuation |
 
+**Klarifikasi pelaksanaan VO (30 November 2026, sebelum VO dihitung).**
+
+- **Volume relatif** sebuah bar = tick volume bar itu / median tick volume bar **berjam NY sama** di
+  20 sesi sebelumnya (sesi sebelum sesi bar itu). Kosong bila acuannya kurang dari 10 sesi atau
+  mediannya 0.
+- **VO1** = ln(volume relatif candle sentuhan).
+- **VO2** = ln(rata-rata volume relatif bar t−1..t−3 / rata-rata volume relatif bar t−4..t−6). Kosong
+  bila salah satunya kosong atau rata-rata penyebutnya 0.
+- **VO3** = VO1 × tanda d·(close − open) candle sentuhan. Bernilai 0 bila close = open.
+- **VO4** = ln(volume kumulatif sesi berjalan sampai bar keputusan / median volume kumulatif sampai
+  jam NY yang sama di 20 sesi sebelumnya). Urutan jam dihitung sejak 18.00 NY.
+- **Perubahan penyaring sebelum VO:** kolom diskret (≤ 10 nilai berbeda) sekarang dibandingkan per
+  nilai, bukan per kuintil. VO tidak punya kolom diskret, jadi perubahan ini tidak memengaruhi VO.
+
 ### Grup AP — konfirmasi antarpasar (butuh data: XAGUSD dan EURUSD H1)
 
 **Mekanisme:** tembusan level emas yang tidak dikonfirmasi pasar terkait (perak, dolar) diduga lebih

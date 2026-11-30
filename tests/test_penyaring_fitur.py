@@ -43,6 +43,12 @@ class TestStatistik(unittest.TestCase):
         self.assertEqual(sum(q["n"] for q in k), 500)
         self.assertEqual(k[0]["porsi"], 0.0)
         self.assertEqual(k[-1]["porsi"], 1.0)
+        xb = [i % 4 == 0 for i in range(400)]                       # biner: 25% bernilai 1
+        yb = [(i % 4 == 0) or (i % 7 == 0) for i in range(400)]
+        kb = P.kuintil([float(v) for v in xb], yb)
+        self.assertEqual([q["label"] for q in kb], ["=0", "=1"])
+        self.assertEqual(kb[1]["porsi"], 1.0)
+        self.assertGreater(kb[1]["porsi"] - kb[0]["porsi"], .5)
 
 
 class TestPenyaring(unittest.TestCase):

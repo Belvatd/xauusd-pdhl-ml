@@ -8,7 +8,8 @@ dikunci di rencana, diuji pemotongan, lalu dinilai lewat ablation.
 Kriteria otomatis (ambang di konstanta di bawah):
 
 1. Memisahkan: IK 95% AUC arah (bootstrap klaster mingguan) tidak memuat 0,5, **dan** selisih porsi
-   Reversal antara kuintil tertinggi dan terendah >= 10 poin persen.
+   Reversal antara kuintil tertinggi dan terendah >= 10 poin persen. Kolom diskret (<= 10 nilai)
+   dibandingkan per nilai, bukan per kuintil.
 2. Konsisten: AUC arah per tahun berada di sisi 0,5 yang sama dengan AUC gabungan pada >= 6 dari
    8 tahun dev.
 3. Bukan duplikat: |korelasi| tertinggi dengan kolom blok A < 0,5.
@@ -114,8 +115,24 @@ def korelasi(x, y):
     return sum((a - mx) * (b - my) for a, b in zip(x, y)) / (sx * sy)
 
 
+MAKS_NILAI_DISKRET = 10
+
+
 def kuintil(x, y):
-    """Porsi Reversal per kuintil x (y = True bila Reversal). Batas kuintil dari nilai x."""
+    """Porsi Reversal per kuintil x (y = True bila Reversal). Batas kuintil dari nilai x.
+
+    Kolom diskret (<= MAKS_NILAI_DISKRET nilai berbeda, misalnya biner atau cacah) dikelompokkan per
+    nilai, karena nilai seri menyatukan kuintil. Kelompok dengan < 20 event dibuang."""
+    nilai = sorted(set(x))
+    if len(nilai) <= MAKS_NILAI_DISKRET:
+        out = []
+        for i, v0 in enumerate(nilai):
+            sel = [v for a, v in zip(x, y) if a == v0]
+            if len(sel) >= 20:
+                k = sum(sel)
+                out.append({"q": i + 1, "label": f"={v0:g}", "n": len(sel), "porsi": k / len(sel),
+                            "ik": wilson(k, len(sel))})
+        return out
     urut = sorted(x)
     tepi = sorted({urut[min(len(urut) - 1, int(q * len(urut)))] for q in (.2, .4, .6, .8)})
     out = []
@@ -126,7 +143,8 @@ def kuintil(x, y):
               [v for a, v in zip(x, y) if a >= lo]
         if len(sel) >= 20:
             k = sum(sel)
-            out.append({"q": b + 1, "n": len(sel), "porsi": k / len(sel), "ik": wilson(k, len(sel))})
+            out.append({"q": b + 1, "label": f"Q{b + 1}", "n": len(sel), "porsi": k / len(sel),
+                        "ik": wilson(k, len(sel))})
     return out
 
 
@@ -261,7 +279,7 @@ def gambar(h, path):
                 yerr=[[k["porsi"] - k["ik"][0] for k in kui], [k["ik"][1] - k["porsi"] for k in kui]],
                 fmt="o-", color=warna["Reversal"], capsize=2)
     ax.axhline(1 / 3, color=ink2, ls="--", lw=1)
-    ax.set_xticks([k["q"] for k in kui], [f"Q{k['q']}" for k in kui])
+    ax.set_xticks([k["q"] for k in kui], [k["label"] for k in kui])
     ax.set_ylim(0, .6)
     ax.set_title(f"Porsi Reversal per kuintil (selisih {h['selisih_kuintil']:.0%})", loc="left",
                  fontsize=9)
