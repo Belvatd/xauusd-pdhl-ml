@@ -239,6 +239,17 @@ waktu London). Buktinya lemah dan diperdebatkan.
 | WF1_jam_fix | 1 bila candle sentuhan memuat waktu fixing London (dikonversi ke jam NY dengan aturan DST masing-masing) |
 | WF2_jam_ke_fix | Selisih jam dari candle sentuhan ke fixing berikutnya di hari itu (kosong bila sudah lewat) |
 
+**Klarifikasi pelaksanaan WF (30 November 2026, sebelum WF dihitung).** Peneliti memutuskan grup
+AP3/AP5 (EURUSD) tidak dikerjakan.
+
+- **Waktu fixing** = 10.30 dan 15.00 waktu London, dikonversi ke waktu New York pada tanggal kalender
+  NY candle itu. Konversi memakai zona `Europe/London` dan `America/New_York`, sehingga pekan ketika
+  DST kedua kota tidak sama ikut tertangani.
+- Hari libur Inggris tidak dikecualikan (perkiraan).
+- **WF1** = 1 bila salah satu waktu fixing berada di [awal candle sentuhan, awal + 1 jam).
+- **WF2** = jam dari close candle sentuhan (titik keputusan) ke waktu fixing **berikutnya** pada
+  tanggal NY yang sama. Kosong bila tidak ada fixing tersisa hari itu.
+
 ## 5. Urutan pengerjaan
 
 | Urutan | Grup | Calon | Data | Alasan |
