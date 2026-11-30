@@ -91,6 +91,51 @@ Peneliti meminta data uji dibuka. Aturannya ditetapkan di sini sebelum data uji 
 - Hasilnya **eksploratif**: data uji sudah pernah dibuka untuk GB/LSTM tesis, dan fitur ini dirancang
   sesudah hasil itu diketahui. Hasil ini tidak mengubah putusan tesis dan tidak dipakai memilih model.
 
-## 7. Yang belum dikerjakan
+## 7. Hasil data uji (dibuka 30 Nov 2026 15:46, commit `c96d154`)
+
+341 event (Reversal 62, Continuation 218, Netral 61), 83 minggu, 2025-01-02 – 2026-07-30. Prediksi
+kedua model dicatat di log sebelum label dibaca. Keluaran:
+`runs/tesis/model/eksplorasi_fvg/uji/20261130-154649/`.
+
+**RQ1** (IK 95% bootstrap klaster mingguan, 2.000 ulangan):
+
+| Model | Log loss | − B0 [IK 95%] | − B1 [IK 95%] | Putusan |
+|---|---|---|---|---|
+| A | 0,8955 | −0,0196 [−0,0524; +0,0125] | −0,0161 [−0,0478; +0,0146] | tidak didukung |
+| A+F | 0,8989 | −0,0162 [−0,0482; +0,0157] | −0,0127 [−0,0440; +0,0183] | tidak didukung |
+
+B0 0,9151; B1 0,9116; GB tesis pada data yang sama 0,9034 (acuan).
+**A+F − A = +0,0034 [−0,0009; +0,0076]**; A+F lebih buruk pada 93% ulangan bootstrap.
+
+| Model | AUC arah (tanpa Netral) | AUC Netral | Recall Reversal |
+|---|---|---|---|
+| A | 0,482 | 0,712 | 0 |
+| A+F | 0,469 | 0,711 | 0 |
+
+**RQ2** (δ = 0,1): tidak didukung pada spread mana pun untuk kedua model.
+
+| Strategi | Transaksi | Σ R kotor | R̄ per event (spread 0) |
+|---|---|---|---|
+| SM model A | 150 (129 reversal, 21 continuation) | −25,2 | −0,074 |
+| SM model A+F | 143 (126 reversal, 17 continuation) | −27,2 | −0,080 |
+| S0 selalu reversal | 341 | −67,5 | −0,198 |
+| S1 aturan wick | – | −2,2 | −0,007 |
+
+SM lebih baik daripada S0 (IK positif pada semua spread), tetapi lebih buruk daripada S1 (IK negatif
+pada sebagian spread).
+
+## 8. Temuan sesudah data uji
+
+1. **FVG tidak membantu di data uji.** Arah selisihnya bahkan sedikit memperburuk (+0,0034), sama
+   dengan bacaan ablation pada dev.
+2. **Model A memberi log loss uji terendah sejauh ini** (0,8955 vs GB tesis 0,9034), tetapi belum
+   lebih baik daripada B0/B1 secara meyakinkan. Perbaikannya berasal dari Netral (AUC 0,71), bukan
+   arah.
+3. **Arah tidak terprediksi di 2025–2026** (AUC 0,47–0,48, di bawah lempar koin). Model tidak pernah
+   menebak Reversal sebagai kelas teratas.
+4. **Pilihan reversal tetap merugi**, seperti GB tesis: sebagian besar transaksi reversal muncul
+   karena peluang Netral ("harga tidak bergerak jauh"), bukan karena model membaca pembalikan.
+
+## 9. Yang belum dikerjakan
 
 - Label lain (mis. 1/1/12) dengan fitur yang sama.
