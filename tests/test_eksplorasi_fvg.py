@@ -209,6 +209,23 @@ class TestAblation(unittest.TestCase):
         self.assertFalse(ablation.putusan(a, af)["membantu"])
 
 
+class TestLabelLain(unittest.TestCase):
+    def test_kunci_untuk_label(self):
+        from model.eksplorasi_fvg import label_lain
+        from pdhl_data.config import load_config
+        kd = ROOT / "configs" / "kunci_1"
+        k, sama = label_lain.kunci_untuk(load_config(ROOT / "configs" / "tesis.json"), kd)
+        self.assertTrue(sama)
+        self.assertEqual((k.a, k.b), (2.0, 1.0))
+        k2, sama2 = label_lain.kunci_untuk(load_config(ROOT / "configs" / "fvg_1_1_12.json"), kd)
+        self.assertFalse(sama2)
+        self.assertEqual((k2.a, k2.b), (1.0, 1.0))
+        self.assertEqual((k2.theta, k2.clip, k2.teknis), (k.theta, k.clip, k.teknis))
+        cfg = load_config(ROOT / "configs" / "tesis.json")
+        with self.assertRaises(SystemExit):
+            label_lain.kunci_untuk({**cfg, "label": {**cfg["label"], "T": 9}}, kd)
+
+
 class TestUji(unittest.TestCase):
     def test_buka_uji_wajib_bendera(self):
         from model.eksplorasi_fvg import uji

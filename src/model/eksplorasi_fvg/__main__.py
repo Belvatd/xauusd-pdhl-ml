@@ -9,7 +9,7 @@ Tahap:
     buka-uji      buka data uji (wajib --buka-data-uji), prediksi beku sebelum label, RQ1/RQ2
 
 Data masukan `runs/<nama>/data/` dicek terhadap `references/<nama>.json`; Kunci-1 dimuat untuk
-grid LightGBM, clip, toleransi seri, dan theta B1. Keluaran: `runs/<nama>/model/eksplorasi_fvg/`.
+grid LightGBM, clip, toleransi seri, dan theta B1. Label selain Kunci-1 (1/1/12): lihat `label_lain`. Keluaran: `runs/<nama>/model/eksplorasi_fvg/`.
 """
 import argparse
 import sys
@@ -20,8 +20,7 @@ from pdhl_data import common
 from pdhl_data.config import load_config
 from pdhl_data.pipeline import load_reference
 
-from . import ablation, fitur, uji
-from .spesifikasi import LABEL
+from . import ablation, fitur, label_lain, uji
 
 
 def main(argv=None):
@@ -37,11 +36,13 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     cfg = load_config(args.config)
-    if {k: cfg["label"][k] for k in LABEL} != LABEL:
-        raise SystemExit(f"label konfigurasi harus {LABEL} (spesifikasi eksplorasi FVG)")
     repo = Path(args.config).resolve().parent.parent
     kunci_dir = args.kunci_dir or kunci.kunci_dir_bawaan(args.config)
-    k = kunci.muat_kunci(cfg, kunci_dir)
+    k, label_kunci_1 = label_lain.kunci_untuk(cfg, kunci_dir)
+    if not label_kunci_1:
+        print(f"[label] {label_lain.label_cfg(cfg)} (bukan Kunci-1; a/b diganti, parameter lain tetap)")
+        if args.tahap in ("gladi", "buka-uji"):
+            raise SystemExit(f"tahap {args.tahap} belum didukung untuk label selain Kunci-1")
     paths_gb = jalur.model_paths(cfg, args.runs_dir)
     reference = load_reference(args.reference or repo / "references" / f"{cfg['name']}.json")
     if reference is None:
@@ -58,6 +59,10 @@ def main(argv=None):
         print("[fitur]")
         print(fitur.ringkas(fitur.run_fitur(paths_gb.input, out, k, sumber)))
     if args.tahap in ("ablation", "semua"):
+        if not label_kunci_1:
+            p, baru = label_lain.siapkan_pembanding(paths_gb.input, out / "data" / "fitur_dev.csv",
+                                                    paths_gb, k, ablation.TAHUN)
+            print(f"[pembanding] OOF B0/B1 {'dihitung' if baru else 'sudah ada'}: {p}")
         print("[ablation]")
         print(ablation.ringkas(ablation.run_ablation(paths_gb.input, out, paths_gb, k, sumber)))
     if args.tahap == "model-akhir":

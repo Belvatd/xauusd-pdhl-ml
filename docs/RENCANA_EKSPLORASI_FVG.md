@@ -116,3 +116,23 @@ Gambaran: `rencana_fvg/ilustrasi_F5_F6.png` (F5/F6) dan `rencana_fvg/ilustrasi_F
 6. **K dipilih tanpa label.** Alternatif "jangkauan harga sesudah keputusan" ditolak karena dekat
    dengan label.
 7. **Risiko rezim** pada a1, d1, dan d2 (tren harian). Efeknya wajib dilaporkan per tahun.
+
+## 7. Adendum: label 1/1/12 (30 November 2026, sebelum fitur dan label 1/1/12 dibaca)
+
+Permintaan peneliti: eksplorasi yang sama, data mulai 2016, label diganti 1/1/12.
+
+| Hal | Isi |
+|---|---|
+| Run data | `runs/fvg_1_1_12/` dari `configs/fvg_1_1_12.json` (pipeline yang sama). Bar dan sesi identik dengan run tesis; event dev 1.751, kalibrasi 216, uji 330 (lebih sedikit karena jendela 12 candle lebih sering melintasi akhir pekan) |
+| Label | a = 1, b = 1, T = 12, k = 0. Pada dev: Reversal 819, Continuation 902, Netral 30 |
+| Fitur | Sama persis dengan Bagian 3–4: definisi FVG, K = 5,57 ATR H1 (tetap), batas stop 1 ATR. Target reversal sekarang 1 ATR, jadi frekuensi "F1 dalam target" dilaporkan pada 1 ATR |
+| Model | GB saja, tiga kelas seperti sebelumnya (Netral tetap kelas sendiri walau hanya ~2%), grid dan aturan pemilihan sama. Parameter Kunci-1 selain a/b tetap; a/b diganti 1/1 untuk nilai harapan R |
+| Pembanding | B0/B1 dihitung ulang dengan label 1/1/12 (walk-forward yang sama) |
+| Aturan bacaan | Sama: blok F membantu bila log loss OOF A+F < A pada ≥ 3 dari 5 lipatan |
+
+**Dugaan sebelum dihitung:** keunggulan model A di label 2/1/8 datang dari Netral. Di 1/1/12 Netral
+hampir hilang dan label praktis hanya soal arah, yang selama ini tidak terbaca (Adendum 13 pada data
+2010 berakhir setara B0). Dugaannya model A dan A+F ≈ B0, dan blok F tidak membantu.
+
+**Data uji:** label uji 1/1/12 tidak dihitung pada tahap ini. Membukanya keputusan peneliti
+sesudah model dibekukan.
