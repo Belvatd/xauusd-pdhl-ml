@@ -1,4 +1,4 @@
-"""Tes calon fitur arah baru: grup AB (angka bulat), LK (likuiditas), dan VO (volume)."""
+"""Tes calon fitur arah baru: grup AB, LK, VO, AP (perak), dan MT (M5)."""
 import sys
 import unittest
 from pathlib import Path
@@ -6,7 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from model.fitur_arah_baru import ab, lk, vo  # noqa: E402
+from model.fitur_arah_baru import ab, ap, lk, mt, vo  # noqa: E402
+import datetime as dt  # noqa: E402
 
 S = ab.SKALA
 
@@ -176,6 +177,93 @@ class TestVO(TestLK):
 
     test_nilai_wajar = None
     test_level_lama_sudah_dilewati_dikosongkan = None
+
+
+class TestAP(TestLK):
+    def setUp(self):
+        super().setUp()
+        t0 = dt.datetime(2020, 1, 5, 23)
+        for i, r in enumerate(self.rows):
+            r["ts_utc"] = (t0 + dt.timedelta(hours=i)).strftime("%Y-%m-%d %H:%M:%S")
+        self.perak = {r["ts_utc"]: {k: float(r[k]) / 80 + (i % 7) * 0.01 for k in ("open", "high", "low", "close")}
+                      for i, r in enumerate(self.rows) if i % 17}
+        for v in self.perak.values():
+            v["high"], v["low"] = max(v.values()), min(v.values())
+
+    def hasil(self, rows, perak, t, d):
+        return ap.hitung(self.event(rows, t, d), ap.Konteks(rows, perak))
+
+    def test_cermin_pdh_pdl(self):
+        rc = cermin_rows(self.rows)
+        for r, q in zip(rc, self.rows):
+            r["ts_utc"] = q["ts_utc"]
+        pc = {w: {"open": -v["open"], "close": -v["close"], "high": -v["low"], "low": -v["high"]}
+              for w, v in self.perak.items()}
+        for t in range(400, 680, 23):
+            a, b = self.hasil(self.rows, self.perak, t, 1), self.hasil(rc, pc, t, -1)
+            for k in ap.KOLOM:
+                if isinstance(a[k], float):
+                    self.assertAlmostEqual(a[k], b[k], places=9, msg=k)
+                else:
+                    self.assertEqual(a[k], b[k], k)
+
+    def test_pemotongan(self):
+        for t in range(400, 680, 29):
+            e = self.event(self.rows, t, 1)
+            full = ap.hitung(e, ap.Konteks(self.rows, self.perak))
+            part = ap.hitung(e, ap.Konteks(self.rows[:t + 1], self.perak))
+            self.assertEqual(full, part)
+
+    def test_bar_perak_hilang_kosong(self):
+        t = 17 * 30                                   # i % 17 == 0: tidak ada pasangan perak
+        r = self.hasil(self.rows, self.perak, t, 1)
+        self.assertEqual(set(r.values()), {""})
+
+    test_nilai_wajar = None
+    test_level_lama_sudah_dilewati_dikosongkan = None
+
+
+class TestMT(unittest.TestCase):
+    def setUp(self):
+        self.awal = dt.datetime(2020, 3, 2, 14)
+        self.waktu, self.bar = [], []
+        harga = [99.0, 99.2, 99.4, 99.6, 99.8, 99.8] + [99.5, 99.7, 100.4, 100.6, 100.2, 99.8,
+                                                         99.6, 99.9, 100.3, 99.7, 99.9, 100.1] + [101.0] * 6
+        for k, c in enumerate(harga):
+            w = self.awal + dt.timedelta(minutes=5 * (k - 6))
+            o = harga[k - 1] if k else c
+            self.waktu.append(w)
+            self.bar.append((o, max(o, c) + .05, min(o, c) - .05, c))
+
+    def event(self, d=1):
+        return {"event_id": "e", "direction_d": str(d), "level_price": "100.0", "atr14_h1": "2.0"}
+
+    def test_nilai_contoh(self):
+        r = mt.hitung(self.event(), self.awal.strftime("%Y-%m-%d %H:%M:%S"), self.waktu, self.bar)
+        self.assertEqual(r["MT5_posisi_menit_sentuh"], 10)          # bar ke-3 jam itu: high 100,45
+        self.assertEqual(r["MT1_menit_di_luar"], 5 * 5)            # close > 100: 100,4 100,6 100,2 100,3 100,1
+        self.assertEqual(r["MT3_sweep_reclaim_m5"], 1)
+        self.assertAlmostEqual(r["MT4_close_m5_akhir"], (100.1 - 100.0) / 2)
+        self.assertAlmostEqual(r["MT2_kecepatan_datang"], (99.7 - 99.8) / 2)
+
+    def test_tidak_membaca_bar_sesudah_jam_sentuhan(self):
+        ts = self.awal.strftime("%Y-%m-%d %H:%M:%S")
+        n = 18                                                     # 6 bar sebelum + 12 bar jam itu
+        self.assertEqual(mt.hitung(self.event(), ts, self.waktu, self.bar),
+                         mt.hitung(self.event(), ts, self.waktu[:n], self.bar[:n]))
+
+    def test_tidak_tersentuh_kosong(self):
+        r = mt.hitung({**self.event(), "level_price": "105.0"}, self.awal.strftime("%Y-%m-%d %H:%M:%S"),
+                      self.waktu, self.bar)
+        self.assertEqual(set(r.values()), {""})
+
+    def test_cermin(self):
+        bc = [(-o, -lo, -h, -c) for o, h, lo, c in self.bar]
+        ts = self.awal.strftime("%Y-%m-%d %H:%M:%S")
+        a = mt.hitung(self.event(1), ts, self.waktu, self.bar)
+        b = mt.hitung({**self.event(-1), "level_price": "-100.0"}, ts, self.waktu, bc)
+        for k in mt.KOLOM:
+            self.assertAlmostEqual(a[k], b[k], places=9, msg=k)
 
 
 if __name__ == "__main__":

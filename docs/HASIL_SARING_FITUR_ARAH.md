@@ -158,3 +158,73 @@ lipatan berganti tanda besar-besaran (−0,008 s.d. +0,011), jadi pola VO4 tidak
 **Status grup:** selesai; tidak ada sinyal arah. Grup data-tersedia (AB, LK, VO) sudah semuanya
 diuji. Grup berikutnya (AP antarpasar, MT M5) butuh ekspor data dari MetaTrader. WF (fixing London)
 adalah grup data-tersedia berprioritas rendah.
+
+## Grup AP — konfirmasi antarpasar dengan perak (30 November 2026)
+
+**Data:** `XAGUSD_H1.csv` (2011–2026, SHA-256 `d6026ab2…`). Zona waktu diperiksa: UTC. Korelasi
+return per jam dengan XAUUSD 0,75 di UTC+0 dan ≈ 0 di offset lain. Hanya 0–27 jam XAUUSD per tahun
+tanpa pasangan perak. AP3 dan AP5 (EURUSD) ditunda.
+
+**Pelaksanaan:**
+- Klarifikasi `526df17` di-commit sebelum dihitung.
+- Kode ada di `src/model/fitur_arah_baru/ap.py`, dengan 3 tes (cermin emas+perak, pemotongan, bar
+  perak hilang = kosong).
+- Uji pemotongan: 0 beda.
+- Terisi di 1.840 dari 1.841 event.
+
+| Kolom | AUC arah [IK 95%] | Selisih kuintil | Tahun searah | Korelasi maks blok A | p banyak-uji | Layak? |
+|---|---|---|---|---|---|---|
+| AP1 perak sudah menembus level hariannya | 0,475 [0,449; 0,502] | 4% | 6/8 | +0,22 | 0,290 | tidak |
+| AP2 jarak close perak ke level hariannya | 0,464 [0,432; 0,495] | 6% | 7/8 | +0,36 | 0,043 | tidak |
+| AP4 kekuatan emas relatif terhadap perak | 0,511 [0,482; 0,544] | 5% | 4/8 | +0,21 | 0,830 | tidak |
+
+**Bacaan:**
+- **AP1 dan AP2 searah dengan dugaan SMT.** Kalau perak ikut menembus atau berada jauh di luar levelnya,
+  reversal emas sedikit lebih jarang. AP2 konsisten di 7 dari 8 tahun, IK-nya tidak memuat 0,5, dan
+  p banyak-uji 0,043.
+- Tetapi efeknya kecil: porsi Reversal hanya bergeser 6 poin persen antar kuintil (syarat 10%).
+  Jadi AP2 **tidak lolos** penyaring dan tidak diuji ablation.
+- Ini satu-satunya grup yang arah efeknya cocok dengan mekanisme yang diduga, walaupun ukurannya
+  terlalu kecil untuk keputusan transaksi.
+
+## Grup MT — reaksi M5 di jam sentuhan (30 November 2026)
+
+**Data:** `XAUUSD_M5_HISTDATA_2009_2026.csv` (SHA-256 `9f1962a9…`). Zona waktu diperiksa: UTC.
+Diagregasi ke H1, close-nya identik dengan `XAUUSD_H1.csv` di 93–95% jam sejak 2019. Di 2016–2018
+feed-nya sedikit berbeda (median selisih $0,03–0,05). 99,6–100% jam punya 12 bar M5.
+
+**Pelaksanaan:**
+- Kode ada di `src/model/fitur_arah_baru/mt.py`, dengan 4 tes (nilai contoh, tidak membaca bar M5
+  sesudah jam sentuhan, tidak tersentuh = kosong, cermin).
+- Uji pemotongan: 0 beda.
+- Terisi di 1.779 dari 1.841 event. Sisanya tidak menyentuh level di feed M5, kebanyakan di 2016–2018.
+
+| Kolom | AUC arah [IK 95%] | Selisih kuintil | Tahun searah | Korelasi maks blok A | p banyak-uji | Layak? |
+|---|---|---|---|---|---|---|
+| MT1 menit close M5 di luar level | 0,535 [0,501; 0,565] | 9% | 8/8 | +0,58 | 0,140 | tidak |
+| MT2 kecepatan datang (15 menit) | 0,489 [0,455; 0,525] | 7% | 5/8 | +0,25 | 0,930 | tidak |
+| MT3 sweep lalu kembali ke dalam (M5) | 0,512 [0,484; 0,542] | 2% | 6/8 | +0,32 | 0,913 | tidak |
+| MT4 close M5 terakhir (kontrol) | 0,507 [0,475; 0,541] | 7% | 3/8 | +0,99 | 0,980 | tidak |
+| MT5 menit penembusan pertama | 0,481 [0,449; 0,514] | 4% | 5/8 | −0,33 | 0,637 | tidak |
+
+**Bacaan:**
+- Tidak ada yang lolos.
+- **MT3 (sweep lalu kembali ke dalam dalam satu jam) tidak berhubungan dengan reversal.** Porsi
+  Reversal hampir sama dengan atau tanpa pola itu.
+- **MT1 malah berlawanan dengan dugaan:** makin lama di luar level, sedikit **lebih** sering berbalik.
+  Efeknya lemah, dan MT1 berkorelasi +0,58 dengan fitur penolakan di blok A.
+- **MT4 berkorelasi +0,99 dengan f09** (posisi close H1). Ini kontrol, dan menunjukkan pemasangan M5
+  dengan H1 benar.
+
+## Rekap seluruh grup (sampai AP dan MT)
+
+| Grup | Calon diuji | Lolos penyaring | Membantu di ablation |
+|---|---|---|---|
+| AB angka bulat | 6 | 0 | – |
+| LK likuiditas | 6 | 1 (LK2) | 0 |
+| VO volume | 4 | 1 (VO4) | 0 |
+| AP perak | 3 (+2 ditunda) | 0 | – |
+| MT M5 | 5 | 0 | – |
+| **Total** | **24** | **2** | **0** |
+
+Sisa: WF (fixing London, prioritas rendah) dan AP3/AP5 (butuh EURUSD H1).

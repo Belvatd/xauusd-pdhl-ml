@@ -12,9 +12,10 @@ from pathlib import Path
 from model.gradient_boosting import fitur as gbf
 from pdhl_data import common
 
-from . import ab, lk, vo
+from . import ab, ap, lk, mt, vo
 
-GRUP = {"ab": ab, "lk": lk, "vo": vo}
+GRUP = {"ab": ab, "lk": lk, "vo": vo, "ap": ap, "mt": mt}
+SUMBER_ARG = {"ap": "xag", "mt": "m5"}
 SPLIT = ("dev", "calib")
 
 
@@ -37,10 +38,19 @@ def main(argv=None):
     ap.add_argument("--grup", dest="grup_calon")
     ap.add_argument("--kolom", nargs="*")
     ap.add_argument("--config", default="configs/tesis.json")
+    ap.add_argument("--xag", type=Path, help="XAGUSD_H1.csv (grup ap)")
+    ap.add_argument("--m5", type=Path, help="XAUUSD M5 (grup mt)")
     args = ap.parse_args(argv)
     if args.grup == "ablasi":
         return _ablasi(args)
     mod = GRUP[args.grup]
+    sumber = {}
+    if args.grup in SUMBER_ARG:
+        path = getattr(args, SUMBER_ARG[args.grup])
+        if path is None:
+            raise SystemExit(f"grup {args.grup} butuh --{SUMBER_ARG[args.grup]}")
+        mod.SUMBER = path
+        sumber = {"berkas": str(path), "sha256": common.sha256_file(path)}
     data = args.runs / "data"
     bars = common.load_model_csv(data / "bars_devcalib.csv")
     events = {s: [e for e in common.load_model_csv(data / f"events_{s}.csv")
@@ -62,7 +72,7 @@ def main(argv=None):
         (out / f"{args.grup}_{s}.csv").write_text(common.csv_text(rows, ["event_id"] + mod.KOLOM),
                                                   encoding="utf-8")
     (out / f"{args.grup}_rekonsiliasi.json").write_text(json.dumps(
-        {"uji_pemotongan": pit, "n": {s: len(events[s]) for s in SPLIT},
+        {"uji_pemotongan": pit, "n": {s: len(events[s]) for s in SPLIT}, "sumber": sumber,
          "sha256_dev": common.sha256_file(out / f"{args.grup}_dev.csv")}, indent=2) + "\n")
     print(f"[{args.grup}] uji pemotongan: {[(p['cut_bar_idx'], p['n_event'], p['mismatch']) for p in pit]}")
     print(f"[selesai] {out}")
