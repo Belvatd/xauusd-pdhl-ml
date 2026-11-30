@@ -347,3 +347,21 @@ bergerak hari itu (volatilitas).
 
 **Dugaan:** VO4 tidak membantu (≤ 2 dari 5 lipatan), atau membantu lewat bagian Netral dan bukan
 lewat arah.
+
+## 10. Adendum: model A + LK2 + VO4 (30 November 2026, PASCA-HOC, sebelum dijalankan)
+
+Permintaan peneliti: melatih model dengan blok A ditambah kedua calon yang lolos penyaring (LK2, VO4).
+Kedua calon sudah gagal di ablation masing-masing (Bagian 8 dan 9), jadi uji gabungan ini pasca-hoc.
+Yang ingin dilihat: apakah keduanya saling melengkapi.
+
+| Hal | Isi |
+|---|---|
+| Himpunan | A (17 kolom) vs A+LK2+VO4 (19 kolom). LK2 boleh kosong |
+| Walk-forward | Validasi 2019–2023, kisi 8 konfigurasi dan aturan pemilihan GB tesis |
+| Aturan | Membantu bila log loss OOF A+LK2+VO4 < A pada ≥ 3 dari 5 lipatan |
+| Cek 2024 | Dilatih di seluruh dev (purging ke 2024), tanpa τ: log loss, AUC arah, AUC Netral, selisih dengan IK 95% bootstrap mingguan |
+| Sinyal arah | Ada bila membantu menurut aturan **dan** AUC arah 2024 > A |
+| Data uji | Tidak dibuka |
+
+**Dugaan:** tidak membantu (≤ 2 dari 5 lipatan). Masing-masing calon memperburuk log loss 2024, dan
+VO4 memburuk secara nyata (+0,0133).
