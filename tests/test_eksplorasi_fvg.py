@@ -226,6 +226,19 @@ class TestLabelLain(unittest.TestCase):
             label_lain.kunci_untuk({**cfg, "label": {**cfg["label"], "T": 9}}, kd)
 
 
+class TestUjiLabelLain(unittest.TestCase):
+    def test_wilson_dan_bendera(self):
+        from model.eksplorasi_fvg import uji_label_lain as ul
+        from model.evaluasi_uji.protokol import ProtokolError
+        lo, hi = ul.wilson(60, 100)
+        self.assertTrue(lo < 0.6 < hi)
+        self.assertAlmostEqual(lo, 0.5020, places=3)
+        self.assertIsNone(ul.wilson(0, 0))
+        with self.assertRaises(ProtokolError):
+            ul.run_buka_uji(Path("/tidak/ada"), Path("/tidak/ada"), {}, Path("/x"), {}, 0.5, 1,
+                            buka_data_uji=False)
+
+
 class TestUji(unittest.TestCase):
     def test_buka_uji_wajib_bendera(self):
         from model.eksplorasi_fvg import uji

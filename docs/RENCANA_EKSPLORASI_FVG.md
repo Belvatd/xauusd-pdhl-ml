@@ -136,3 +136,20 @@ hampir hilang dan label praktis hanya soal arah, yang selama ini tidak terbaca (
 
 **Data uji:** label uji 1/1/12 tidak dihitung pada tahap ini. Membukanya keputusan peneliti
 sesudah model dibekukan.
+
+## 8. Adendum: uji data 1/1/12 (30 November 2026, sebelum data uji 1/1/12 dibuka)
+
+Peneliti meminta data uji label 1/1/12 dibuka untuk menjawab: apakah tebakan arah model lebih baik
+daripada "selalu continuation"? Pada OOF 2019–2023 (pasca-hoc), aturan keputusan δ = 0,1 memberi
++0,069R per transaksi (657 transaksi), sedangkan "selalu continuation" memberi +0,054R per event.
+
+| Hal | Isi |
+|---|---|
+| Model | Model akhir A dan A+F (`d2_n100_m20`), dilatih sekali pada dev 2016–2023, τ pada 2024 (A 1,0931; A+F 1,0770), m dari Netral dev. Gladi 2024 cocok persis |
+| Perbandingan utama | Aturan keputusan **model A** (δ = 0,1) vs **S2 "selalu continuation"**, R bersih per event pada setiap spread di grid. **Model A mengalahkan S2 bila batas bawah IK 95% ΔR̄ > 0 pada setiap spread** (bootstrap klaster mingguan, seed tetap) |
+| Pendukung | Ketepatan transaksi aturan keputusan (IK Wilson 95%) vs porsi Continuation; RQ1/RQ2 seperti evaluasi tesis dengan B0/B1 dari dev 1/1/12; semua angka yang sama untuk A+F (deskriptif) |
+| Data | 330 event uji valid, 2025-01-02 – 2026-07-31. Hash berkas uji dicek terhadap manifest dan acuan sebelum diurai; prediksi dicatat sebelum label dibaca |
+
+**Dugaan:** dengan 330 event, selisih sekecil +0,015R per transaksi hampir pasti tidak dapat
+disimpulkan. Hasilnya eksploratif: periode 2025–2026 sudah diketahui peneliti dari evaluasi
+sebelumnya.

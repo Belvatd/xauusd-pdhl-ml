@@ -20,7 +20,7 @@ from pdhl_data import common
 from pdhl_data.config import load_config
 from pdhl_data.pipeline import load_reference
 
-from . import ablation, fitur, label_lain, uji
+from . import ablation, fitur, label_lain, uji, uji_label_lain
 
 
 def main(argv=None):
@@ -41,8 +41,6 @@ def main(argv=None):
     k, label_kunci_1 = label_lain.kunci_untuk(cfg, kunci_dir)
     if not label_kunci_1:
         print(f"[label] {label_lain.label_cfg(cfg)} (bukan Kunci-1; a/b diganti, parameter lain tetap)")
-        if args.tahap in ("gladi", "buka-uji"):
-            raise SystemExit(f"tahap {args.tahap} belum didukung untuk label selain Kunci-1")
     paths_gb = jalur.model_paths(cfg, args.runs_dir)
     reference = load_reference(args.reference or repo / "references" / f"{cfg['name']}.json")
     if reference is None:
@@ -69,14 +67,23 @@ def main(argv=None):
         print("[model-akhir]")
         param, _ = uji.run_model_akhir(paths_gb.input, out, k)
         print(uji.ringkas_model_akhir(param))
+    label = label_lain.label_cfg(cfg)
     if args.tahap == "gladi":
         print("[gladi 2024]")
-        for nama, g in uji.run_gladi(args, out).items():
+        hasil = (uji.run_gladi(args, out) if label_kunci_1 else
+                 uji_label_lain.run_gladi(out, paths_gb.run_root, kunci_dir, label, k.theta,
+                                          k.laplace))
+        for nama, g in hasil.items():
             print(f"  {nama}: n {g['n']}, log loss {g['log_loss']:.6f} (model akhir "
                   f"{g['acuan_model_akhir']:.6f})")
     if args.tahap == "buka-uji":
         print("[buka-uji]")
-        print(uji.ringkas_uji(*uji.run_buka_uji(args, out, args.buka_data_uji)))
+        if label_kunci_1:
+            print(uji.ringkas_uji(*uji.run_buka_uji(args, out, args.buka_data_uji)))
+        else:
+            print(uji_label_lain.ringkas(*uji_label_lain.run_buka_uji(
+                out, paths_gb.run_root, reference, kunci_dir, label, k.theta, k.laplace,
+                args.buka_data_uji)))
     print(f"[selesai] keluaran di {out}")
     return 0
 
