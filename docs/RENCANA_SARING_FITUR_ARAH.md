@@ -243,6 +243,10 @@ Total 28 calon. Semuanya dicatat di register, termasuk yang gagal.
 | LK | LK4_klaster_terus | `2a2930f` | 0 beda | 0,458 [0,440; 0,477] | 0%* | 8/8 | −0,18 | tidak | 0,140 | – | Searah dugaan; tidak lolos p banyak-uji |
 | LK | LK5_jarak_likuiditas_balik | `2a2930f` | 0 beda | 0,483 [0,451; 0,513] | 7% | 4/8 | +0,37 | tidak | 0,850 | – | |
 | LK | LK6_asia_diambil | `2a2930f` | 0 beda | 0,498 [0,461; 0,535] | 0%* | 4/8 | +0,36 | tidak | 1,000 | – | Biner, terisi 53% |
+| VO | VO1_vol_relatif_sentuh | `dfc494e` | 0 beda | 0,517 [0,486; 0,547] | 7% | 5/8 | +0,14 | tidak | 0,700 | – | |
+| VO | VO2_tren_vol_pendekatan | `dfc494e` | 0 beda | 0,490 [0,456; 0,523] | 7% | 6/8 | +0,05 | tidak | 0,943 | – | |
+| VO | VO3_vol_searah | `dfc494e` | 0 beda | 0,508 [0,476; 0,540] | 7% | 4/8 | +0,06 | tidak | 0,973 | – | |
+| VO | VO4_vol_hari_relatif | `dfc494e` | 0 beda | 0,543 [0,511; 0,575] | 11% | 7/8 | +0,08 | **ya** | **0,043** | lihat Bagian 9 | Tick volume broker hampir rata per jam |
 
 \* Selisih kuintil 0% untuk kolom biner/cacah: nilai seri menyatukan kuintil, sehingga kriteria
 kuintil tidak bermakna. Untuk kolom seperti ini penyaring perlu membandingkan per nilai. Perbaikan itu
@@ -264,3 +268,18 @@ LK2 lolos penyaring (tahap 3) dan cek banyak-uji (tahap 4, p = 0,043). Sesuai Ba
 **Catatan sebelum dijalankan:** LK2 berkorelasi +0,85 dengan MS5. Blok MS (termasuk MS5) tidak
 membantu di ablation sebelumnya, tetapi MS5 tidak pernah diuji sendirian. **Dugaan:** LK2 membantu
 di paling banyak 2 dari 5 lipatan, dan AUC arah 2024 tidak naik berarti.
+
+## 9. Adendum: ablation VO4 (30 November 2026, sebelum ablation dijalankan)
+
+VO4 lolos penyaring dan cek banyak-uji (p = 0,043). Aturannya sama dengan Bagian 8: A vs A+VO4,
+kisi GB tesis, membantu bila log loss OOF lebih kecil di ≥ 3 dari 5 lipatan. Cek 2024 tanpa τ.
+Sinyal arah dinyatakan ada bila VO4 membantu **dan** AUC arah 2024 A+VO4 > A.
+
+**Catatan data sebelum dijalankan:** tick volume dari broker ini hampir rata di semua jam. Mediannya
+sekitar 280–370 per jam, baik di sesi Asia maupun New York (CV 0,07–0,24). Jadi tick volume di sini
+lebih mencerminkan frekuensi kutipan broker daripada volume transaksi sebenarnya, dan mekanisme
+Campbell–Grossman–Wang belum tentu berlaku. VO4 bisa jadi hanya menangkap seberapa aktif harga
+bergerak hari itu (volatilitas).
+
+**Dugaan:** VO4 tidak membantu (≤ 2 dari 5 lipatan), atau membantu lewat bagian Netral dan bukan
+lewat arah.
