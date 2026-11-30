@@ -1,4 +1,4 @@
-"""Tes calon fitur arah baru: grup AB (angka bulat) dan LK (likuiditas di luar level)."""
+"""Tes calon fitur arah baru: grup AB (angka bulat), LK (likuiditas), dan VO (volume)."""
 import sys
 import unittest
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from model.fitur_arah_baru import ab, lk  # noqa: E402
+from model.fitur_arah_baru import ab, lk, vo  # noqa: E402
 
 S = ab.SKALA
 
@@ -138,6 +138,44 @@ class TestLK(unittest.TestCase):
             x = float(e["entry_price"]) + r["LK2_jarak_pd_lama_terus"]
             sesudah = [float(self.rows[i]["high"]) for i in range(t + 1)]
             self.assertTrue(any(abs(h - x) < 1e-9 for h in sesudah))
+
+
+class TestVO(TestLK):
+    def setUp(self):
+        super().setUp()
+        for i, r in enumerate(self.rows):
+            r["tick_volume"] = str(100 + 40 * (int(r["ny_hour"]) % 5) + (i * 37) % 23)
+
+    def test_volume_konstan_nol(self):
+        rows = [{**r, "tick_volume": "100"} for r in self.rows]
+        hasil = vo.hitung_semua([self.event(rows, t, 1) for t in range(300, 680, 11)], rows)
+        for r in hasil.values():
+            for k in ("VO1_vol_relatif_sentuh", "VO2_tren_vol_pendekatan", "VO4_vol_hari_relatif",
+                      "VO3_vol_searah"):
+                self.assertAlmostEqual(r[k], 0.0, places=12, msg=k)
+
+    def test_cermin_pdh_pdl(self):
+        rc = cermin_rows(self.rows)
+        for t in range(300, 680, 19):
+            a = vo.hitung_semua([self.event(self.rows, t, 1)], self.rows)[f"e{t}"]
+            b = vo.hitung_semua([self.event(rc, t, -1)], rc)[f"e{t}"]
+            self.assertEqual(a.keys(), b.keys())
+            for k in vo.KOLOM:
+                self.assertAlmostEqual(a[k], b[k], places=9, msg=k)
+
+    def test_pemotongan(self):
+        ev = [self.event(self.rows, t, 1 if t % 2 else -1) for t in range(300, 680, 13)]
+        full = vo.hitung_semua(ev, self.rows)
+        for cut in (400, 551, 679):
+            sub = [e for e in ev if int(e["decision_bar_idx"]) <= cut]
+            self.assertEqual(vo.hitung_semua(sub, self.rows[:cut + 1]), {e["event_id"]: full[e["event_id"]] for e in sub})
+
+    def test_acuan_kurang_kosong(self):
+        r = vo.hitung_semua([self.event(self.rows, 30, 1)], self.rows)["e30"]
+        self.assertEqual(r["VO1_vol_relatif_sentuh"], "")
+
+    test_nilai_wajar = None
+    test_level_lama_sudah_dilewati_dikosongkan = None
 
 
 if __name__ == "__main__":

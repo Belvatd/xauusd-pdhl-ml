@@ -246,7 +246,7 @@ Total 28 calon. Semuanya dicatat di register, termasuk yang gagal.
 | VO | VO1_vol_relatif_sentuh | `dfc494e` | 0 beda | 0,517 [0,486; 0,547] | 7% | 5/8 | +0,14 | tidak | 0,700 | – | |
 | VO | VO2_tren_vol_pendekatan | `dfc494e` | 0 beda | 0,490 [0,456; 0,523] | 7% | 6/8 | +0,05 | tidak | 0,943 | – | |
 | VO | VO3_vol_searah | `dfc494e` | 0 beda | 0,508 [0,476; 0,540] | 7% | 4/8 | +0,06 | tidak | 0,973 | – | |
-| VO | VO4_vol_hari_relatif | `dfc494e` | 0 beda | 0,543 [0,511; 0,575] | 11% | 7/8 | +0,08 | **ya** | **0,043** | lihat Bagian 9 | Tick volume broker hampir rata per jam |
+| VO | VO4_vol_hari_relatif | `dfc494e` | 0 beda | 0,543 [0,511; 0,575] | 11% | 7/8 | +0,08 | **ya** | **0,043** | tidak membantu (2/5); 2024 lebih buruk | Tick volume broker hampir rata per jam |
 
 \* Selisih kuintil 0% untuk kolom biner/cacah: nilai seri menyatukan kuintil, sehingga kriteria
 kuintil tidak bermakna. Untuk kolom seperti ini penyaring perlu membandingkan per nilai. Perbaikan itu

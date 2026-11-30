@@ -107,3 +107,54 @@ Selisih log loss 2024 A+LK2 − A: +0,0043 [−0,0068; +0,0159].
 - Penyaring adalah syarat perlu, bukan syarat cukup. Contoh yang sama sudah terjadi pada MS5.
 
 **Status grup:** selesai; tidak ada sinyal arah. Lanjut ke grup VO (volume pada sentuhan).
+
+## Grup VO — volume pada sentuhan (30 November 2026)
+
+**Pelaksanaan:**
+- Definisi dikunci di `70ad613`, klarifikasi pelaksanaan di `dfc494e`.
+- Sebelum VO dihitung, penyaring diubah: kolom diskret sekarang dibandingkan per nilai, bukan per
+  kuintil. VO tidak punya kolom diskret, jadi perubahan ini tidak memengaruhi VO.
+- Kode ada di `src/model/fitur_arah_baru/vo.py`, dengan 4 tes unit (volume konstan = 0, cermin
+  PDH/PDL, pemotongan, acuan kurang = kosong).
+- Uji pemotongan di 4 titik: 0 beda.
+- Keluaran penyaring: [saring_fitur_arah/vo/laporan_saring.md](saring_fitur_arah/vo/laporan_saring.md).
+
+**Catatan data penting:** tick volume dari broker ini hampir rata di semua jam. Median per jam
+sekitar 280–370, baik di sesi Asia (03.00 NY) maupun New York (09.00 NY), dengan CV 0,07–0,24.
+Volume transaksi emas yang sebenarnya jauh lebih besar di sesi London/New York. Artinya tick volume
+di data ini lebih mencerminkan frekuensi kutipan broker, dan volume relatif hampir tidak
+bervariasi: p10–p90 ln-rasio hanya −0,15 s.d. +0,15. Mekanisme volume (Campbell–Grossman–Wang)
+tidak bisa diuji dengan benar memakai data ini.
+
+| Kolom | AUC arah [IK 95%] | Selisih kuintil | Tahun searah | Korelasi maks blok A | p banyak-uji | Layak? |
+|---|---|---|---|---|---|---|
+| VO1 volume relatif candle sentuhan | 0,517 [0,486; 0,547] | 7% | 5/8 | +0,14 | 0,700 | tidak |
+| VO2 tren volume menjelang level | 0,490 [0,456; 0,523] | 7% | 6/8 | +0,05 | 0,943 | tidak |
+| VO3 volume × arah candle | 0,508 [0,476; 0,540] | 7% | 4/8 | +0,06 | 0,973 | tidak |
+| **VO4 volume kumulatif hari relatif** | **0,543 [0,511; 0,575]** | **11%** | 7/8 | +0,08 | **0,043** | **ya** |
+
+### Ablation A vs A+VO4 (adendum Bagian 9, dikunci di `f90a81e`)
+
+| Tahun | A | A+VO4 | Selisih |
+|---|---|---|---|
+| 2019 | 0,8933 | 0,9030 | +0,0096 |
+| 2020 | 0,9657 | 0,9573 | −0,0084 |
+| 2021 | 0,9051 | 0,9060 | +0,0009 |
+| 2022 | 0,9122 | 0,9230 | +0,0108 |
+| 2023 | 0,9188 | 0,9166 | −0,0022 |
+| **Gabungan** | **0,9189** | **0,9211** | **+0,0022** |
+
+| | AUC arah OOF | AUC Netral OOF | Log loss 2024 | AUC arah 2024 | AUC Netral 2024 |
+|---|---|---|---|---|---|
+| A | 0,528 | 0,746 | 0,9390 | 0,592 | 0,735 |
+| A+VO4 | 0,531 | 0,742 | 0,9522 | 0,515 | 0,732 |
+
+Selisih log loss 2024 A+VO4 − A: **+0,0133 [+0,0023; +0,0250]**. Ini memburuk secara nyata.
+
+**Putusan menurut aturan:** VO4 **tidak membantu** (2 dari 5 lipatan). Di 2024 model malah lebih buruk
+dengan IK di atas 0, dan AUC arah turun dari 0,592 ke 0,515. **Tidak ada sinyal arah.** Selisih per
+lipatan berganti tanda besar-besaran (−0,008 s.d. +0,011), jadi pola VO4 tidak stabil antar tahun.
+
+**Status grup:** selesai; tidak ada sinyal arah. Grup data-tersedia (AB, LK, VO) sudah semuanya
+diuji. Grup berikutnya (AP antarpasar, MT M5) butuh ekspor data dari MetaTrader. WF (fixing London)
+adalah grup data-tersedia berprioritas rendah.

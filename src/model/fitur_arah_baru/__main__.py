@@ -12,9 +12,9 @@ from pathlib import Path
 from model.gradient_boosting import fitur as gbf
 from pdhl_data import common
 
-from . import ab, lk
+from . import ab, lk, vo
 
-GRUP = {"ab": ab, "lk": lk}
+GRUP = {"ab": ab, "lk": lk, "vo": vo}
 SPLIT = ("dev", "calib")
 
 
