@@ -224,7 +224,7 @@ Total 28 calon. Semuanya dicatat di register, termasuk yang gagal.
 | AB | AB5_lewat_bulat_sentuh | `70ad613` | 0 beda | 0,495 [0,470; 0,521] | 1% | 4/8 | +0,54 | tidak | 1,000 | – | Duplikat c1 |
 | AB | AB6_posisi_kisi10 | `70ad613` | 0 beda | 0,481 [0,448; 0,512] | 5% | 5/8 | −0,07 | tidak | 0,760 | – | |
 | LK | LK1_jarak_pw_terus | `2a2930f` | 0 beda | 0,506 [0,469; 0,545] | 6% | 5/8 | −0,64 | tidak | 1,000 | – | Duplikat (blok A) |
-| LK | LK2_jarak_pd_lama_terus | `2a2930f` | 0 beda | 0,551 [0,516; 0,586] | 14% | 6/8 | −0,21 | **ya** | **0,043** | lihat Bagian 8 | Korelasi +0,85 dengan MS5 (di luar blok A) |
+| LK | LK2_jarak_pd_lama_terus | `2a2930f` | 0 beda | 0,551 [0,516; 0,586] | 14% | 6/8 | −0,21 | **ya** | **0,043** | tidak membantu (2/5) | Korelasi +0,85 dengan MS5 (di luar blok A) |
 | LK | LK3_equal_level | `2a2930f` | 0 beda | 0,513 [0,494; 0,532] | 0%* | 5/8 | −0,08 | tidak | 0,930 | – | Biner |
 | LK | LK4_klaster_terus | `2a2930f` | 0 beda | 0,458 [0,440; 0,477] | 0%* | 8/8 | −0,18 | tidak | 0,140 | – | Searah dugaan; tidak lolos p banyak-uji |
 | LK | LK5_jarak_likuiditas_balik | `2a2930f` | 0 beda | 0,483 [0,451; 0,513] | 7% | 4/8 | +0,37 | tidak | 0,850 | – | |

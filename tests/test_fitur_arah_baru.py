@@ -1,4 +1,4 @@
-"""Tes calon fitur arah baru: grup AB (angka bulat)."""
+"""Tes calon fitur arah baru: grup AB (angka bulat) dan LK (likuiditas di luar level)."""
 import sys
 import unittest
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from model.fitur_arah_baru import ab  # noqa: E402
+from model.fitur_arah_baru import ab, lk  # noqa: E402
 
 S = ab.SKALA
 
@@ -55,6 +55,89 @@ class TestAB(unittest.TestCase):
     def test_entry_harus_close(self):
         with self.assertRaises(ValueError):
             ab.hitung(ev(1246.5, 1, 1250.0), {"open": 1244.0, "close": 1247.0})
+
+
+JAM = [18, 19, 20, 21, 22, 23, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+
+
+def deret_lk(harian):
+    """Bar sintetis: tiap sesi 23 bar, harga naik-turun di sekitar nilai harian (high, low)."""
+    import datetime as dt
+    rows, i = [], 0
+    hari = dt.date(2020, 1, 6)                                      # Senin
+    for k, (hi, lo) in enumerate(harian):
+        sesi = hari + dt.timedelta(days=k + 2 * (k // 5))           # lompat akhir pekan
+        ws = sesi - dt.timedelta(days=sesi.weekday())
+        for j, jam in enumerate(JAM):
+            m = lo + (hi - lo) * (0.5 + 0.45 * ((-1) ** j) * (j % 5) / 4)
+            rows.append({"bar_idx": str(i), "ts_ny": f"{sesi} {jam:02d}:00", "ny_hour": str(jam),
+                         "session_date": sesi.isoformat(), "week_start": ws.isoformat(),
+                         "bar_in_session": str(j + 1), "open": str(m), "close": str(m),
+                         "high": str(hi if j == 7 else m + .1), "low": str(lo if j == 15 else m - .1),
+                         "tick_volume": "100", "atr14_h1": "1.0"})
+            i += 1
+    return rows
+
+
+def cermin_rows(rows):
+    return [{**r, "open": str(-float(r["open"])), "close": str(-float(r["close"])),
+             "high": str(-float(r["low"])), "low": str(-float(r["high"]))} for r in rows]
+
+
+class TestLK(unittest.TestCase):
+    def setUp(self):
+        harian = [(110 + (k % 7) * 1.5, 100 + (k % 5)) for k in range(30)]
+        self.rows = deret_lk(harian)
+
+    def event(self, rows, t, d):
+        sesi = rows[t]["session_date"]
+        idx = [i for i, r in enumerate(rows) if r["session_date"] < sesi]
+        prev = rows[idx[-1]]["session_date"]
+        pr = [r for r in rows if r["session_date"] == prev]
+        pdh, pdl = max(float(r["high"]) for r in pr), min(float(r["low"]) for r in pr)
+        return {"event_id": f"e{t}", "direction_d": str(d), "decision_bar_idx": str(t),
+                "atr14_h1": "1.0", "entry_price": rows[t]["close"],
+                "level_price": str(pdh if d == 1 else pdl), "pdh": str(pdh), "pdl": str(pdl)}
+
+    def test_cermin_pdh_pdl(self):
+        K, Kc = lk.Konteks(self.rows), lk.Konteks(cermin_rows(self.rows))
+        rc = cermin_rows(self.rows)
+        for t in range(300, 680, 19):
+            a = lk.hitung(self.event(self.rows, t, 1), K)
+            b = lk.hitung(self.event(rc, t, -1), Kc)
+            for k in lk.KOLOM:
+                if isinstance(a[k], float):
+                    self.assertAlmostEqual(a[k], b[k], places=9, msg=k)
+                else:
+                    self.assertEqual(a[k], b[k], k)
+
+    def test_pemotongan(self):
+        ev = [self.event(self.rows, t, 1 if t % 2 else -1) for t in range(300, 680, 13)]
+        full = lk.hitung_semua(ev, self.rows)
+        for cut in (400, 551, 679):
+            sub = [e for e in ev if int(e["decision_bar_idx"]) <= cut]
+            part = lk.hitung_semua(sub, self.rows[:cut + 1])
+            self.assertEqual(part, {k: full[k] for k in part})
+
+    def test_nilai_wajar(self):
+        K = lk.Konteks(self.rows)
+        for t in range(300, 680, 7):
+            r = lk.hitung(self.event(self.rows, t, 1), K)
+            for c in ("LK1_jarak_pw_terus", "LK2_jarak_pd_lama_terus", "LK5_jarak_likuiditas_balik"):
+                self.assertTrue(r[c] == "" or r[c] > 0, (c, r[c]))
+            self.assertIn(r["LK3_equal_level"], (0, 1))
+            self.assertGreaterEqual(r["LK4_klaster_terus"], 0)
+            self.assertIn(r["LK6_asia_diambil"], ("", 0, 1))
+
+    def test_level_lama_sudah_dilewati_dikosongkan(self):
+        K = lk.Konteks(self.rows)
+        t = 400
+        e = self.event(self.rows, t, 1)
+        r = lk.hitung(e, K)
+        if r["LK2_jarak_pd_lama_terus"] != "":
+            x = float(e["entry_price"]) + r["LK2_jarak_pd_lama_terus"]
+            sesudah = [float(self.rows[i]["high"]) for i in range(t + 1)]
+            self.assertTrue(any(abs(h - x) < 1e-9 for h in sesudah))
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
-"""CLI: `python -m model.fitur_arah_baru <grup> --runs runs/tesis`.
+"""CLI: `python -m model.fitur_arah_baru <grup> --runs runs/tesis`, atau
+`python -m model.fitur_arah_baru ablasi --grup lk --kolom LK2_jarak_pd_lama_terus --config configs/tesis.json`.
 
 Menulis `<runs>/model/fitur_arah_baru/<grup>_{dev,calib}.csv` (event_id + kolom calon) dan
 rekonsiliasi berisi uji pemotongan. Hanya event dev dan kalibrasi; data uji tidak dibaca.
@@ -11,13 +12,15 @@ from pathlib import Path
 from model.gradient_boosting import fitur as gbf
 from pdhl_data import common
 
-from . import ab
+from . import ab, lk
 
-GRUP = {"ab": ab}
+GRUP = {"ab": ab, "lk": lk}
 SPLIT = ("dev", "calib")
 
 
 def hitung_semua(mod, events, bars):
+    if hasattr(mod, "hitung_semua"):            # grup yang butuh konteks bar sebelumnya
+        return mod.hitung_semua(events, bars)
     out = {}
     for e in events:
         t = int(e["decision_bar_idx"])
@@ -29,9 +32,14 @@ def hitung_semua(mod, events, bars):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m model.fitur_arah_baru")
-    ap.add_argument("grup", choices=sorted(GRUP))
+    ap.add_argument("grup", choices=sorted(GRUP) + ["ablasi"])
     ap.add_argument("--runs", type=Path, default=Path("runs/tesis"))
+    ap.add_argument("--grup", dest="grup_calon")
+    ap.add_argument("--kolom", nargs="*")
+    ap.add_argument("--config", default="configs/tesis.json")
     args = ap.parse_args(argv)
+    if args.grup == "ablasi":
+        return _ablasi(args)
     mod = GRUP[args.grup]
     data = args.runs / "data"
     bars = common.load_model_csv(data / "bars_devcalib.csv")
@@ -58,6 +66,21 @@ def main(argv=None):
          "sha256_dev": common.sha256_file(out / f"{args.grup}_dev.csv")}, indent=2) + "\n")
     print(f"[{args.grup}] uji pemotongan: {[(p['cut_bar_idx'], p['n_event'], p['mismatch']) for p in pit]}")
     print(f"[selesai] {out}")
+    return 0
+
+
+def _ablasi(args):
+    from model.eksplorasi_fvg import label_lain
+    from model.gradient_boosting import jalur, kunci
+    from pdhl_data.config import load_config
+
+    from . import ablasi
+    cfg = load_config(args.config)
+    k, sama = label_lain.kunci_untuk(cfg, kunci.kunci_dir_bawaan(args.config))
+    if not sama:
+        raise SystemExit("ablasi hanya untuk label 2/1/8 (Kunci-1)")
+    paths_gb = jalur.model_paths(cfg, args.runs.parent)
+    print(ablasi.ringkas(ablasi.run(args.runs, args.grup_calon, args.kolom, k, paths_gb)))
     return 0
 
 
