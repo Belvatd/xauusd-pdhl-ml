@@ -60,8 +60,18 @@ Bacaan:
     sampel.
 - **kNN (25 tetangga di ruang fitur asli):** AUC arah 0,488, AUC Netral 0,656. Tetangga terdekat
   sebuah event Reversal tidak lebih sering Reversal daripada rata-rata.
-- UMAP tidak dijalankan karena paketnya tidak terpasang. PCA, t-SNE, LDA, dan kNN sudah
-  menunjukkan gambaran yang sama.
+- **UMAP** (n_neighbors 30, min_dist 0,1), dua versi:
+
+  | Versi | AUC kNN arah | AUC kNN Netral |
+  |---|---|---|
+  | Semua kolom blok A | 0,466 | 0,644 |
+  | Kolom numerik saja (tanpa sesi/hari) | 0,508 | 0,616 |
+
+  ![UMAP](umap.png)
+
+  Dengan semua kolom, UMAP juga membentuk gugus menurut sesi × hari. Tanpa kolom kategori, UMAP
+  membentuk dua wilayah besar. Di kedua versi, Reversal dan Continuation tetap tercampur rata,
+  sedangkan Netral lebih padat di bagian tertentu.
 
 ## 3. Kesimpulan
 
@@ -83,6 +93,7 @@ Di folder `skrip/`:
 | `kapasitas.py ... rf` | Random Forest | `.venv-logreg`, scikit-learn |
 | `proyeksi.py` | PCA, t-SNE, LDA, kNN | `.venv-logreg` |
 | `gambar_diag.py` | Gambar | `Pemodelan PDH-PDL/.venv` |
+| `umap_diag.py` | UMAP dan kNN di ruang UMAP | venv terpisah dengan umap-learn 0.6.0, scikit-learn 1.9.1, matplotlib |
 
 Angkanya ada di `hasil/`. Baseline LDA dengan label acak dan LDA walk-forward dihitung terpisah
 (50 pengacakan, seed 5) dan angkanya dicatat di tabel di atas.
