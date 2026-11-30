@@ -172,3 +172,50 @@ Porsi gain blok F 7,1%. Fitur dengan gain terbesar: a1 tren 5 hari 15,4%, f08 12
 4. **Model akhir dan data uji tidak dikerjakan.** Dengan log loss pengembangan yang sudah kalah dari
    B0, kriteria RQ1 di data uji praktis tidak mungkin terpenuhi. Membukanya tetap keputusan
    peneliti.
+
+## 10. Data uji label 1/1/12 (dibuka 30 Nov 2026 16:10, commit `9ca3f62`)
+
+Aturan: rencana Bagian 8. 330 event (Reversal 137, Continuation 191, Netral 2), semuanya berlabel.
+Prediksi dicatat di log sebelum label dibaca. Keluaran:
+`runs/fvg_1_1_12/model/eksplorasi_fvg/uji/20261130-161021/`.
+
+**Perbandingan utama: aturan keputusan model A (δ = 0,1) vs S2 "selalu continuation"**
+
+| Spread (USD) | R̄ SM model A | R̄ S2 | ΔR̄ [IK 95%] |
+|---|---|---|---|
+| 0 | +0,0091 | +0,1640 | −0,1549 [−0,2660; −0,0458] |
+| 0,15 | +0,0040 | +0,1512 | −0,1472 [−0,2583; −0,0390] |
+| 0,25 | +0,0007 | +0,1427 | −0,1421 [−0,2531; −0,0339] |
+| 0,35 | −0,0027 | +0,1342 | −0,1369 [−0,2479; −0,0290] |
+| 0,5 | −0,0077 | +0,1215 | −0,1292 [−0,2405; −0,0213] |
+| 1 | −0,0246 | +0,0790 | −0,1036 [−0,2145; +0,0025] |
+
+**Model A tidak mengalahkan S2. Sebaliknya, S2 lebih baik secara meyakinkan pada spread 0–0,5.**
+Σ R kotor: SM +3,0 vs S2 +54,1.
+
+| | Model A | Model A+F |
+|---|---|---|
+| Transaksi aturan keputusan | 139 (47 reversal, 92 continuation) | 146 (49 reversal, 97 continuation) |
+| Ketepatan transaksi [IK Wilson 95%] | 51,1% [42,9; 59,2] | 52,7% [44,7; 60,7] |
+| S2 benar | 57,9% [52,5; 63,1] | sama |
+| 20% paling yakin continuation benar | 55,4% | 58,5% |
+| 20% paling yakin reversal benar | 43,1% | 44,6% |
+| AUC arah | 0,501 | 0,503 |
+| Log loss (B0 0,7240; B1 0,7210) | 0,7384 | 0,7371 |
+| − B0 [IK 95%] | +0,0144 [−0,0075; +0,0351] | +0,0131 [−0,0089; +0,0341] |
+
+RQ1 dan RQ2 tidak didukung untuk kedua model. Porsi Continuation: PDH 61,3%, PDL 54,2%.
+
+**Temuan:**
+
+1. **"Sinyal tebakan yakin" di OOF tidak bertahan.** Di 2019–2023, 20% tebakan continuation paling
+   yakin benar 59,7%. Di data uji hanya 55,4%, lebih rendah daripada porsi Continuation keseluruhan
+   (58%). Seleksi model tidak menambah apa pun di atas tebakan "selalu continuation".
+2. **Arah tepat acak di data uji** (AUC 0,50). Ketepatan transaksi 51% berada di sekitar titik impas
+   1:1, sehingga aturan keputusan hampir nol R.
+3. **Yang untung di 2025–2026 adalah "selalu continuation"** (+0,16R per event). Itu cerminan reli
+   emas, bukan kemampuan model. S2 tidak diusulkan sebagai strategi: aturan itu tidak diuji sebagai
+   hipotesis sebelumnya, dan di label 2/1/8 kalibrasi 2024 ia merugi.
+4. Untuk pertanyaan peneliti ("minimal 55–60%"): pada data yang belum dipakai melatih, ketepatan
+   arah model 51%. IK-nya (43–59%) terlalu lebar untuk menutup kemungkinan 55%, tetapi juga sama
+   sekali tidak mendukungnya.
