@@ -153,3 +153,24 @@ daripada "selalu continuation"? Pada OOF 2019–2023 (pasca-hoc), aturan keputus
 **Dugaan:** dengan 330 event, selisih sekecil +0,015R per transaksi hampir pasti tidak dapat
 disimpulkan. Hasilnya eksploratif: periode 2025–2026 sudah diketahui peneliti dari evaluasi
 sebelumnya.
+
+## 9. Adendum: fitur FVG versi ya/tidak (30 November 2026, PASCA-HOC)
+
+Peneliti menjelaskan bahwa F1–F3 dimaksudkan sebagai informasi **ada/tidak**, bukan jarak atau
+kedalaman, dan F4 tidak diperlukan. Data uji kedua label sudah dibuka, jadi adendum ini hanya
+dievaluasi pada **data pengembangan** (walk-forward 2019–2023). Data uji tidak dibuka lagi untuk
+versi ini.
+
+| Kode | Definisi baru |
+|---|---|
+| F1b | 1 bila ada FVG H1 fresh yang bibir terdekatnya berada di antara entry dan **level seberang** (PDH → sampai PDL), dicek s.d. bar keputusan |
+| F2b | 1 bila ada FVG H1 fresh ke arah tembus di luar stop, dalam (1; 5,57] ATR (= F2 terisi) |
+| F3b | 1 bila candle sentuhan masuk ke FVG H1 fresh di luar level (= F3 terisi) |
+| F4 | dibuang |
+| F5, F6 | tetap |
+
+Himpunan: A (sama) dan A+Fb (A + F1b, F2b, F3b, F5, F6). Aturan bacaan sama: blok Fb membantu bila
+log loss OOF A+Fb < A pada ≥ 3 dari 5 lipatan. Dijalankan untuk label 2/1/8 dan 1/1/12.
+
+**Dugaan:** F2b dan F3b hanya membuang informasi dari F2/F3 (ada/tidak sudah tersirat dari nilai
+kosong), dan F1b sama dengan "F1 terisi" pada 92,9% event dev. Hasilnya diperkirakan tidak berubah.

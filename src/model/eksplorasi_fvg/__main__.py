@@ -7,6 +7,7 @@ Tahap:
     model-akhir   model akhir A dan A+F, τ pada 2024, m dari Netral dev; manifest SHA-256
     gladi         alur buka-uji pada kalibrasi 2024; log loss harus sama dengan model akhir
     buka-uji      buka data uji (wajib --buka-data-uji), prediksi beku sebelum label, RQ1/RQ2
+    biner         adendum Bagian 9: F1-F3 ya/tidak, F4 dibuang; ablation data dev saja
 
 Data masukan `runs/<nama>/data/` dicek terhadap `references/<nama>.json`; Kunci-1 dimuat untuk
 grid LightGBM, clip, toleransi seri, dan theta B1. Label selain Kunci-1 (1/1/12): lihat `label_lain`. Keluaran: `runs/<nama>/model/eksplorasi_fvg/`.
@@ -20,12 +21,12 @@ from pdhl_data import common
 from pdhl_data.config import load_config
 from pdhl_data.pipeline import load_reference
 
-from . import ablation, fitur, label_lain, uji, uji_label_lain
+from . import ablation, biner, fitur, label_lain, uji, uji_label_lain
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m model.eksplorasi_fvg")
-    ap.add_argument("tahap", choices=("fitur", "ablation", "semua", "model-akhir", "gladi", "buka-uji"))
+    ap.add_argument("tahap", choices=("fitur", "ablation", "semua", "model-akhir", "gladi", "buka-uji", "biner"))
     ap.add_argument("--config", required=True)
     ap.add_argument("--runs-dir", type=Path, default=Path("runs"))
     ap.add_argument("--kunci-dir", type=Path)
@@ -68,6 +69,10 @@ def main(argv=None):
         param, _ = uji.run_model_akhir(paths_gb.input, out, k)
         print(uji.ringkas_model_akhir(param))
     label = label_lain.label_cfg(cfg)
+    if args.tahap == "biner":
+        print("[adendum biner, data dev]")
+        print(biner.run(paths_gb.input, out, paths_gb, k, "/".join(f"{label[x]:g}" for x in
+                                                                       ("a", "b", "T")))[1])
     if args.tahap == "gladi":
         print("[gladi 2024]")
         hasil = (uji.run_gladi(args, out) if label_kunci_1 else

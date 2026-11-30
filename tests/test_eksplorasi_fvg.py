@@ -209,6 +209,17 @@ class TestAblation(unittest.TestCase):
         self.assertFalse(ablation.putusan(a, af)["membantu"])
 
 
+class TestBiner(unittest.TestCase):
+    def test_f1_biner_batas_level_seberang(self):
+        from model.eksplorasi_fvg import biner
+        bars = [bar(97, 96), bar(99, 96.5), bar(100, 98.5),                           # BISI [97, 98.5]
+                bar(106, 104), bar(105, 101), bar(102.5, 100.5), bar(101, 99.8, c=100.0)]
+        self.assertEqual(biner.f1_biner(view(bars), 6, 1, 100.0, 1.0, 99.0), 0)      # PDL 1 ATR
+        self.assertEqual(biner.f1_biner(view(bars), 6, 1, 100.0, 1.0, 98.0), 1)      # PDL 2 ATR
+        self.assertEqual(biner.f1_biner(view(bars), 6, -1, 100.0, 1.0, 103.0), 1)    # SIBI 2,5 ATR
+        self.assertEqual(biner.f1_biner(view(bars), 6, -1, 100.0, 1.0, 102.0), 0)
+
+
 class TestLabelLain(unittest.TestCase):
     def test_kunci_untuk_label(self):
         from model.eksplorasi_fvg import label_lain
