@@ -219,3 +219,19 @@ RQ1 dan RQ2 tidak didukung untuk kedua model. Porsi Continuation: PDH 61,3%, PDL
 4. Untuk pertanyaan peneliti ("minimal 55–60%"): pada data yang belum dipakai melatih, ketepatan
    arah model 51%. IK-nya (43–59%) terlalu lebar untuk menutup kemungkinan 55%, tetapi juga sama
    sekali tidak mendukungnya.
+
+## 11. Adendum fitur FVG ya/tidak (rencana Bagian 9; PASCA-HOC, data dev; kode `01126f0`)
+
+F1b (ada FVG fresh sampai level seberang), F2b (ada FVG fresh di luar stop sampai 5,57 ATR), F3b
+(candle sentuhan masuk ke FVG fresh), F5, F6; F4 dibuang. F1b lolos uji pemotongan.
+
+| Label | A | A+Fb | A+Fb − A | Lipatan A+Fb lebih baik | B0 | Porsi gain blok Fb |
+|---|---|---|---|---|---|---|
+| 2/1/8 | 0,9189 | 0,9191 | +0,0002 | 2 dari 5 | 0,9698 | 0,1% |
+| 1/1/12 | 0,7741 | 0,7762 | +0,0021 | 2 dari 5 | 0,7706 | 1,7% |
+
+Frekuensi F1b di dev: 988 event (2/1/8) dan 943 event (1/1/12).
+
+**Temuan:** versi ya/tidak juga **tidak membantu** pada kedua label, dan model hampir tidak memakainya
+(gain ≤ 1,7%). Ini sesuai dugaan: "ada atau tidak" sudah tersirat dari nilai kosong pada versi jarak,
+dan F1b hanya berbeda dari "F1 terisi" pada sekitar 7% event. Data uji tidak dibuka untuk versi ini.
