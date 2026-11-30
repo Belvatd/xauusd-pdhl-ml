@@ -82,11 +82,26 @@ def _gabung(fitur_ms, calon, kolom):
     return [{**r, **{c: per[r["event_id"]][c] for c in kolom}} for r in fitur_ms]
 
 
+def _baca_grup(fa, grup, s):
+    """Gabungkan berkas calon beberapa grup (event_id sama) menjadi satu baris per event."""
+    out = None
+    for g in grup:
+        rows = {r["event_id"]: r for r in _baca(fa / f"{g}_{s}.csv")}
+        if out is None:
+            out = rows
+        else:
+            if set(rows) != set(out):
+                raise ValueError(f"event berkas {g}_{s}.csv tidak sama dengan grup lain")
+            out = {k: {**out[k], **rows[k]} for k in out}
+    return list(out.values())
+
+
 def run(runs, grup, kolom, kunci, paths_gb):
+    grup = [grup] if isinstance(grup, str) else list(grup)
     ms = runs / "model" / "eksplorasi_ms" / "data"
     fa = runs / "model" / "fitur_arah_baru"
     fitur = {s: _gabung(common.load_model_csv(ms / f"fitur_ms_{s}.csv"),
-                        _baca(fa / f"{grup}_{s}.csv"), kolom) for s in ("dev", "calib")}
+                        _baca_grup(fa, grup, s), kolom) for s in ("dev", "calib")}
     base = {s: pembanding.gabung(fitur[s], common.load_model_csv(runs / "data" / f"labels_{s}.csv"),
                                  kunci.theta) for s in ("dev", "calib")}
     pemb = common.load_model_csv(paths_gb.data / "pembanding_oof_dev.csv")
@@ -107,7 +122,7 @@ def run(runs, grup, kolom, kunci, paths_gb):
              "daya_beda_oof": db,
              "cek_2024": {n: {k: v for k, v in c.items() if k != "ll_event"} for n, c in cek.items()},
              "selisih_2024": sel}
-    out = fa / f"ablasi_{grup}_{'_'.join(kolom)}.json"
+    out = fa / f"ablasi_{'_'.join(grup)}_{'_'.join(kolom)}.json"
     out.write_text(json.dumps(rekon, indent=2, ensure_ascii=False, default=str) + "\n")
     return rekon
 

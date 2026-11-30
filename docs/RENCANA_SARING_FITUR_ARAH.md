@@ -365,3 +365,6 @@ Yang ingin dilihat: apakah keduanya saling melengkapi.
 
 **Dugaan:** tidak membantu (≤ 2 dari 5 lipatan). Masing-masing calon memperburuk log loss 2024, dan
 VO4 memburuk secara nyata (+0,0133).
+
+**Hasil:** tidak membantu (2/5); log loss 2024 +0,0119 [−0,0018; +0,0273]; AUC arah 2024 0,525. Lihat
+`HASIL_SARING_FITUR_ARAH.md`.

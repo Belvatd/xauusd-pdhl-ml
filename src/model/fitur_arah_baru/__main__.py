@@ -1,5 +1,5 @@
 """CLI: `python -m model.fitur_arah_baru <grup> --runs runs/tesis`, atau
-`python -m model.fitur_arah_baru ablasi --grup lk --kolom LK2_jarak_pd_lama_terus --config configs/tesis.json`.
+`python -m model.fitur_arah_baru ablasi --grup lk [vo ...] --kolom LK2_jarak_pd_lama_terus [...] --config configs/tesis.json`.
 
 Menulis `<runs>/model/fitur_arah_baru/<grup>_{dev,calib}.csv` (event_id + kolom calon) dan
 rekonsiliasi berisi uji pemotongan. Hanya event dev dan kalibrasi; data uji tidak dibaca.
@@ -35,7 +35,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m model.fitur_arah_baru")
     ap.add_argument("grup", choices=sorted(GRUP) + ["ablasi"])
     ap.add_argument("--runs", type=Path, default=Path("runs/tesis"))
-    ap.add_argument("--grup", dest="grup_calon")
+    ap.add_argument("--grup", dest="grup_calon", nargs="+")
     ap.add_argument("--kolom", nargs="*")
     ap.add_argument("--config", default="configs/tesis.json")
     ap.add_argument("--xag", type=Path, help="XAGUSD_H1.csv (grup ap)")

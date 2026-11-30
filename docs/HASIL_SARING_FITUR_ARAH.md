@@ -256,3 +256,34 @@ AP3 dan AP5 (EURUSD) tidak dikerjakan atas keputusan peneliti.
 - Temuan ini memperkuat diagnosis sebelumnya. Dengan informasi yang tersedia (OHLC H1, tick volume
   broker, perak H1, emas M5), arah sesudah sentuhan pertama PDH/PDL tidak dapat diprediksi dengan
   kekuatan yang berguna.
+
+## Model A + LK2 + VO4 (adendum Bagian 10, PASCA-HOC, dikunci di `17bd3a9`)
+
+Kedua calon yang lolos penyaring dipakai bersama. Aturannya sama dengan ablation per calon. Ablation
+LK2 sendiri diulang lebih dulu dan menghasilkan angka yang sama (0,9195; 2/5).
+
+| Tahun | A | A+LK2+VO4 | Selisih |
+|---|---|---|---|
+| 2019 | 0,8933 | 0,9073 | +0,0140 |
+| 2020 | 0,9657 | 0,9522 | −0,0135 |
+| 2021 | 0,9051 | 0,9073 | +0,0022 |
+| 2022 | 0,9122 | 0,9224 | +0,0102 |
+| 2023 | 0,9188 | 0,9144 | −0,0044 |
+| **Gabungan** | **0,9189** | **0,9206** | **+0,0017** |
+
+Kedua himpunan memilih `d2_n100_m50`.
+
+| | AUC arah OOF | AUC Netral OOF | Log loss 2024 | AUC arah 2024 | AUC Netral 2024 |
+|---|---|---|---|---|---|
+| A | 0,528 | 0,746 | 0,9390 | 0,592 | 0,735 |
+| A+LK2+VO4 | 0,533 | 0,744 | 0,9509 | 0,525 | 0,741 |
+
+Selisih log loss 2024: +0,0119 [−0,0018; +0,0273].
+
+**Putusan menurut aturan:** **tidak membantu** (lebih baik di 2 dari 5 lipatan). Log loss 2024 lebih
+buruk, dan AUC arah 2024 turun dari 0,592 ke 0,525. **Tidak ada sinyal arah.** Dugaan sesuai.
+
+- Kedua calon tidak saling melengkapi.
+- Pola per lipatan hampir sama dengan VO4 sendiri: tandanya berganti besar-besaran (2019 +0,014,
+  2020 −0,014), jadi VO4 mendominasi dan tidak stabil antar tahun.
+- AUC arah OOF yang naik tipis (0,528 → 0,533) tidak bertahan di 2024.
