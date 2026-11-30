@@ -131,3 +131,24 @@ Ilustrasi: [rencana_ms/ilustrasi_ms.png](rencana_ms/ilustrasi_ms.png) (H1) dan
    sekitar 0,5. Alasannya, tren (a1), penolakan (f13/c1), dan penetrasi (f10) yang paling dekat
    dengan MS sudah ada di blok A tanpa sinyal arah. Kalau ada yang bergerak, kemungkinan besar dari
    MS1_D1, tetapi dengan sekitar 135 rezim hasilnya akan rapuh.
+
+## 7. Adendum: seleksi fitur eliminasi mundur (30 November 2026, PASCA-HOC, sebelum dijalankan)
+
+Tujuan peneliti: merampingkan model A, yaitu mencari himpunan fitur yang lebih kecil dengan log loss
+yang tidak lebih buruk. Ini bukan upaya mencari sinyal arah. Diagnosis kapasitas sudah menunjukkan
+fitur blok A tidak memuat informasi arah. Aturan ini ditulis dan di-commit sebelum eliminasi
+dijalankan.
+
+| Hal | Isi |
+|---|---|
+| Himpunan awal | A+MS: 26 kolom asal (blok A 17 + blok MS 9). Kolom kategori (f04, f05, MS7) dihapus atau dipertahankan sebagai satu kelompok |
+| Model | Konfigurasi tetap `d2_n100_m50` (terpilih untuk A dan A+MS); parameter teknis Kunci-1 |
+| Skor | Log loss OOF walk-forward 2019–2023, lipatan dan purging sama dengan ablation |
+| Langkah | Di setiap langkah, coba hapus tiap kolom satu per satu. Pilih penghapusan dengan log loss OOF terkecil. Terima bila log loss itu ≤ log loss sekarang + 1e-6 (toleransi seri Kunci-1). Berhenti bila semua penghapusan memperburuk |
+| Pemeriksaan jujur | Skor OOF himpunan terpilih bias ke bawah karena dipakai untuk memilih. Karena itu himpunan terpilih (S\*), A, dan A+MS masing-masing dilatih pada seluruh dev 2016–2023 (dengan purging ke 2024) lalu dinilai di **kalibrasi 2024** tanpa τ: log loss, AUC arah, AUC Netral, dan selisih log loss S\* − A dengan IK 95% bootstrap mingguan |
+| Bacaan | Perampingan **berhasil** bila S\* lebih kecil daripada A dan log loss 2024-nya tidak lebih buruk daripada A secara titik. Kalau IK selisihnya memuat 0, ditulis "setara" |
+| Data uji | Tidak dibuka |
+
+**Dugaan:** eliminasi membuang sebagian besar kolom MS dan beberapa kolom blok A yang saling
+berkorelasi (misalnya c1/f09/f13). Log loss 2024 S\* setara dengan A, dan AUC arah tetap sekitar
+0,5.
