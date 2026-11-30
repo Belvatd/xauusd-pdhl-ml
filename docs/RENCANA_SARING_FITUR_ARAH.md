@@ -100,6 +100,27 @@ mengambilnya. Grup ini memperluas ide itu ke level yang lebih banyak diamati pel
 | LK5_jarak_likuiditas_balik | Jarak ke level likuiditas terdekat di arah balik (swing H1 belum diambil, low/high minggu ini, level seberang) | Dekat → target reversal dekat → Reversal |
 | LK6_asia_diambil | 1 bila high (PDH) / low (PDL) sesi Asia hari ini (18.00–02.00 NY) sudah dilewati sebelum sentuhan | Eksploratif |
 
+**Klarifikasi pelaksanaan LK (30 November 2026, sebelum LK dihitung).** Definisi di atas belum
+menyebut titik acuan jarak dan arti "belum dilewati". Ketetapannya:
+
+- **Jarak** diukur dari entry (close candle keputusan) dalam ATR, seperti MS5, dan selalu positif.
+- **Belum dilewati:** tidak ada high (untuk level di atas) atau low (untuk level di bawah) dari bar
+  sesudah level terbentuk sampai bar keputusan (termasuk) yang melewati level itu.
+- **LK1:** "minggu lalu" adalah minggu (`week_start`) sebelum minggu event. Kosong bila level itu
+  tidak berada di arah tembus dari entry atau sudah dilewati.
+- **LK2:** sesi D-2 s.d. D-10 (sembilan sesi sebelum sesi sumber level).
+- **LK4:** himpunan level = swing H1 (N = 3, terkonfirmasi, terbentuk dalam 120 bar) + LK1 + semua
+  level D-2 s.d. D-10 yang memenuhi syarat. Yang dihitung adalah level yang berjarak ≤ 1 ATR dari
+  entry di arah tembus.
+- **LK5:** kandidat di sisi balik:
+  - swing H1 yang belum dilewati;
+  - low (untuk d = +1) / high (untuk d = −1) minggu berjalan sampai bar keputusan;
+  - level seberang (PDL untuk event PDH).
+
+  Yang dipakai adalah jarak ke kandidat terdekat.
+- **LK6:** jendela Asia = bar sesi berjalan dengan jam NY 18–01 (18.00–02.00). Kosong bila candle
+  sentuhan berada di dalam jendela Asia atau tidak ada bar Asia sebelum sentuhan.
+
 ### Grup VO — volume pada sentuhan (data tersedia: tick volume H1)
 
 **Mekanisme:** Campbell, Grossman & Wang (1993) dan Llorente dkk. (2002):
