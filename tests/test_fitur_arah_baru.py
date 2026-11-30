@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from model.fitur_arah_baru import ab, ap, lk, mt, vo  # noqa: E402
+from model.fitur_arah_baru import ab, ap, lk, mt, vo, wf  # noqa: E402
 import datetime as dt  # noqa: E402
 
 S = ab.SKALA
@@ -264,6 +264,24 @@ class TestMT(unittest.TestCase):
         b = mt.hitung({**self.event(-1), "level_price": "-100.0"}, ts, self.waktu, bc)
         for k in mt.KOLOM:
             self.assertAlmostEqual(a[k], b[k], places=9, msg=k)
+
+
+class TestWF(unittest.TestCase):
+    def test_konversi_dst(self):
+        self.assertEqual([f.strftime("%H:%M") for f in wf.fix_ny(dt.date(2020, 1, 15))], ["05:30", "10:00"])
+        self.assertEqual([f.strftime("%H:%M") for f in wf.fix_ny(dt.date(2020, 7, 15))], ["05:30", "10:00"])
+        # 2020-03-10: NY sudah DST, London belum -> selisih 4 jam
+        self.assertEqual([f.strftime("%H:%M") for f in wf.fix_ny(dt.date(2020, 3, 10))], ["06:30", "11:00"])
+
+    def test_wf1_wf2(self):
+        r = wf.hitung({}, {"ts_ny": "2020-01-15 10:00:00"})
+        self.assertEqual(r, {"WF1_jam_fix": 1, "WF2_jam_ke_fix": ""})
+        r = wf.hitung({}, {"ts_ny": "2020-01-15 03:00:00"})
+        self.assertEqual(r["WF1_jam_fix"], 0)
+        self.assertAlmostEqual(r["WF2_jam_ke_fix"], 1.5)
+        r = wf.hitung({}, {"ts_ny": "2020-01-15 05:00:00"})
+        self.assertEqual(r["WF1_jam_fix"], 1)
+        self.assertAlmostEqual(r["WF2_jam_ke_fix"], 4.0)
 
 
 if __name__ == "__main__":

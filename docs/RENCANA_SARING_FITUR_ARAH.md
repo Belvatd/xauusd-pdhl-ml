@@ -301,14 +301,16 @@ Total 28 calon. Semuanya dicatat di register, termasuk yang gagal.
 | VO | VO4_vol_hari_relatif | `dfc494e` | 0 beda | 0,543 [0,511; 0,575] | 11% | 7/8 | +0,08 | **ya** | **0,043** | tidak membantu (2/5); 2024 lebih buruk | Tick volume broker hampir rata per jam |
 | AP | AP1_perak_tembus | `526df17` | 0 beda | 0,475 [0,449; 0,502] | 4% | 6/8 | +0,22 | tidak | 0,290 | – | Searah dugaan, lemah |
 | AP | AP2_perak_jarak | `526df17` | 0 beda | 0,464 [0,432; 0,495] | 6% | 7/8 | +0,36 | tidak | 0,043 | – | Searah dugaan; IK tidak memuat 0,5, tetapi selisih kuintil < 10% |
-| AP | AP3_eur_konfirmasi | – | – | – | – | – | – | – | – | – | Ditunda (EURUSD) |
+| AP | AP3_eur_konfirmasi | – | – | – | – | – | – | – | – | – | Tidak dikerjakan (keputusan peneliti) |
 | AP | AP4_ret_relatif_perak | `526df17` | 0 beda | 0,511 [0,482; 0,544] | 5% | 4/8 | +0,21 | tidak | 0,830 | – | |
-| AP | AP5_ret_eur_sesi | – | – | – | – | – | – | – | – | – | Ditunda (EURUSD) |
+| AP | AP5_ret_eur_sesi | – | – | – | – | – | – | – | – | – | Tidak dikerjakan (keputusan peneliti) |
 | MT | MT1_menit_di_luar | `526df17` | 0 beda | 0,535 [0,501; 0,565] | 9% | 8/8 | +0,58 | tidak | 0,140 | – | Berlawanan dugaan; duplikat |
 | MT | MT2_kecepatan_datang | `526df17` | 0 beda | 0,489 [0,455; 0,525] | 7% | 5/8 | +0,25 | tidak | 0,930 | – | |
 | MT | MT3_sweep_reclaim_m5 | `526df17` | 0 beda | 0,512 [0,484; 0,542] | 2% | 6/8 | +0,32 | tidak | 0,913 | – | |
 | MT | MT4_close_m5_akhir | `526df17` | 0 beda | 0,507 [0,475; 0,541] | 7% | 3/8 | +0,99 | tidak | 0,980 | – | Kontrol (= f09) |
 | MT | MT5_posisi_menit_sentuh | `526df17` | 0 beda | 0,481 [0,449; 0,514] | 4% | 5/8 | −0,33 | tidak | 0,637 | – | |
+| WF | WF1_jam_fix | `1de5146` | 0 beda | 0,489 [0,476; 0,503] | 8% | 7/8 | +0,26 | tidak | 0,613 | – | Biner; 125 event di jam fixing |
+| WF | WF2_jam_ke_fix | `1de5146` | 0 beda | 0,483 [0,441; 0,526] | 9% | 6/8 | −0,68 | tidak | 0,423 | – | Duplikat f08; terisi 46% |
 
 \* Selisih kuintil 0% untuk kolom biner/cacah: nilai seri menyatukan kuintil, sehingga kriteria
 kuintil tidak bermakna. Untuk kolom seperti ini penyaring perlu membandingkan per nilai. Perbaikan itu

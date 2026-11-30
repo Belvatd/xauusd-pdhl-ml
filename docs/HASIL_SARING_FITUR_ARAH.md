@@ -216,15 +216,43 @@ feed-nya sedikit berbeda (median selisih $0,03–0,05). 99,6–100% jam punya 12
 - **MT4 berkorelasi +0,99 dengan f09** (posisi close H1). Ini kontrol, dan menunjukkan pemasangan M5
   dengan H1 benar.
 
-## Rekap seluruh grup (sampai AP dan MT)
+## Grup WF — waktu fixing London (30 November 2026)
+
+**Pelaksanaan:**
+- Klarifikasi `1de5146` (konversi zona waktu London ke New York, termasuk pekan DST yang tidak sama)
+  di-commit sebelum dihitung.
+- Kode ada di `src/model/fitur_arah_baru/wf.py`, dengan 2 tes (konversi DST, nilai WF1/WF2).
+- Uji pemotongan: 0 beda.
+
+| Kolom | Terisi | AUC arah [IK 95%] | Selisih per nilai/kuintil | Tahun searah | Korelasi maks blok A | p banyak-uji | Layak? |
+|---|---|---|---|---|---|---|---|
+| WF1 candle sentuhan memuat waktu fixing | 100% (125 event bernilai 1) | 0,489 [0,476; 0,503] | 8% | 7/8 | +0,26 | 0,613 | tidak |
+| WF2 jam ke fixing berikutnya | 46% | 0,483 [0,441; 0,526] | 9% | 6/8 | −0,68 (f08) | 0,423 | tidak |
+
+**Bacaan:** tidak ada yang lolos. WF2 pada dasarnya mengukur waktu dalam sesi, yang sudah ada di f08
+(korelasi −0,68). Sentuhan yang terjadi tepat di jam fixing hanya 125 event (7%).
+
+## Rekap akhir seluruh grup
 
 | Grup | Calon diuji | Lolos penyaring | Membantu di ablation |
 |---|---|---|---|
 | AB angka bulat | 6 | 0 | – |
-| LK likuiditas | 6 | 1 (LK2) | 0 |
-| VO volume | 4 | 1 (VO4) | 0 |
-| AP perak | 3 (+2 ditunda) | 0 | – |
-| MT M5 | 5 | 0 | – |
-| **Total** | **24** | **2** | **0** |
+| LK likuiditas di luar level | 6 | 1 (LK2) | 0 |
+| VO volume (tick volume broker) | 4 | 1 (VO4) | 0 |
+| AP konfirmasi perak | 3 | 0 | – |
+| MT reaksi M5 | 5 | 0 | – |
+| WF fixing London | 2 | 0 | – |
+| **Total** | **26** | **2** | **0** |
 
-Sisa: WF (fixing London, prioritas rendah) dan AP3/AP5 (butuh EURUSD H1).
+AP3 dan AP5 (EURUSD) tidak dikerjakan atas keputusan peneliti.
+
+**Kesimpulan:**
+- Dari 26 calon fitur arah yang dikunci sebelum dihitung, hanya 2 yang lolos penyaring. Keduanya
+  tidak membantu model di ablation walk-forward, dan AUC arah 2024 malah turun.
+- Calon dengan arah efek yang paling cocok dengan mekanismenya ada dua, tetapi efeknya terlalu kecil
+  (sekitar 6–8 poin persen antar kuintil):
+  - konfirmasi perak (AP2);
+  - likuiditas di depan level (LK2, LK4).
+- Temuan ini memperkuat diagnosis sebelumnya. Dengan informasi yang tersedia (OHLC H1, tick volume
+  broker, perak H1, emas M5), arah sesudah sentuhan pertama PDH/PDL tidak dapat diprediksi dengan
+  kekuatan yang berguna.
