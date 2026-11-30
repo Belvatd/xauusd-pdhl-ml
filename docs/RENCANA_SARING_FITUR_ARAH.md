@@ -1,0 +1,199 @@
+# Rencana Eksplorasi: Penyaringan Calon Fitur Penentu Arah (Reversal vs Continuation)
+
+**Status:** draf rencana, 30 November 2026. Definisi fitur di Bagian 4 dikunci per grup **sebelum**
+grup itu dihitung. Hasil, termasuk calon yang gagal, dicatat di register (Bagian 7).
+
+**Sifat:** eksploratif, pasca-hoc, hanya Gradient Boosting untuk tahap ablation. Rencana ini tidak
+mengubah ketetapan penelitian maupun putusan RQ1/RQ2 yang disegel.
+
+## 1. Latar dan tujuan
+
+Diagnosis sebelumnya menunjukkan fitur yang sudah diuji tidak memuat informasi arah. Fitur itu
+meliputi fitur tesis, a1–a7, FVG, market structure, transformasi pasangan fitur, dan riwayat hasil
+event. Buktinya:
+
+- AUC arah validasi 0,48–0,53 untuk model linier sampai sangat fleksibel, setara label acak
+  ([diagnosis_kapasitas/README.md](diagnosis_kapasitas/README.md)).
+- Netral terbaca (0,67–0,74), jadi masalahnya bukan pada cara pengujian.
+
+Tujuan rencana ini adalah mencari calon fitur dari **jenis informasi yang belum diuji**, lalu menyaring
+setiap calon dengan cepat. Tiap jenis informasi punya mekanisme yang ditulis lebih dulu:
+
+- angka bulat;
+- likuiditas di luar level;
+- volume pada sentuhan;
+- konfirmasi antarpasar;
+- reaksi di timeframe kecil.
+
+Calon yang lolos penyaring baru masuk ke rencana yang dikunci dan diuji dengan ablation.
+
+## 2. Data, label, dan batas
+
+| Hal | Isi |
+|---|---|
+| Event | Sentuhan pertama PDH/PDL per sesi, run `runs/tesis/` (dev 2016–2023, 1.841 event) |
+| Label | 2/1/8; penyaring memakai Reversal vs Continuation (Netral dikeluarkan) |
+| Data penyaring | **Dev saja** (`session_date` ≤ 2023-12-31). Kalibrasi 2024 hanya dipakai di tahap 5. Data uji tidak dibaca |
+| Titik keputusan | Close candle sentuhan (k = 0). Semua fitur hanya boleh memakai data sampai titik itu |
+| Arah | d = +1 (PDH) / −1 (PDL). Semua fitur dinyatakan relatif terhadap d: positif = searah tembusan |
+| Satuan jarak | ATR14 H1 pada bar keputusan, kecuali disebut lain |
+
+## 3. Alur kerja per grup
+
+| Tahap | Isi | Keluaran |
+|---|---|---|
+| 1. Kunci definisi | Definisi dan mekanisme grup ditulis di Bagian 4, lalu di-commit sebelum dihitung | commit rencana |
+| 2. Hitung fitur | Kode point-in-time di `src/model/fitur_arah_baru/`, dengan uji pemotongan wajib 0 beda | `runs/tesis/model/fitur_arah_baru/<grup>_dev.csv` (`event_id` + kolom) |
+| 3. Saring | `python -m model.penyaring_fitur --kandidat <grup>_dev.csv --keluar ...` | `laporan_saring.md` + gambar per kolom |
+| 4. Cek banyak-uji | \|AUC − 0,5\| terbesar dalam grup dibandingkan dengan distribusi maksimum dari label acak (300 pengacakan, jumlah kandidat sama). Calon dianggap di atas derau bila p < 0,05. Opsi ini belum ada di `penyaring_fitur.py` dan ditambahkan sebelum grup pertama disaring | baris di register |
+| 5. Ablation | Calon yang lolos tahap 3 dan 4 dikunci di adendum, lalu A vs A+calon diuji walk-forward 2019–2023. Membantu bila log loss OOF lebih kecil di ≥ 3 dari 5 lipatan. Lalu cek di kalibrasi 2024 (dilatih di seluruh dev, tanpa τ) | hasil di `HASIL_SARING_FITUR_ARAH.md` |
+| 6. Data uji | **Tidak** termasuk rencana ini. Hanya atas keputusan peneliti, lewat adendum tersendiri | – |
+
+Kriteria penyaring (otomatis, dari `penyaring_fitur.py`):
+
+- **Memisahkan:** IK 95% AUC arah tidak memuat 0,5, dan selisih porsi Reversal antar kuintil ujung
+  ≥ 10 poin persen.
+- **Konsisten:** AUC arah searah di ≥ 6 dari 8 tahun dev.
+- **Bukan duplikat:** \|korelasi\| dengan kolom blok A < 0,5.
+
+**Sinyal arah dianggap ditemukan** hanya bila sebuah calon lolos tahap 3, 4, dan 5, **dan** AUC arah
+2024 model A+calon lebih tinggi daripada model A.
+
+## 4. Calon fitur
+
+Setiap fitur nilainya relatif terhadap d. Kolom boleh kosong bila tidak terdefinisi; penyaring
+mengabaikan event kosong. Jumlah calon per grup dicatat untuk tahap 4.
+
+### Grup AB — angka bulat (data tersedia)
+
+**Mekanisme:** Osler (2003) menemukan dua pola penumpukan order:
+
+- Order take-profit menumpuk **di** angka bulat, sehingga harga cenderung berbalik saat mencapainya.
+- Order stop-loss menumpuk **sedikit di luar** angka bulat, sehingga harga cenderung melaju setelah
+  menembusnya.
+
+Dugaannya, letak PDH/PDL terhadap angka bulat menggeser peluang Reversal.
+
+Kisi angka bulat: kelipatan $10, $50, dan $100 dalam USD.
+
+| Kode | Definisi | Dugaan arah |
+|---|---|---|
+| AB1_jarak_b50_terus | Jarak (ATR) dari level ke kelipatan $50 terdekat di arah tembus | Dekat (< 1 ATR) → take-profit di depan → lebih banyak Reversal |
+| AB2_jarak_b50_balik | Jarak (ATR) dari level ke kelipatan $50 terdekat di arah balik (sisi dalam) | Dekat → angka bulat baru saja dilewati → stop terpicu → Continuation |
+| AB3_jarak_b100_terus | Seperti AB1 untuk kelipatan $100 | Seperti AB1 |
+| AB4_jarak_b10_terus | Seperti AB1 untuk kelipatan $10 | Seperti AB1 (lemah) |
+| AB5_lewat_bulat_sentuh | 1 bila close candle sentuhan melewati kelipatan $10 yang belum dilewati saat candle itu dibuka | 1 → stop terpicu → Continuation |
+| AB6_posisi_kisi10 | Posisi level dalam kisi $10, dicerminkan dengan d: 0 = tepat di angka bulat, mendekati 1 = tepat sebelum angka bulat berikutnya di arah tembus | Eksploratif |
+
+### Grup LK — likuiditas di luar level (data tersedia)
+
+**Mekanisme:** MS5 (jarak ke swing H1 yang belum diambil di arah tembus) adalah satu-satunya fitur
+lama yang lolos penyaring. Kalau ada likuiditas dekat di luar level, harga cenderung lanjut untuk
+mengambilnya. Grup ini memperluas ide itu ke level yang lebih banyak diamati pelaku pasar.
+
+| Kode | Definisi | Dugaan arah |
+|---|---|---|
+| LK1_jarak_pw_terus | Jarak (ATR) ke high (PDH) / low (PDL) **minggu lalu** di arah tembus. Kosong bila sudah dilewati sebelum keputusan | Dekat → Continuation |
+| LK2_jarak_pd_lama_terus | Jarak ke high/low harian D-2 s.d. D-10 terdekat di arah tembus yang belum dilewati sampai keputusan | Dekat → Continuation |
+| LK3_equal_level | 1 bila ada high (low) harian lain dalam D-2 s.d. D-10 yang berjarak ≤ 0,1 ATR dari level (equal highs/lows) | 1 → likuiditas menumpuk di level → Continuation saat ditembus |
+| LK4_klaster_terus | Jumlah level likuiditas yang belum diambil (swing H1 dalam 120 bar, LK1, LK2) dalam 1 ATR di arah tembus | Banyak → Continuation |
+| LK5_jarak_likuiditas_balik | Jarak ke level likuiditas terdekat di arah balik (swing H1 belum diambil, low/high minggu ini, level seberang) | Dekat → target reversal dekat → Reversal |
+| LK6_asia_diambil | 1 bila high (PDH) / low (PDL) sesi Asia hari ini (18.00–02.00 NY) sudah dilewati sebelum sentuhan | Eksploratif |
+
+### Grup VO — volume pada sentuhan (data tersedia: tick volume H1)
+
+**Mekanisme:** Campbell, Grossman & Wang (1993) dan Llorente dkk. (2002):
+
+- Gerakan bervolume tinggi yang didorong kebutuhan likuiditas cenderung berbalik.
+- Gerakan yang didorong informasi cenderung berlanjut.
+
+Volume emas sangat dipengaruhi jam, jadi semua volume dinormalkan dengan volume di jam yang sama.
+
+| Kode | Definisi | Dugaan arah |
+|---|---|---|
+| VO1_vol_relatif_sentuh | log(tick volume candle sentuhan / median tick volume jam NY yang sama, 20 sesi sebelumnya) | Eksploratif: tinggi bisa berarti Reversal (likuiditas) atau Continuation (informasi) |
+| VO2_tren_vol_pendekatan | log(rata-rata volume relatif 3 bar sebelum sentuhan / 3 bar sebelumnya) | Volume menurun menjelang level → Reversal |
+| VO3_vol_searah | VO1 × tanda d·(close − open) candle sentuhan | Volume tinggi searah tembus → Continuation |
+| VO4_vol_hari_relatif | log(volume kumulatif sesi sampai keputusan / median volume kumulatif sampai jam yang sama, 20 sesi sebelumnya) | Hari ramai → Continuation |
+
+### Grup AP — konfirmasi antarpasar (butuh data: XAGUSD dan EURUSD H1)
+
+**Mekanisme:** tembusan level emas yang tidak dikonfirmasi pasar terkait (perak, dolar) diduga lebih
+sering gagal. Praktisi menyebutnya SMT divergence. Ini informasi dari luar harga emas, jadi
+benar-benar baru. Literatur akademik intraday-nya tipis, sehingga grup ini murni hipotesis.
+
+| Kode | Definisi | Dugaan arah |
+|---|---|---|
+| AP1_perak_tembus | 1 bila XAGUSD sudah melewati PDH (untuk d = +1) / PDL (untuk d = −1) miliknya sampai bar keputusan | 0 (divergensi) → Reversal |
+| AP2_perak_jarak | Jarak close XAGUSD ke PDH/PDL-nya, dalam ATR14 H1 XAGUSD, dikali d | Jauh di bawah level (lemah) → Reversal |
+| AP3_eur_konfirmasi | 1 bila EURUSD sudah melewati PDH (untuk d = +1, dolar melemah) / PDL (d = −1) miliknya | 0 → Reversal |
+| AP4_ret_relatif_perak | d × (return emas − return perak) sejak open sesi, masing-masing dalam satuan ATR hariannya | Emas jauh lebih kuat dari perak → Reversal |
+| AP5_ret_eur_sesi | d × return EURUSD sejak open sesi (ATR harian EURUSD) | Searah → Continuation |
+
+Data yang perlu diekspor dari MetaTrader broker yang sama (Blue Capital Trading), dengan zona waktu
+server yang sama dengan `XAUUSD_H1.csv`:
+- XAGUSD H1 dan EURUSD H1, 2015 – Jul 2026.
+- Kalau broker menyediakan indeks dolar (USDX/DXY), boleh menggantikan EURUSD.
+- Bar uji 2025–2026 ikut terekspor, tetapi dikunci seperti XAUUSD.
+
+### Grup MT — reaksi di timeframe kecil (butuh data: XAUUSD M5)
+
+**Mekanisme:** candle H1 menyembunyikan apa yang terjadi di dalam jam sentuhan: seberapa cepat harga
+datang, berapa lama bertahan di luar level, dan apakah langsung kembali ke dalam.
+
+| Kode | Definisi | Dugaan arah |
+|---|---|---|
+| MT1_menit_di_luar | Jumlah menit (kelipatan 5) dalam jam sentuhan dengan close M5 di luar level | Lama di luar → Continuation |
+| MT2_kecepatan_datang | d × return 3 candle M5 terakhir sebelum harga pertama kali melewati level, dalam ATR H1 | Datang sangat cepat → eksploratif |
+| MT3_sweep_reclaim_m5 | 1 bila dalam jam sentuhan ada close M5 di luar level lalu close M5 kembali ke dalam | 1 → Reversal |
+| MT4_close_m5_akhir | d × (close M5 terakhir di jam sentuhan − level) / ATR H1 | Sama dengan close H1; dipakai sebagai kontrol |
+| MT5_posisi_menit_sentuh | Menit dalam jam saat harga pertama kali melewati level (0–55) | Eksploratif |
+
+Data yang diperlukan: XAUUSD M5, 2015 – Jul 2026, dari broker yang sama. Riwayat M5 di MetaTrader
+sering terbatas. Bila tidak sampai 2016, grup ini dinilai hanya pada tahun yang tersedia, dan
+kriteria "searah ≥ 6 dari 8 tahun" diganti dengan proporsi yang sama (≥ 75% tahun).
+
+### Grup WF — waktu fixing London (data tersedia, prioritas rendah)
+
+**Mekanisme:** beberapa studi melaporkan pola harga di sekitar fixing emas London (10.30 dan 15.00
+waktu London). Buktinya lemah dan diperdebatkan.
+
+| Kode | Definisi |
+|---|---|
+| WF1_jam_fix | 1 bila candle sentuhan memuat waktu fixing London (dikonversi ke jam NY dengan aturan DST masing-masing) |
+| WF2_jam_ke_fix | Selisih jam dari candle sentuhan ke fixing berikutnya di hari itu (kosong bila sudah lewat) |
+
+## 5. Urutan pengerjaan
+
+| Urutan | Grup | Calon | Data | Alasan |
+|---|---|---|---|---|
+| 1 | AB angka bulat | 6 | ada | Mekanisme paling langsung ke reversal/continuation di level; bukti akademik (Osler) |
+| 2 | LK likuiditas | 6 | ada | Memperluas satu-satunya fitur lama yang lolos penyaring (MS5) |
+| 3 | VO volume | 4 | ada | Tick volume di sentuhan belum pernah diuji |
+| 4 | AP antarpasar | 5 | ekspor XAGUSD, EURUSD | Informasi benar-benar baru dari luar harga emas |
+| 5 | MT timeframe kecil | 5 | ekspor XAUUSD M5 | Paling berat; riwayat bisa terbatas |
+| 6 | WF fixing | 2 | ada | Bukti lemah |
+
+Total 28 calon. Semuanya dicatat di register, termasuk yang gagal.
+
+## 6. Risiko dan pengaman
+
+- **Data snooping:** makin banyak calon dicoba, makin besar peluang ada yang lolos karena kebetulan.
+  Pengamannya:
+  - definisi dikunci per grup sebelum dihitung;
+  - tahap 4 membandingkan dengan maksimum label acak;
+  - register mencatat semua calon;
+  - ablation dan cek 2024 menjadi penentu akhir.
+- **Kebocoran:** setiap grup wajib lolos uji pemotongan. Grup AP dan MT juga wajib memeriksa bahwa
+  bar XAGUSD/EURUSD/M5 yang dipakai berakhir ≤ waktu close candle sentuhan XAUUSD.
+- **Zona waktu dan jam hilang (AP, MT):** bar pasangan lain harus disejajarkan dengan bar XAUUSD
+  menurut waktu. Bar yang tidak ada pasangannya membuat fitur kosong, bukan diisi nilai lama.
+- **Ekspektasi:** prior rendah. Semua fitur lama dari OHLC H1 gagal, dan efek angka bulat Osler
+  berasal dari FX 1999–2000. Hasil "tidak ada yang lolos" tetap merupakan temuan yang sah untuk bab
+  diskusi.
+
+## 7. Register calon (diisi saat berjalan)
+
+| Grup | Kode | Dikunci (commit) | Uji pemotongan | AUC arah [IK 95%] | Selisih kuintil | Tahun searah | Korelasi maks blok A | Layak ablation | p banyak-uji | Ablation | Catatan |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| | | | | | | | | | | | |
