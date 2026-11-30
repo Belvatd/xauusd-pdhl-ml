@@ -590,6 +590,44 @@ def g_sm_tahun(H, out):
     simpan(fig, "g25_sm_per_tahun.png", out, "Aturan keputusan per tahun (δ = 0,1)")
 
 
+def g_sensitivitas_m(H, out):
+    fig, axs = plt.subplots(2, 3, figsize=(10.4, 6.2), sharex=True)
+    for j, s in enumerate(SET):
+        t = H[s]["tambahan"]
+        sm = t["sensitivitas_m"]
+        m = [x["m_rev"] for x in sm]
+        ax = axs[0, j]
+        ax.plot(m, [x["sum_R"]["0"] for x in sm], marker="o", ms=4, color=BIRU, lw=2,
+                label="SM, spread 0")
+        ax.plot(m, [x["sum_R"]["0.25"] for x in sm], marker="o", ms=3, color=BIRU, lw=1.2, ls="--",
+                label="SM, spread 0,25")
+        s2 = t["S2"]["per_spread"][0]["total_r"]
+        ax.axhline(s2, color=KUNING, lw=1.4, label="S2 selalu continuation, spread 0")
+        ax.axhline(0, color=INK2, lw=0.8)
+        ax.axvline(0.563, color=INK2, lw=1, ls=":")
+        ax.text(0.575, 0.02, "dipakai\n0,563", transform=ax.get_xaxis_transform(), fontsize=7,
+                color=INK2)
+        nm = t["netral_R_rev"]["rerata"]
+        ax.plot([nm], [ax.get_ylim()[1]], marker="v", ms=8, color=AQUA, clip_on=False, zorder=5,
+                label="rerata R Netral di set ini")
+        ax.set_title(NAMA_SET[s])
+        if j == 0:
+            ax.set_ylabel("ΣR")
+        ax = axs[1, j]
+        ax.plot(m, [x["n_rev"] for x in sm], marker="o", ms=4, color=BIRU, label="transaksi Reversal")
+        ax.plot(m, [x["n_cont"] for x in sm], marker="o", ms=4, color=ORANYE,
+                label="transaksi Continuation")
+        ax.axvline(0.563, color=INK2, lw=1, ls=":")
+        ax.set_xlabel("m_rev")
+        if j == 0:
+            ax.set_ylabel("jumlah transaksi")
+    axs[0, 0].legend(loc="upper center", bbox_to_anchor=(1.75, -1.42), ncol=4, fontsize=7.5)
+    axs[1, 0].legend(loc="upper center", bbox_to_anchor=(1.75, -0.35), ncol=2, fontsize=7.5)
+    fig.text(0.01, -0.1, "PASCA-HOC. m_cont = −m_rev/2. Peluang model tidak berubah; hanya E dan "
+             "aturan keputusan (δ = 0,1) yang dihitung ulang.", fontsize=8, color=INK2)
+    simpan(fig, "g26_sensitivitas_m_rev.png", out, "Sensitivitas aturan keputusan terhadap m_rev")
+
+
 def main(runs_dir, out):
     src = Path(runs_dir) / "tesis" / "model" / "eksplorasi_fvg" / "evaluasi_model_a" / "metrik_model_a.json"
     H = json.loads(src.read_text(encoding="utf-8"))
@@ -598,7 +636,7 @@ def main(runs_dir, out):
     for f in (g_kelas, g_logloss, g_logloss_tahun, g_selisih_ll, g_brier, g_reliabilitas, g_ece,
               g_sebaran, g_level, g_tau, g_konfusi, g_akurasi, g_per_kelas, g_roc, g_pr_auc,
               g_auc_arah, g_cakupan, g_ketepatan, g_r_spread, g_selisih_r, g_kumulatif, g_drawdown,
-              g_impas, g_kurva_delta, g_sm_tahun):
+              g_impas, g_kurva_delta, g_sm_tahun, g_sensitivitas_m):
         f(H, out)
 
 

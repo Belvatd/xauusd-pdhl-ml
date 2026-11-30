@@ -30,6 +30,8 @@ from pdhl_data import common
 from pdhl_data.common import CLASSES
 
 FOLDER_UJI = "20261130-154649"
+# Sensitivitas m_rev (PASCA-HOC, deskriptif): m_cont = −m_rev·b/a, sama dengan hubungan R Netral.
+GRID_M = (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.563, 0.6, 0.7, 0.8, 0.9, 1.0)
 TOL = 1e-9
 
 
@@ -102,6 +104,23 @@ def auc(skor, positif):
     return (jum - n1 * (n1 + 1) / 2) / (n1 * n0)
 
 
+def sensitivitas_m(ev, prm):
+    """Aturan keputusan (δ utama) bila m_rev diganti; peluang model tidak berubah."""
+    out = []
+    for m in GRID_M:
+        mm = {"m_rev": m, "m_cont": -m * prm.b / prm.a}
+        rk = [ma.rekomendasi(*ma.nilai_harapan(e["P"]["GB"], prm.a, prm.b, mm), prm.delta) for e in ev]
+        R, c = ms.deret(rk, ev, prm.a, prm.b)
+        tr = [(k, e["label"]) for k, e in zip(rk, ev) if k != ms.ABSTAIN]
+        rev = [y for k, y in tr if k == "Reversal"]
+        out.append({"m_rev": m, "n_rev": len(rev), "n_cont": len(tr) - len(rev),
+                    "benar": sum(k == y for k, y in tr),
+                    "benar_rev": sum(y == "Reversal" for y in rev),
+                    "netral_pada_rev": sum(y == "Netral" for y in rev),
+                    "sum_R": {f"{S:g}": sum(ms.bersih(R, c, S)) for S in prm.spread}})
+    return out
+
+
 def tambahan(rows, prm, kelompok):
     """AUC per kelas, AUC arah, metrik per kelompok (tahun), dan S2 selalu continuation."""
     ev = evaluasi_satu.urai(rows, "GB", prm.delta_grid)
@@ -134,6 +153,9 @@ def tambahan(rows, prm, kelompok):
                                   for S in prm.spread],
                    "r_kumulatif": {f"{S:g}": ms.drawdown(ms.bersih(R2, c2, S))["kurva"]
                                    for S in prm.spread_gambar}}
+    hasil["sensitivitas_m"] = sensitivitas_m(ev, prm)
+    net = [e["R_rev"] for e in ev if e["label"] == "Netral"]
+    hasil["netral_R_rev"] = {"n": len(net), "rerata": sum(net) / len(net)}
     E = {r["event_id"]: [float(r["gb_E_rev"]), float(r["gb_E_cont"])] for r in rows}
     hasil["urutan"] = [{"event_id": e["event_id"], "session_date": e["session_date"],
                         "label": e["label"], "level": e["level"], "p": e["P"]["GB"],

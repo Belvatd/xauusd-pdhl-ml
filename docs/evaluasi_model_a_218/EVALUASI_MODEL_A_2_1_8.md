@@ -494,6 +494,65 @@ transaksi.
 Hasil per tahun berfluktuasi antara −27,5R dan +22,1R. Satu tahun yang bagus (2024) tidak menjamin
 tahun berikutnya. Tahun 2025 menyumbang hampir seluruh kerugian uji.
 
+### 5.10 Sensitivitas terhadap m_rev (PASCA-HOC)
+
+Bagian ini ditambahkan sesudah data uji dibuka, jadi sifatnya **pasca-hoc dan deskriptif**. Isinya
+bukan usulan untuk mengganti m_rev.
+
+m_rev adalah rata-rata R posisi reversal pada event Netral di data pengembangan 2016–2023
+(385 event). Nilai ini masuk ke E_rev = 2·p_rev − p_cont + m_rev·p_net. Makin besar m_rev, makin besar
+peluang Netral yang ikut dihitung sebagai alasan untuk transaksi Reversal. m_cont selalu −m_rev/2,
+mengikuti hubungan R Netral. Peluang model tidak berubah; yang dihitung ulang hanya E dan aturan
+keputusan (δ = 0,1).
+
+Rata-rata R reversal event Netral di tiap set adalah:
+
+| Set | Event Netral | Rata-rata R reversal |
+|---|---|---|
+| Dev 2016–2023 (dipakai) | 385 | 0,563 |
+| OOF 2019–2023 (per tahun) | 32–51 | 0,54–0,64 |
+| Validasi 2024 | 40 | 0,49 |
+| Uji 2025–Jul 2026 | 61 | 0,43 |
+
+![Sensitivitas m_rev](gambar/g26_sensitivitas_m_rev.png)
+
+| m_rev | OOF: Rev / Cont | OOF ΣR (0 / 0,25) | 2024: Rev / Cont | 2024 ΣR (0 / 0,25) | Uji: Rev / Cont | Uji ΣR (0 / 0,25) |
+|---|---|---|---|---|---|---|
+| 0 | 136 / 407 | +22,9 / +0,3 | 19 / 51 | +6,0 / +3,9 | 30 / 81 | −5,6 / −7,0 |
+| 0,1 | 169 / 357 | +30,9 / +7,6 | 23 / 46 | +9,7 / +7,5 | 46 / 66 | −7,0 / −8,6 |
+| 0,2 | 202 / 303 | +23,7 / −0,0 | 29 / 40 | +15,0 / +12,7 | 53 / 48 | −10,5 / −12,0 |
+| 0,3 | 238 / 254 | +13,9 / −10,7 | 37 / 38 | +18,5 / +15,9 | 66 / 39 | −15,7 / −17,4 |
+| 0,4 | 283 / 223 | +25,2 / −1,3 | 45 / 31 | +19,6 / +16,9 | 87 / 33 | −8,9 / −11,0 |
+| 0,5 | 331 / 189 | +14,4 / −14,3 | 53 / 28 | +18,9 / +15,9 | 110 / 22 | −17,0 / −19,5 |
+| **0,563** | **356 / 175** | **+15,1 / −14,7** | **62 / 22** | **+22,1 / +18,9** | **129 / 21** | **−25,2 / −28,1** |
+| 0,7 | 425 / 150 | +24,5 / −8,6 | 83 / 19 | +23,9 / +19,9 | 158 / 16 | −31,2 / −34,7 |
+| 0,9 | 515 / 120 | +8,1 / −29,3 | 101 / 17 | +13,3 / +8,6 | 188 / 9 | −45,9 / −50,0 |
+| 1,0 | 563 / 108 | +11,9 / −28,3 | 119 / 13 | +10,8 / +5,5 | 205 / 7 | −49,9 / −54,3 |
+
+Pembanding: S2 (selalu Continuation) menghasilkan ΣR +15,3 di OOF, −9,3 di 2024, dan +33,8 di uji
+(spread 0). Nilai 0,6 dan 0,8 ada di gambar.
+
+Cara membacanya:
+
+1. **m_rev mengatur campuran aksi, bukan kualitas aksi.** Dari m_rev = 0 ke 1, transaksi Reversal di
+   uji naik dari 30 menjadi 205, sedangkan Continuation turun dari 81 menjadi 7. Ketepatan transaksi
+   Reversal tetap rendah di semua nilai: 17–23% di uji, padahal titik impasnya 33,3%.
+2. **Ketiga set menunjuk ke arah yang berbeda.**
+    - **OOF:** ΣR naik-turun tanpa pola. Puncaknya ada di 0,1 (+30,9R), tetapi di 0,3 hanya
+      +13,9R.
+    - **2024:** lebih suka nilai menengah sampai tinggi; puncaknya di 0,563–0,7.
+    - **Uji:** hampir menurun terus. Makin kecil m_rev, makin kecil kerugiannya.
+3. **m_rev = 0 paling ringan kerugiannya di uji (−5,6R), tetapi tetap rugi dan jauh di bawah S2
+   (+33,8R).** Nilai 0 juga tidak didukung data: R reversal event Netral rata-rata positif di setiap
+   periode, 0,43–0,64. Memilih 0 karena hasil uji sama dengan menyetel model memakai data uji.
+4. **Sumber kerugian adalah tebakan arah, bukan nilai m_rev.** Event Netral yang ikut ditransaksikan
+   sebagai Reversal tetap memberi R positif (Bagian 5.2). Yang rugi adalah transaksi Reversal yang
+   ternyata berakhir Continuation.
+
+Kalau m_rev ingin diganti untuk penelitian berikutnya, nilainya harus ditetapkan dengan alasan yang
+ditulis sebelum melihat data baru (misalnya rata-rata Netral 2016–2024), lalu diuji di data sesudah
+Juli 2026.
+
 ## 6. Temuan
 
 1. **Peluang model A lebih baik daripada pembanding di data pengembangan, tetapi tidak dapat disimpulkan
@@ -508,6 +567,8 @@ tahun berikutnya. Tahun 2025 menyumbang hampir seluruh kerugian uji.
 5. **Hasil 2024 adalah pengecualian, bukan pola.** 2024 punya porsi Reversal tertinggi (27,3%), dan di
    tahun itu SM paling baik. Di uji porsi Reversal 18,2% dan selalu-Continuation (S2) yang paling baik.
 6. **RQ2 tidak didukung di set mana pun.** SM tidak pernah sekaligus lebih baik daripada S0 dan S1.
+7. **Mengubah m_rev tidak memperbaiki hasil** (pasca-hoc). Nilai m_rev hanya menggeser campuran
+   Reversal dan Continuation. Di uji, nilai terbaik (0) tetap rugi dan kalah dari selalu-Continuation.
 
 Semua angka ini **eksploratif**. Model A adalah bagian dari eksplorasi FVG pasca-tesis; data uji sudah
 pernah dibuka untuk tesis sebelum eksplorasi ini.
@@ -526,9 +587,9 @@ Angka dihitung ulang dari berkas yang sudah ada, lalu dicocokkan dengan acuan (t
 Skrip ada di [skrip/](skrip/):
 
 - `hitung.py`: menyusun baris per event untuk ketiga set dan menilainya dengan
-  `evaluasi_satu.evaluasi`, ditambah AUC, metrik per tahun, dan S2. Keluarannya
+  `evaluasi_satu.evaluasi`, ditambah AUC, metrik per tahun, S2, dan sensitivitas m_rev. Keluarannya
   `runs/tesis/model/eksplorasi_fvg/evaluasi_model_a/` (`metrik_model_a.json` dan `baris_*.csv`).
-- `gambar.py`: membuat 25 gambar di [gambar/](gambar/) dari `metrik_model_a.json`.
+- `gambar.py`: membuat 26 gambar di [gambar/](gambar/) dari `metrik_model_a.json`.
 
 Keduanya hanya membaca keluaran yang sudah ada. Tidak ada model yang dilatih ulang, dan `kunci_uji/`
 tidak dibaca. Jalankan dari akar repo dengan Python venv `Pemodelan PDH-PDL` (LightGBM dan matplotlib):

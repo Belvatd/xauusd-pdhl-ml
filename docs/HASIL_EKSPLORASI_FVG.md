@@ -235,3 +235,23 @@ Frekuensi F1b di dev: 988 event (2/1/8) dan 943 event (1/1/12).
 **Temuan:** versi ya/tidak juga **tidak membantu** pada kedua label, dan model hampir tidak memakainya
 (gain ≤ 1,7%). Ini sesuai dugaan: "ada atau tidak" sudah tersirat dari nilai kosong pada versi jarak,
 dan F1b hanya berbeda dari "F1 terisi" pada sekitar 7% event. Data uji tidak dibuka untuk versi ini.
+
+## 12. Sensitivitas m_rev, model A label 2/1/8 (PASCA-HOC, sesudah data uji dibuka)
+
+m_rev (rata-rata R reversal event Netral dev, 0,563) diganti 0–1,0 tanpa mengubah peluang model;
+m_cont = −m_rev/2, δ = 0,1. Detail, tabel, dan gambar ada di
+[evaluasi_model_a_218/EVALUASI_MODEL_A_2_1_8.md](evaluasi_model_a_218/EVALUASI_MODEL_A_2_1_8.md)
+Bagian 5.10.
+
+| m_rev | OOF ΣR | 2024 ΣR | Uji ΣR | Uji: Rev / Cont |
+|---|---|---|---|---|
+| 0 | +22,9 | +6,0 | −5,6 | 30 / 81 |
+| 0,563 (dipakai) | +15,1 | +22,1 | −25,2 | 129 / 21 |
+| 1,0 | +11,9 | +10,8 | −49,9 | 205 / 7 |
+
+(spread 0; S2 selalu continuation: OOF +15,3, 2024 −9,3, uji +33,8)
+
+**Temuan:** m_rev hanya menggeser campuran Reversal dan Continuation. Data dev tidak menunjuk satu nilai
+(OOF tanpa pola, 2024 paling baik di 0,56–0,7). Uji paling baik di 0, tetapi tetap rugi dan kalah dari
+S2. R reversal event Netral rata-rata positif di setiap periode (0,43–0,64), jadi 0 tidak didukung data.
+Kesimpulan RQ2 tidak berubah.
