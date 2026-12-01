@@ -6,7 +6,11 @@ Tidak membuka data uji; berkas uji adalah keluaran pembukaan 30 Nov yang tersimp
 
 Keluaran: `klasifikasi.json` dan gambar k01–k09 di folder keluaran.
 
-    python klasifikasi.py <folder evaluasi_model_a> <folder keluaran>
+    python klasifikasi.py <folder baris> <folder keluaran> [awalan kolom, bawaan gb_]
+
+Folder baris berisi `baris_{oof,calib,uji}.csv` dengan kolom `label`, `session_date`,
+`<awalan>p_rev`, `<awalan>p_cont`, `<awalan>p_net`, dan `<awalan>rek_0.1`. Dipakai juga untuk model GB
+dan LSTM tesis (awalan `m_`, berkas dari `docs/evaluasi_klasifikasi_tesis/skrip/baris_tesis.py`).
 """
 import csv
 import datetime as dt
@@ -21,6 +25,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
+AW = sys.argv[3] if len(sys.argv) > 3 else "gb_"
 K = ("Reversal", "Continuation", "Netral")
 SK = {"Reversal": "Rev", "Continuation": "Cont", "Netral": "Net", "Abstain": "Abstain"}
 SET = {"oof": "OOF 2019–2023", "calib": "Validasi 2024", "uji": "Uji 2025–Jul 2026"}
@@ -37,9 +42,9 @@ plt.rcParams.update({"figure.facecolor": SURF, "axes.facecolor": SURF, "savefig.
 def muat(s):
     with open(SRC / f"baris_{s}.csv", encoding="utf-8") as f:
         R = list(csv.DictReader(f))
-    P = np.array([[float(r["gb_p_rev"]), float(r["gb_p_cont"]), float(r["gb_p_net"])] for r in R])
+    P = np.array([[float(r[f"{AW}p_rev"]), float(r[f"{AW}p_cont"]), float(r[f"{AW}p_net"])] for r in R])
     y = np.array([K.index(r["label"]) for r in R])
-    aksi = [r["gb_rek_0.1"] for r in R]
+    aksi = [r[f"{AW}rek_0.1"] for r in R]
     tgl = [r["session_date"] for r in R]
     return P, y, aksi, tgl
 
