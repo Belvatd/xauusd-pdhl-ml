@@ -6,7 +6,7 @@ Tidak membuka data uji; berkas uji adalah keluaran pembukaan 30 Nov yang tersimp
 
 Keluaran: `klasifikasi.json` dan gambar k01–k09 di folder keluaran.
 
-    python klasifikasi.py <folder baris> <folder keluaran> [awalan kolom, bawaan gb_]
+    python klasifikasi.py <folder baris> <folder keluaran> [awalan kolom, bawaan gb_] [prior "rev,cont,net"]
 
 Folder baris berisi `baris_{oof,calib,uji}.csv` dengan kolom `label`, `session_date`,
 `<awalan>p_rev`, `<awalan>p_cont`, `<awalan>p_net`, dan `<awalan>rek_0.1`. Dipakai juga untuk model GB
@@ -29,7 +29,10 @@ AW = sys.argv[3] if len(sys.argv) > 3 else "gb_"
 K = ("Reversal", "Continuation", "Netral")
 SK = {"Reversal": "Rev", "Continuation": "Cont", "Netral": "Net", "Abstain": "Abstain"}
 SET = {"oof": "OOF 2019–2023", "calib": "Validasi 2024", "uji": "Uji 2025–Jul 2026"}
-PRIOR_DEV = np.array([414, 1042, 385]) / 1841          # frekuensi kelas dev 2016–2023
+PRIOR_DEV = np.array([414, 1042, 385]) / 1841          # frekuensi kelas dev 2016–2023, label 2/1/8
+if len(sys.argv) > 4:                                    # label lain: jumlah kelas dev Rev,Cont,Net
+    _n = np.array([float(x) for x in sys.argv[4].split(",")])
+    PRIOR_DEV = _n / _n.sum()
 N_BOOT, SEED = 1000, 20261117
 SURF, INK, INK2, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
 BIRU, ORANYE, AQUA, ABU = "#2a78d6", "#eb6834", "#1baf7a", "#b9b8b2"
@@ -65,9 +68,10 @@ def ringkas(M):
     tp = np.diag(M)
     pred, akt = M.sum(0), M.sum(1)
     prec = np.where(pred > 0, tp / np.maximum(pred, 1), np.nan)
-    rec = tp / akt
+    with np.errstate(invalid="ignore", divide="ignore"):
+        rec = tp / akt                                  # kelas tanpa event aktual: nan
     spec = (n - pred - akt + tp) / (n - akt)
-    f1 = np.where(pred + akt > 0, 2 * tp / (pred + akt), 0.0)
+    f1 = np.where(pred + akt > 0, 2 * tp / np.maximum(pred + akt, 1), 0.0)
     acc = tp.sum() / n
     pe = (pred * akt).sum() / n ** 2
     kappa = (acc - pe) / (1 - pe)
@@ -75,10 +79,10 @@ def ringkas(M):
     num = c * s - (pred * akt).sum()
     den = np.sqrt(s ** 2 - (pred ** 2).sum()) * np.sqrt(s ** 2 - (akt ** 2).sum())
     mcc = num / den if den > 0 else 0.0
-    return {"akurasi": acc, "balanced_accuracy": rec.mean(), "macro_f1": f1.mean(),
+    return {"akurasi": acc, "balanced_accuracy": float(np.nanmean(rec)), "macro_f1": f1.mean(),
             "weighted_f1": (f1 * akt).sum() / n, "kappa": kappa, "mcc": mcc,
             "per_kelas": {k: {"presisi": None if np.isnan(prec[j]) else float(prec[j]),
-                              "recall": float(rec[j]), "spesifisitas": float(spec[j]), "f1": float(f1[j]),
+                              "recall": None if np.isnan(rec[j]) else float(rec[j]), "spesifisitas": float(spec[j]), "f1": float(f1[j]),
                               "n_aktual": int(akt[j]), "n_prediksi": int(pred[j])}
                           for j, k in enumerate(K)}}
 
