@@ -1,0 +1,28 @@
+{
+  "name": "fvg_2_1_12",
+  "judul": "Model A, label 2/1/12: pengembangan 2016-2023, kalibrasi 2024, uji 2025-Jul 2026 tidak dibuka (EKSPLORATIF, bukan Kunci-1)",
+  "label": {
+    "a": 2.0,
+    "b": 1.0,
+    "T": 12,
+    "k": 0,
+    "tanggal_kunci": "2026-12-01",
+    "sumber": "docs/RENCANA_EKSPLORASI_FVG.md, Bagian 10 (label 2/1/12)"
+  },
+  "expected_valid": null,
+  "lock": {
+    "manifest": "MANIFEST_KUNCI_UJI.json",
+    "kunci_key": "eksplorasi_fvg_2_1_12",
+    "dibuka_pada": "hanya atas keputusan peneliti sesudah model 2/1/12 dibekukan, lewat adendum tersendiri",
+    "aturan": "Label data uji 2/1/12 tidak dihitung sebelum model 2/1/12 dibekukan dan pembukaan diputuskan peneliti."
+  },
+  "report": {"sample_seed": 20261107},
+  "rujukan": {
+    "label": "RENCANA_EKSPLORASI_FVG Bagian 10",
+    "R": "Tabel 4.3 (a = 2, b = 1)",
+    "pembagian": "IV.II.4 (sama dengan tesis)",
+    "kalibrasi": "IV.II.7 (sama dengan tesis)",
+    "keputusan": "IV.II.8 (sama dengan tesis)",
+    "deskriptif": "IV.IV.3"
+  }
+}

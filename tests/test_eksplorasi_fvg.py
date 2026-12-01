@@ -232,6 +232,10 @@ class TestLabelLain(unittest.TestCase):
         self.assertFalse(sama2)
         self.assertEqual((k2.a, k2.b), (1.0, 1.0))
         self.assertEqual((k2.theta, k2.clip, k2.teknis), (k.theta, k.clip, k.teknis))
+        k3, sama3 = label_lain.kunci_untuk(load_config(ROOT / "configs" / "fvg_2_1_12.json"), kd)
+        self.assertFalse(sama3)                    # T = 12 berbeda dari Kunci-1 (T = 8)
+        self.assertEqual((k3.a, k3.b), (2.0, 1.0))
+        self.assertEqual((k3.theta, k3.clip, k3.teknis), (k.theta, k.clip, k.teknis))
         cfg = load_config(ROOT / "configs" / "tesis.json")
         with self.assertRaises(SystemExit):
             label_lain.kunci_untuk({**cfg, "label": {**cfg["label"], "T": 9}}, kd)

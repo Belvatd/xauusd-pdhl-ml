@@ -174,3 +174,26 @@ log loss OOF A+Fb < A pada ≥ 3 dari 5 lipatan. Dijalankan untuk label 2/1/8 da
 
 **Dugaan:** F2b dan F3b hanya membuang informasi dari F2/F3 (ada/tidak sudah tersirat dari nilai
 kosong), dan F1b sama dengan "F1 terisi" pada 92,9% event dev. Hasilnya diperkirakan tidak berubah.
+
+## 10. Adendum: model A dengan label 2/1/12 (1 Desember 2026, sebelum label 2/1/12 dibaca)
+
+Permintaan peneliti: model A dikembangkan ulang dengan label 2/1/12, mengikuti tahap pengembangan
+tesis: pelabelan → walk-forward pemilihan konfigurasi GB → model akhir → kalibrasi → aturan keputusan
+→ metrik klasifikasi lengkap. **Berhenti di validasi 2024**; data uji tidak dibuka.
+
+| Hal | Isi |
+|---|---|
+| Run data | `runs/fvg_2_1_12/` dari `configs/fvg_2_1_12.json` (pipeline yang sama). Bar dan sesi harus identik dengan run tesis |
+| Label | a = 2, b = 1, T = 12, k = 0. Target reversal 2 ATR, stop 1 ATR, horizon 12 candle H1 |
+| Fitur | Blok A dan F sama persis dengan Bagian 3–4 (K = 5,57 ATR H1, batas stop 1 ATR). Laporan hanya membahas **model A**; A+F ikut dihitung oleh pipeline |
+| Model | GB tiga kelas, grid, seed, dan aturan pemilihan walk-forward 2019–2023 sama dengan tesis. Parameter Kunci-1 selain T tetap (a/b = 2/1 seperti tesis) |
+| Pembanding | B0/B1 dihitung ulang dengan label 2/1/12 (walk-forward yang sama) |
+| Kalibrasi dan keputusan | τ pada 2024 (temperature scaling), m_rev/m_cont dari rata-rata R event Netral dev 2/1/12, δ ∈ {0; 0,1; 0,2; 0,3}, δ = 0,1 utama. Titik impas tetap 33,3% (Reversal) dan 66,7% (Continuation) |
+| Evaluasi | OOF 2019–2023 dan validasi 2024: RQ1-gaya (log loss, Brier, ECE vs B0/B1), aturan keputusan, dan metrik klasifikasi lengkap (seperti laporan 2/1/8 dan 1/1/12) |
+
+**Dugaan sebelum dihitung:** horizon 12 candle membuat Netral lebih jarang daripada 2/1/8 (sekitar 20%).
+Keunggulan model A atas B0 tetap datang dari Netral, sehingga mengecil bersama porsinya. AUC arah
+(Reversal vs Continuation) tetap sekitar 0,5.
+
+**Data uji:** label uji 2/1/12 tidak dihitung. Membukanya keputusan peneliti sesudah hasil dev dan 2024
+dilaporkan, lewat adendum tersendiri.

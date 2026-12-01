@@ -1,0 +1,14 @@
+{
+  "keterangan": "Acuan reproduksi model A label 2/1/12: SHA-256 keluaran pipeline pdhl_data 1.1.0 dari data/raw/XAUUSD_H1.csv dengan configs/fvg_2_1_12.json, dicatat 1 Des 2026 sesudah run pertama. Ini potret, bukan verifikasi independen. Data uji hanya di-hash.",
+  "files": {
+    "data/events_dev.csv": "7d55b879ad95ff7956efe2a886b6c0dcdb8865c66727a2c9ca31284ea2f27dde",
+    "data/events_calib.csv": "8d66435fb7b0c88aee0efadf007202663e8168ffc8cdb59a16a3cf451b0f7c2d",
+    "data/bars_devcalib.csv": "7f83eb09457c68fb1a242cc5bc99902b4d1b99a4d1505cde2523dc5e20d2b59f",
+    "data/sessions_devcalib.csv": "f862ef4427ad35ff3840161dd9fbb45363e1e91a8258011e2aa74d7ec12517d1",
+    "data/labels_dev.csv": "a3701403d49eb8dc38163d36f8d360e8df2d541f033e972bc07706d3f89d0777",
+    "data/labels_calib.csv": "588deca9ecf25eb20cb360ae991bec6766e0518baff503c362868ca6816fd64d",
+    "kunci_uji/events_test.csv": "fb57a8357acd93ff922f44d453761c980e3e4cb612a852ab8c8edc48b5b4d62a",
+    "kunci_uji/bars_test.csv": "14a506f439ca23e9d53b514e425441f4cf203452a3d7d4dd0a5b9afc451ac62a",
+    "kunci_uji/sessions_test.csv": "4ee182c06869940e8d02d201a03a365f4dee23fb79e2de42baf49d8da43479a7"
+  }
+}

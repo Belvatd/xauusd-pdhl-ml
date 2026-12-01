@@ -1,4 +1,5 @@
-"""Label selain Kunci-1 (RENCANA_EKSPLORASI_FVG.md Bagian 7, label 1/1/12). EKSPLORATIF.
+"""Label selain Kunci-1 (RENCANA_EKSPLORASI_FVG.md Bagian 7 label 1/1/12, Bagian 10 label 2/1/12).
+EKSPLORATIF.
 
 Modul ini terpisah agar kode yang hash-nya tercatat di manifest model akhir 2/1/8 (spesifikasi,
 fvg, fitur, ablation, uji) tidak berubah.
@@ -16,7 +17,8 @@ from model.gradient_boosting import kunci as gb_kunci
 from model.gradient_boosting import pembanding
 from pdhl_data import common
 
-LABEL_DIIZINKAN = ({"a": 2.0, "b": 1.0, "T": 8, "k": 0}, {"a": 1.0, "b": 1.0, "T": 12, "k": 0})
+LABEL_DIIZINKAN = ({"a": 2.0, "b": 1.0, "T": 8, "k": 0}, {"a": 1.0, "b": 1.0, "T": 12, "k": 0},
+                   {"a": 2.0, "b": 1.0, "T": 12, "k": 0})
 KUNCI_LABEL = ("a", "b", "T", "k")
 
 
