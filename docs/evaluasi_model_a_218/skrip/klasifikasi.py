@@ -29,6 +29,7 @@ AW = sys.argv[3] if len(sys.argv) > 3 else "gb_"
 K = ("Reversal", "Continuation", "Netral")
 SK = {"Reversal": "Rev", "Continuation": "Cont", "Netral": "Net", "Abstain": "Abstain"}
 SET = {"oof": "OOF 2019–2023", "calib": "Validasi 2024", "uji": "Uji 2025–Jul 2026"}
+SET = {k: v for k, v in SET.items() if (SRC / f"baris_{k}.csv").is_file()}   # himpunan tanpa berkas dilewati
 PRIOR_DEV = np.array([414, 1042, 385]) / 1841          # frekuensi kelas dev 2016–2023, label 2/1/8
 if len(sys.argv) > 4:                                    # label lain: jumlah kelas dev Rev,Cont,Net
     _n = np.array([float(x) for x in sys.argv[4].split(",")])
@@ -214,7 +215,7 @@ def gambar(H):
             labels.append(f"{SET[s]} · {nm}")
             y0 += 1
         y0 += .5
-    ax.set_yticks([0, 1, 2.5, 3.5, 5, 6], labels, fontsize=8)
+    ax.set_yticks([1.5 * (i // 2) + i % 2 + (i // 2) * 1.0 for i in range(len(labels))], labels, fontsize=8)
     ax.invert_yaxis()
     ax.set_xlim(0, 1)
     ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
@@ -227,14 +228,14 @@ def gambar(H):
              "Matriks konfusi argmax setelah peluang dibagi prior dev"),
             ("k04_konfusi_aturan_keputusan.png", "konfusi_aturan", ["Rev", "Cont", "Abstain"],
              "Aksi aturan keputusan (δ = 0,1) menurut kelas aktual")):
-        fig, axs = plt.subplots(1, 3, figsize=(11, 3.6))
+        fig, axs = plt.subplots(1, len(S), figsize=(11, 3.6))
         for ax, s in zip(axs, S):
             heat(ax, np.array(H[s][kunci]), ["Rev", "Cont", "Net"], kol, SET[s])
         fig.text(.01, -.03, "Angka = jumlah event; persen = proporsi per baris (dari kelas aktual).",
                  fontsize=8, color=INK2)
         simpan(fig, nama, judul)
     # k05 per kelas
-    fig, axs = plt.subplots(1, 3, figsize=(12, 3.6), sharey=True)
+    fig, axs = plt.subplots(1, len(S), figsize=(12, 3.6), sharey=True)
     W = {"presisi": BIRU, "recall": ORANYE, "f1": AQUA, "spesifisitas": ABU}
     for ax, s in zip(axs, S):
         pk = H[s]["argmax"]["per_kelas"]
@@ -278,7 +279,7 @@ def gambar(H):
     # k07 ROC, k08 PR
     for nama, judul, fungsi in (("k07_roc_per_kelas.png", "Kurva ROC satu-lawan-lainnya", kurva_roc),
                                 ("k08_pr_per_kelas.png", "Kurva presisi–recall per kelas", kurva_pr)):
-        fig, axs = plt.subplots(1, 3, figsize=(12, 3.9), sharey=True)
+        fig, axs = plt.subplots(1, len(S), figsize=(12, 3.9), sharey=True)
         for ax, s in zip(axs, S):
             P, y = H[s]["_P"], H[s]["_y"]
             for j, k in enumerate(K):

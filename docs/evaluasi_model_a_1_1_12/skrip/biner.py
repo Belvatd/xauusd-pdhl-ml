@@ -19,6 +19,7 @@ import numpy as np  # noqa: E402
 
 SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 SET = {"oof": "OOF 2019–2023", "calib": "Validasi 2024", "uji": "Uji 2025–Jul 2026"}
+SET = {k: v for k, v in SET.items() if (SRC / f"baris_{k}.csv").is_file()}   # himpunan tanpa berkas dilewati
 
 
 def muat(s):
@@ -69,7 +70,7 @@ for s in SET:
     print(SET[s], {k: (round(v, 3) if isinstance(v, float) else v) for k, v in h.items() if k not in ("ik", "mayoritas")},
           {k: [round(a, 3) for a in v] for k, v in h["ik"].items()}, "maj akurasi", round(h["mayoritas"]["akurasi"], 3))
 (OUT / "biner.json").write_text(json.dumps(H, indent=1, ensure_ascii=False))
-fig, axs = plt.subplots(1, 3, figsize=(10, 3.4), facecolor="#fcfcfb")
+fig, axs = plt.subplots(1, len(SET), figsize=(10 * len(SET) / 3, 3.4), facecolor="#fcfcfb")
 for ax, s in zip(axs, SET):
     M = np.array(H[s]["konfusi"])
     R_ = M / M.sum(1, keepdims=True)
