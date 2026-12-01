@@ -197,3 +197,25 @@ Keunggulan model A atas B0 tetap datang dari Netral, sehingga mengecil bersama p
 
 **Data uji:** label uji 2/1/12 tidak dihitung. Membukanya keputusan peneliti sesudah hasil dev dan 2024
 dilaporkan, lewat adendum tersendiri.
+
+## 11. Adendum: kaskade Netral → arah untuk label 2/1/12 (2 Desember 2026, PASCA-HOC, sebelum dijalankan)
+
+Permintaan peneliti: mencoba model dua tahap. Alasannya: Netral terbaca (AUC 0,70–0,75), arah lemah
+(AUC 0,557), sehingga memisahkan kedua tugas mungkin memberi peluang yang lebih baik. Hanya data dev dan
+kalibrasi 2024; data uji tidak dibuka.
+
+| Hal | Isi |
+|---|---|
+| Data | `runs/fvg_2_1_12/`, fitur blok A (17 kolom, encoding sama dengan model A), label 2/1/12 |
+| Tahap N | LightGBM biner Netral vs bukan-Netral, semua event |
+| Tahap D | LightGBM biner Reversal vs Continuation, dilatih **hanya pada event bukan-Netral** |
+| Grid dan pemilihan | Per tahap: grid Kunci-1 (8 konfigurasi), learning rate, seed, purging, dan aturan pemilihan (log loss OOF terkecil, toleransi seri, lalu paling sederhana) sama dengan GB tesis. Log loss biner tahap D dihitung pada event validasi bukan-Netral |
+| Gabungan | p_net = p_N; p_rev = (1 − p_N)·p_D; p_cont = (1 − p_N)·(1 − p_D) |
+| Pembanding | Model A tiga kelas 2/1/12 (d2_n100_m50) pada lipatan yang sama |
+| Aturan bacaan (utama) | Kaskade **lebih baik** bila log loss tiga kelas OOF lebih kecil daripada model A pada ≥ 3 dari 5 lipatan |
+| Pendukung | AUC arah (p_D vs skor arah model A) dan AUC Netral dengan IK bootstrap klaster mingguan dan selisih berpasangan; aturan keputusan δ = 0,1 (m dari Netral dev, sama dengan model A) |
+| 2024 | Kedua tahap dilatih ulang pada seluruh dev dengan konfigurasi terpilih, tanpa τ. Dibandingkan dengan model A tanpa τ. Hanya pelaporan |
+
+**Dugaan sebelum dijalankan:** model tiga kelas sudah memisahkan Netral secara implisit, jadi kaskade
+memberi log loss setara (selisih < 0,005) dan AUC arah setara. Tahap D dilatih pada data yang lebih
+sedikit (tanpa Netral), sehingga keuntungannya, kalau ada, kecil.
