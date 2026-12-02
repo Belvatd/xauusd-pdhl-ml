@@ -191,6 +191,18 @@ akhir = {}
 for t in ("N", "D"):
     d_ = [r for r in data if ikut(t, r)]
     akhir[t] = latih([r["x"] for r in d_], [target(t, r) for r in d_], hasil[t]["cfg"])
+(OUT / "model_akhir").mkdir(exist_ok=True)
+for t in ("N", "D"):
+    d_ = [r for r in data if ikut(t, r)]
+    akhir[t].save_model(str(OUT / "model_akhir" / f"model_{t}.txt"))
+    ll_in = float(np.mean([ll_biner(p_, target(t, r)) for r, p_ in zip(d_, akhir[t].predict(np.asarray([r["x"] for r in d_], float)))]))
+    gain = akhir[t].feature_importance("gain"); tot = float(gain.sum())
+    nama = ablation.kolom(BLOK_A)
+    res.setdefault("model_akhir", {})[t] = {
+        "konfigurasi": hasil[t]["cfg"]["id"], "n_latih": len(d_), "n_positif": int(sum(target(t, r) for r in d_)),
+        "jumlah_pohon": akhir[t].num_trees(), "log_loss_dalam_sampel": ll_in, "log_loss_oof": hasil[t]["skor"][hasil[t]["cfg"]["id"]],
+        "sha256": common.sha256_file(OUT / "model_akhir" / f"model_{t}.txt"),
+        "gain": {n: float(g) / tot for n, g in zip(nama, gain)}}
 cal = muat("calib")
 labc = {r["event_id"]: r for r in common.load_model_csv(RUN / "data" / "labels_calib.csv")}
 Am = lgb.Booster(model_file=str(E / "model_akhir" / "model_A.txt"))
