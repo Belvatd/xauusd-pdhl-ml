@@ -27,10 +27,11 @@ plt.rcParams.update({"figure.facecolor": SURF, "axes.facecolor": SURF, "savefig.
 SET = {"oof": "OOF 2019–2023", "calib": "Validasi 2024"}
 MODEL = {
     "N": {"nama": "Tahap N: Netral vs bukan-Netral", "pos": "Netral", "neg": "bukan-Netral", "kol": "k_p_net",
-          "ikut": lambda r: True, "y": lambda r: r["label"] == "Netral", "prior": 192 / 1751, "warna": AQUA},
+          "ikut": lambda r: True, "y": lambda r: r["label"] == "Netral", "prior": 192 / 1751, "warna": AQUA,
+          "ambang": {"0,5": 0.5, "prior": 192 / 1751}},
     "D": {"nama": "Tahap D: Reversal vs Continuation", "pos": "Reversal", "neg": "Continuation", "kol": "p_D",
           "ikut": lambda r: r["label"] != "Netral", "y": lambda r: r["label"] == "Reversal",
-          "prior": 482 / 1559, "warna": BIRU},
+          "prior": 482 / 1559, "warna": BIRU, "ambang": {"0,5": 0.5, "prior": 482 / 1559, "impas": 1 / 3}},
 }
 
 
@@ -84,7 +85,10 @@ def biner(s, y, t):
     return {"tp": tp, "fp": fp, "fn": fn, "tn": tn, "akurasi": acc, "balanced_accuracy": (rec + spec) / 2,
             "presisi": pre, "npv": npv, "recall": rec, "spesifisitas": spec,
             "f1": sdiv(2 * tp, 2 * tp + fp + fn), "kappa": kap, "mcc": (tp * tn - fp * fn) / den if den else 0.0,
-            "n_positif_ditebak": tp + fp}
+            "n_positif_ditebak": tp + fp, "fpr": sdiv(fp, fp + tn), "fnr": sdiv(fn, fn + tp),
+            "youden_j": rec + spec - 1, "lr_plus": sdiv(rec, 1 - spec) if spec < 1 else float("nan"),
+            "lr_minus": sdiv(1 - rec, spec), "markedness": pre + npv - 1 if tp + fp and tn + fn else float("nan"),
+            "porsi_ditebak_positif": (tp + fp) / n}
 
 
 def ll(s, y):
@@ -123,7 +127,7 @@ def muat(s, cfg):
 
 
 def evaluasi(s, y, dates, cfg):
-    amb = {"0,5": 0.5, "prior": cfg["prior"]}
+    amb = cfg["ambang"]
     out = {"n": int(len(y)), "n_positif": int(y.sum()), **tanpa_ambang(s, y, cfg["prior"]),
            "ambang": {k: biner(s, y, t) for k, t in amb.items()},
            "mayoritas": biner(np.zeros_like(s), y, 0.5)}
@@ -136,7 +140,7 @@ def evaluasi(s, y, dates, cfg):
              "brier_skill": 1 - np.mean((s[i] - y[i]) ** 2) / np.mean((cfg["prior"] - y[i]) ** 2)}
         for k, t in amb.items():
             m = biner(s[i], y[i], t)
-            for mm in ("akurasi", "balanced_accuracy", "presisi", "recall", "spesifisitas", "f1", "kappa", "mcc"):
+            for mm in ("akurasi", "balanced_accuracy", "presisi", "npv", "recall", "spesifisitas", "f1", "kappa", "mcc", "youden_j"):
                 r[f"{k}:{mm}"] = m[mm]
         bs.append(r)
     out["ik"] = {k: [float(np.nanpercentile([b[k] for b in bs], 2.5)), float(np.nanpercentile([b[k] for b in bs], 97.5))]
@@ -162,9 +166,12 @@ for key, cfg in MODEL.items():
     data = {s: muat(s, cfg) for s in SET}
     H = {s: evaluasi(*data[s], cfg) for s in SET}
     s_o, y_o, d_o = data["oof"]
-    H["oof_per_tahun"] = {yr: {"n": int(sum(1 for d in d_o if d[:4] == yr)),
-                               "roc_auc": auc(s_o[[d[:4] == yr for d in d_o]], y_o[[d[:4] == yr for d in d_o]])}
-                          for yr in sorted({d[:4] for d in d_o})}
+    H["oof_per_tahun"] = {}
+    for yr in sorted({d[:4] for d in d_o}):
+        m_ = np.array([d[:4] == yr for d in d_o]); sy, yy_ = s_o[m_], y_o[m_]
+        H["oof_per_tahun"][yr] = {"n": int(m_.sum()), "n_positif": int(yy_.sum()), "roc_auc": auc(sy, yy_),
+                                  "pr_auc": ap(sy, yy_), "log_loss": ll(sy, yy_), "log_loss_prior": ll(np.full_like(sy, cfg["prior"]), yy_),
+                                  "ambang_prior": biner(sy, yy_, cfg["prior"])}
     HASIL[key] = H
     pfx = key.lower(); pos, neg, wr = cfg["pos"], cfg["neg"], cfg["warna"]
     # 1. sebaran skor per kelas
@@ -173,7 +180,7 @@ for key, cfg in MODEL.items():
         sc, yy, _ = data[s]; bins = np.linspace(0, max(sc.max(), cfg["prior"]) * 1.05, 26)
         ax.hist(sc[~yy], bins=bins, color=ABU, alpha=.85, density=True, label=neg)
         ax.hist(sc[yy], bins=bins, color=wr, alpha=.6, density=True, label=pos)
-        for t, nm, ls in ((0.5, "0,5", "--"), (cfg["prior"], "prior", ":")):
+        for (nm, t), ls in zip(cfg["ambang"].items(), ("--", ":", "-.")):
             if t <= bins[-1]:
                 ax.axvline(t, color=INK, ls=ls, lw=1); ax.text(t, ax.get_ylim()[1] * .95, f" {nm}", fontsize=8)
         ax.set_title(SET[s], fontsize=9.5); ax.set_xlabel(f"peluang {pos}"); ax.legend(frameon=False, fontsize=8)
@@ -203,21 +210,22 @@ for key, cfg in MODEL.items():
     ax.legend(frameon=False, fontsize=8); ax.set_title("Diagram reliabilitas", fontsize=10)
     fig.savefig(G / f"{pfx}3_reliabilitas.png", dpi=150, bbox_inches="tight"); plt.close(fig)
     # 4. matriks konfusi
-    fig, axs = plt.subplots(1, 4, figsize=(13, 3.2))
-    for ax, (s, a) in zip(axs, [(s, a) for a in ("0,5", "prior") for s in SET]):
-        t = "0,5" if a == "0,5" else f"prior {cfg['prior']:.3f}".replace(".", ",")
-        heat(ax, H[s]["ambang"][a], f"{SET[s]}\nambang {t}", pos, neg)
+    na = len(cfg["ambang"])
+    fig, axs = plt.subplots(2, na, figsize=(3.6 * na, 6.4))
+    for j, (a, tv) in enumerate(cfg["ambang"].items()):
+        for i, s in enumerate(SET):
+            heat(axs[i, j], H[s]["ambang"][a], f"{SET[s]}\nambang {a} ({tv:.3f})".replace(".", ","), pos, neg)
     fig.tight_layout(); fig.savefig(G / f"{pfx}4_konfusi.png", dpi=150, bbox_inches="tight"); plt.close(fig)
     # 5. metrik vs ambang (OOF)
     fig, ax = plt.subplots(figsize=(8, 3.6)); ts = np.linspace(0.02, 0.9, 89)
     for mm, col, nm in (("presisi", wr, "presisi"), ("recall", ORANYE, "recall"), ("spesifisitas", ABU, "spesifisitas"),
                         ("f1", INK, "F1"), ("balanced_accuracy", "#7c5cc4", "balanced accuracy")):
         ax.plot(ts, [biner(s_o, y_o, t)[mm] for t in ts], color=col, lw=1.6, label=nm)
-    for t, ls in ((0.5, "--"), (cfg["prior"], ":")):
+    for (a, t), ls in zip(cfg["ambang"].items(), ("--", ":", "-.")):
         ax.axvline(t, color=INK2, ls=ls, lw=1)
     ax.set_xlim(0, max(.9, s_o.max())); ax.set_ylim(0, 1); ax.set_xlabel("ambang peluang"); ax.grid(color=GRID)
     ax.legend(frameon=False, fontsize=8, ncol=5, loc="upper center", bbox_to_anchor=(.5, -.18))
-    ax.set_title(f"Metrik menurut ambang, OOF 2019–2023 (garis putus: 0,5; titik: prior {cfg['prior']:.3f})".replace(".", ","), fontsize=9.5)
+    ax.set_title("Metrik menurut ambang, OOF 2019–2023 (garis vertikal: " + "; ".join(f"{a} {t:.3f}" for a, t in cfg["ambang"].items()).replace(".", ",") + ")", fontsize=9.5)
     fig.savefig(G / f"{pfx}5_metrik_ambang.png", dpi=150, bbox_inches="tight"); plt.close(fig)
     # 6. AUC per tahun
     fig, ax = plt.subplots(figsize=(7, 3)); yrs = list(H["oof_per_tahun"]) + ["2024"]
