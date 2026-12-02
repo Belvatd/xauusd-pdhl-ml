@@ -210,5 +210,9 @@ with open(OUT / "kaskade_oof.csv", "w", newline="") as f:
     w = csv.writer(f); w.writerow(["event_id", "session_date", "label", "k_p_rev", "k_p_cont", "k_p_net", "p_D"])
     for r in baris:
         w.writerow([r["event_id"], r["session_date"], r["label"], *r["k"], r["pd"]])
+with open(OUT / "kaskade_calib.csv", "w", newline="") as f:
+    w = csv.writer(f); w.writerow(["event_id", "session_date", "label", "k_p_rev", "k_p_cont", "k_p_net", "p_D"])
+    for r in bc:
+        w.writerow([r["event_id"], r["session_date"], r["label"], *r["k"], r["pd"]])
 (OUT / "kaskade.json").write_text(json.dumps(res, indent=1, ensure_ascii=False, default=float))
 print("[selesai]", OUT)
