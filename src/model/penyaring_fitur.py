@@ -158,29 +158,57 @@ def _angka(v):
     return float(v)
 
 
-def muat(runs, kandidat, kolom):
-    with open(runs / LABEL, encoding="utf-8") as f:
+def _baca_kandidat(kandidat, label):
+    """Gabungkan satu atau beberapa berkas kandidat (event_id + kolom) menjadi satu baris per event."""
+    kandidat = [kandidat] if isinstance(kandidat, (str, Path)) else list(kandidat)
+    baris, kolom_semua = {}, []
+    for path in kandidat:
+        with open(path, encoding="utf-8") as f:
+            rd = csv.DictReader(f)
+            if "event_id" not in rd.fieldnames:
+                raise SystemExit(f"{path}: kolom event_id tidak ada")
+            baru = [c for c in rd.fieldnames if c != "event_id"]
+            ganda = [c for c in baru if c in kolom_semua]
+            if ganda:
+                raise SystemExit(f"kolom ganda antarberkas kandidat: {ganda}")
+            kolom_semua += baru
+            for r in rd:
+                if r["event_id"] in label:
+                    baris.setdefault(r["event_id"], {}).update({c: r[c] for c in baru})
+    return baris, kolom_semua
+
+
+def nama_label(runs_label):
+    """Teks label a/b/T dari berkas label (misalnya "2/1/8")."""
+    with open(runs_label / LABEL, encoding="utf-8") as f:
+        r = next(csv.DictReader(f))
+    if not all(r.get(k) for k in ("a", "b", "T")):
+        return "(a/b/T tidak tercatat di berkas label)"
+    g = lambda v: f"{float(v):g}"  # noqa: E731
+    return f"{g(r['a'])}/{g(r['b'])}/{g(r['T'])}"
+
+
+def muat(runs, kandidat, kolom, runs_label=None):
+    """Label dari `runs_label` (bawaan: `runs`); blok A untuk cek duplikat selalu dari `runs`."""
+    with open((runs_label or runs) / LABEL, encoding="utf-8") as f:
         label = {r["event_id"]: (r["label"], r["session_date"]) for r in csv.DictReader(f)
                  if r["session_date"] <= DEV_END}
     with open(runs / FITUR_A, encoding="utf-8") as f:
         blok_a = {r["event_id"]: r for r in csv.DictReader(f)}
-    with open(kandidat, encoding="utf-8") as f:
-        rd = csv.DictReader(f)
-        if "event_id" not in rd.fieldnames:
-            raise SystemExit(f"{kandidat}: kolom event_id tidak ada")
-        kolom = kolom or [c for c in rd.fieldnames if c != "event_id"]
-        hilang = [c for c in kolom if c not in rd.fieldnames]
-        if hilang:
-            raise SystemExit(f"kolom tidak ada di {kandidat}: {hilang}")
-        calon = {}
-        for r in rd:
-            if r["event_id"] not in label:
-                continue        # bukan event dev: diabaikan
-            try:
-                calon[r["event_id"]] = {c: _angka(r[c]) for c in kolom}
-            except ValueError as exc:
-                raise SystemExit(f"{r['event_id']}: nilai bukan angka ({exc}); kodekan kategori "
-                                 "sebagai angka atau satu kolom per kategori") from None
+    baris, kolom_semua = _baca_kandidat(kandidat, label)
+    kolom = kolom or kolom_semua
+    hilang = [c for c in kolom if c not in kolom_semua]
+    if hilang:
+        raise SystemExit(f"kolom tidak ada di berkas kandidat: {hilang}")
+    calon = {}
+    for eid, r in baris.items():
+        if any(c not in r for c in kolom):
+            raise SystemExit(f"{eid}: tidak ada di semua berkas kandidat")
+        try:
+            calon[eid] = {c: _angka(r[c]) for c in kolom}
+        except ValueError as exc:
+            raise SystemExit(f"{eid}: nilai bukan angka ({exc}); kodekan kategori "
+                             "sebagai angka atau satu kolom per kategori") from None
     if not calon:
         raise SystemExit("tidak ada event dev yang cocok dengan berkas kandidat")
     return label, blok_a, calon, kolom
@@ -318,10 +346,15 @@ def gambar(h, path):
     plt.close(fig)
 
 
-def laporan(hasil, kandidat, null=None):
+def _daftar(kandidat):
+    kandidat = [kandidat] if isinstance(kandidat, (str, Path)) else list(kandidat)
+    return ", ".join(f"`{k}`" for k in kandidat)
+
+
+def laporan(hasil, kandidat, null=None, label_teks="2/1/8"):
     ok = lambda b: "ya" if b else "tidak"  # noqa: E731
     L = ["# Hasil penyaringan calon fitur arah (data dev 2016–2023)", "",
-         f"Berkas kandidat: `{kandidat}`. Label 2/1/8, Reversal vs Continuation (Netral dikeluarkan "
+         f"Berkas kandidat: {_daftar(kandidat)}. Label {label_teks}, Reversal vs Continuation (Netral dikeluarkan "
          "untuk AUC arah). Penyaring ini bukan bukti fitur membantu model.", "",
          "| Kolom | Terisi | AUC arah [IK 95%] | Selisih kuintil | Tahun searah | Korelasi tertinggi (blok A) | "
          "AUC Netral | Memisahkan | Konsisten | Bukan duplikat | Layak ablation |"
@@ -349,15 +382,18 @@ def laporan(hasil, kandidat, null=None):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m model.penyaring_fitur",
                                  description="Penyaring cepat calon fitur arah di data dev.")
-    ap.add_argument("--kandidat", type=Path, required=True,
-                    help="CSV berisi event_id dan kolom calon fitur")
+    ap.add_argument("--kandidat", type=Path, nargs="+", required=True,
+                    help="satu atau beberapa CSV berisi event_id dan kolom calon fitur")
     ap.add_argument("--kolom", nargs="*", help="kolom yang dinilai (bawaan: semua selain event_id)")
     ap.add_argument("--runs", type=Path, default=Path("runs/tesis"))
+    ap.add_argument("--runs-label", type=Path,
+                    help="run tempat berkas label dibaca (bawaan: --runs); blok A tetap dari --runs")
     ap.add_argument("--keluar", type=Path, required=True)
     ap.add_argument("--tanpa-gambar", action="store_true")
     ap.add_argument("--null", type=int, default=0, help="jumlah pengacakan untuk cek banyak-uji (0 = tidak)")
     args = ap.parse_args(argv)
-    label, blok_a, calon, kolom = muat(args.runs, args.kandidat, args.kolom)
+    label, blok_a, calon, kolom = muat(args.runs, args.kandidat, args.kolom, args.runs_label)
+    label_teks = nama_label(args.runs_label or args.runs)
     args.keluar.mkdir(parents=True, exist_ok=True)
     hasil = []
     for c in kolom:
@@ -373,7 +409,7 @@ def main(argv=None):
     if null:
         for c in kolom:
             print(f"   p banyak-uji {c}: {null['p'][c]:.3f}")
-    (args.keluar / "laporan_saring.md").write_text(laporan(hasil, args.kandidat, null), encoding="utf-8")
+    (args.keluar / "laporan_saring.md").write_text(laporan(hasil, args.kandidat, null, label_teks), encoding="utf-8")
     print(f"[selesai] {args.keluar / 'laporan_saring.md'}")
     return 0
 

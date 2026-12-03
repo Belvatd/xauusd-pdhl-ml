@@ -120,6 +120,32 @@ class TestPenyaring(unittest.TestCase):
         self.assertIn("| acak |", teks)
         self.assertIn("p banyak-uji", teks)
 
+    def test_beberapa_kandidat_dan_label_run_lain(self):
+        rows = list(csv.DictReader(open(self.kandidat, encoding="utf-8")))
+        k1, k2 = Path(self.tmp.name) / "k1.csv", Path(self.tmp.name) / "k2.csv"
+        tulis(k1, [{"event_id": r["event_id"], "kuat": r["kuat"]} for r in rows], ["event_id", "kuat"])
+        tulis(k2, [{"event_id": r["event_id"], "acak": r["acak"]} for r in rows], ["event_id", "acak"])
+        _, _, gab, kol = P.muat(self.runs, [k1, k2], None)
+        _, _, asli, _ = P.muat(self.runs, self.kandidat, ["kuat", "acak"])
+        self.assertEqual(kol, ["kuat", "acak"])
+        self.assertEqual(gab, asli)
+        with self.assertRaises(SystemExit):
+            P.muat(self.runs, [k1, k1], None)                    # kolom ganda ditolak
+        # label dari run lain: subset event, label berbeda; blok A tetap dari --runs
+        lain = Path(self.tmp.name) / "runs_lain"
+        lab = list(csv.DictReader(open(self.runs / P.LABEL, encoding="utf-8")))[::2]
+        for r in lab:
+            r.update(a="2.0", b="1.0", T="12")
+        tulis(lain / P.LABEL, lab, ["event_id", "session_date", "label", "a", "b", "T"])
+        label, blok_a, calon, _ = P.muat(self.runs, [k1, k2], None, lain)
+        self.assertEqual(set(calon), {r["event_id"] for r in lab})
+        self.assertEqual(len(blok_a), 1800)
+        self.assertEqual(P.nama_label(lain), "2/1/12")
+        keluar = Path(self.tmp.name) / "hasil_lain"
+        P.main(["--kandidat", str(k1), str(k2), "--runs", str(self.runs), "--runs-label", str(lain),
+                "--keluar", str(keluar), "--tanpa-gambar"])
+        self.assertIn("Label 2/1/12", (keluar / "laporan_saring.md").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

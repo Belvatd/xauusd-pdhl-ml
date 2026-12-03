@@ -287,3 +287,56 @@ buruk, dan AUC arah 2024 turun dari 0,592 ke 0,525. **Tidak ada sinyal arah.** D
 - Pola per lipatan hampir sama dengan VO4 sendiri: tandanya berganti besar-besaran (2019 +0,014,
   2020 −0,014), jadi VO4 mendominasi dan tidak stabil antar tahun.
 - AUC arah OOF yang naik tipis (0,528 → 0,533) tidak bertahan di 2024.
+
+## Penyaringan ulang 26 calon dengan label 2/1/12 (adendum Bagian 11, PASCA-HOC, dikunci di `2b82c11`)
+
+Nilai fitur sama persis dengan penyaringan 2/1/8 (hash berkas cocok dengan adendum). Yang berubah
+hanya label: 2/1/12, dev 2016–2023, 1.751 event (1.559 Reversal/Continuation). Cek banyak-uji max-T
+atas ke-26 kolom sekaligus: p95 maksimum |AUC − 0,5| dari label acak = 0,055. Laporan dan gambar:
+`docs/saring_fitur_arah/ulang_2_1_12/`.
+
+| Calon | AUC arah 2/1/8 | AUC arah 2/1/12 [IK 95%] | Selisih kuintil | Tahun searah | Korelasi maks blok A | 3 kriteria | p banyak-uji (26 kolom) | Layak ablation |
+|---|---|---|---|---|---|---|---|---|
+| AB1_jarak_b50_terus | 0,525 | 0,529 [0,498; 0,559] | 9% | 6/8 | -0,16 | tidak | 0,817 | tidak |
+| AB2_jarak_b50_balik | 0,475 | 0,472 [0,439; 0,507] | 8% | 6/8 | -0,18 | tidak | 0,870 | tidak |
+| AB3_jarak_b100_terus | 0,528 | 0,529 [0,500; 0,559] | 8% | 6/8 | -0,16 | tidak | 0,787 | tidak |
+| AB4_jarak_b10_terus | 0,519 | 0,522 [0,492; 0,553] | 9% | 6/8 | -0,12 | tidak | 0,980 | tidak |
+| AB5_lewat_bulat_sentuh | 0,495 | 0,495 [0,473; 0,518] | 1% | 4/8 | +0,53 | tidak | 1,000 | tidak |
+| AB6_posisi_kisi10 | 0,481 | 0,476 [0,445; 0,507] | 6% | 6/8 | -0,07 | tidak | 0,967 | tidak |
+| LK1_jarak_pw_terus | 0,506 | 0,502 [0,464; 0,542] | 7% | 4/8 | -0,66 | tidak | 1,000 | tidak |
+| LK2_jarak_pd_lama_terus | 0,551 | 0,544 [0,507; 0,578] | 12% | 6/8 | -0,21 | **ya** | 0,203 | tidak |
+| LK3_equal_level | 0,513 | 0,511 [0,495; 0,529] | 5% | 6/8 | -0,07 | tidak | 1,000 | tidak |
+| LK4_klaster_terus | 0,458 | 0,463 [0,445; 0,479] | 13% | 8/8 | -0,18 | **ya** | 0,427 | tidak |
+| LK5_jarak_likuiditas_balik | 0,483 | 0,476 [0,448; 0,504] | 7% | 4/8 | +0,37 | tidak | 0,967 | tidak |
+| LK6_asia_diambil | 0,498 | 0,484 [0,445; 0,520] | 3% | 5/8 | +0,36 | tidak | 1,000 | tidak |
+| VO1_vol_relatif_sentuh | 0,517 | 0,508 [0,477; 0,536] | 5% | 3/8 | +0,14 | tidak | 1,000 | tidak |
+| VO2_tren_vol_pendekatan | 0,490 | 0,476 [0,446; 0,506] | 8% | 6/8 | +0,05 | tidak | 0,957 | tidak |
+| VO3_vol_searah | 0,508 | 0,508 [0,477; 0,539] | 5% | 5/8 | +0,07 | tidak | 1,000 | tidak |
+| VO4_vol_hari_relatif | 0,543 | 0,532 [0,502; 0,561] | 6% | 5/8 | +0,08 | tidak | 0,667 | tidak |
+| AP1_perak_tembus | 0,475 | 0,483 [0,458; 0,510] | 3% | 7/8 | +0,21 | tidak | 1,000 | tidak |
+| AP2_perak_jarak | 0,464 | 0,475 [0,446; 0,506] | 7% | 7/8 | +0,35 | tidak | 0,957 | tidak |
+| AP4_ret_relatif_perak | 0,511 | 0,507 [0,476; 0,537] | 7% | 4/8 | +0,21 | tidak | 1,000 | tidak |
+| MT1_menit_di_luar | 0,535 | 0,516 [0,485; 0,545] | 7% | 5/8 | +0,60 | tidak | 1,000 | tidak |
+| MT2_kecepatan_datang | 0,489 | 0,490 [0,459; 0,523] | 7% | 4/8 | +0,26 | tidak | 1,000 | tidak |
+| MT3_sweep_reclaim_m5 | 0,512 | 0,503 [0,475; 0,530] | 1% | 4/8 | +0,32 | tidak | 1,000 | tidak |
+| MT4_close_m5_akhir | 0,507 | 0,499 [0,469; 0,527] | 6% | 4/8 | +0,99 | tidak | 1,000 | tidak |
+| MT5_posisi_menit_sentuh | 0,481 | 0,490 [0,459; 0,521] | 2% | 4/8 | -0,34 | tidak | 1,000 | tidak |
+| WF1_jam_fix | 0,489 | 0,488 [0,476; 0,501] | 9% | 7/8 | +0,28 | tidak | 1,000 | tidak |
+| WF2_jam_ke_fix | 0,483 | 0,492 [0,447; 0,538] | 7% | 5/8 | -0,70 | tidak | 1,000 | tidak |
+
+**Hasil menurut aturan:** **tidak ada calon yang layak ablation**, jadi ablation tidak dijalankan.
+
+- Dua calon lolos ketiga kriteria penyaring: **LK2** (jarak ke PD lama, AUC 0,544) dan **LK4**
+  (klaster likuiditas, AUC 0,463). Keduanya gugur di cek banyak-uji 26 kolom: p 0,203 dan 0,427.
+  Besar efeknya (|AUC − 0,5| 0,044 dan 0,037) masih di bawah yang bisa muncul dari label acak
+  saat 26 kolom dicoba sekaligus (0,055).
+- **VO4**, yang lolos penyaring di 2/1/8, kini gugur: AUC turun ke 0,532, selisih kuintil 6%, dan
+  searah hanya 5 dari 8 tahun.
+- AUC arah setiap calon hampir sama di kedua label (beda terbesar 0,019, MT1). Mengganti label tidak
+  memunculkan sinyal arah baru dari calon yang sama.
+
+**Dugaan sesuai:** 0–2 calon lolos penyaring (2 lolos kriteria, 0 lolos max-T), tidak ada yang sampai
+ablation, dan semua |AUC arah − 0,5| < 0,05.
+
+**Kesimpulan:** temuan 2/1/8 berlaku juga di 2/1/12. Ke-26 calon dari OHLC H1, tick volume broker,
+perak H1, emas M5, dan jam fixing London tidak membawa informasi arah yang cukup kuat.

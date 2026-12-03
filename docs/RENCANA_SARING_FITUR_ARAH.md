@@ -394,3 +394,7 @@ penyaringan 2/1/8 di Bagian 7 harus tetap tereproduksi dengan kode baru.
 **Dugaan:** 0–2 calon lolos penyaring, dan tidak ada yang membantu di ablation. Besar efek setiap
 calon tetap kecil (\|AUC arah − 0,5\| < 0,05). Calon yang di 2/1/8 searah dugaan (LK2, VO4, AP2, LK4)
 paling mungkin muncul lagi, tetapi syarat max-T 26 kolom lebih ketat daripada per grup.
+
+**Hasil:** 2 calon lolos tiga kriteria (LK2, LK4), tetapi p banyak-uji 26 kolom 0,203 dan 0,427, jadi
+**tidak ada yang layak ablation** dan ablation tidak dijalankan. Dugaan sesuai. Lihat
+`HASIL_SARING_FITUR_ARAH.md`.
