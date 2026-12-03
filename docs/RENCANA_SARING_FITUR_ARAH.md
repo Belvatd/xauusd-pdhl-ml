@@ -368,3 +368,29 @@ VO4 memburuk secara nyata (+0,0133).
 
 **Hasil:** tidak membantu (2/5); log loss 2024 +0,0119 [−0,0018; +0,0273]; AUC arah 2024 0,525. Lihat
 `HASIL_SARING_FITUR_ARAH.md`.
+
+## 11. Adendum: penyaringan ulang 26 calon dengan label 2/1/12 (3 Desember 2026, PASCA-HOC, sebelum dijalankan)
+
+Permintaan peneliti: penyaringan Bagian 3 diulang dengan label **2/1/12** (label model A 2/1/12,
+RENCANA_EKSPLORASI_FVG Bagian 10). Ke-26 calon sudah gagal dengan label 2/1/8 (Bagian 7), jadi ini
+kesempatan kedua dan bersifat **pasca-hoc**.
+
+| Hal | Isi |
+|---|---|
+| Calon | Ke-26 kolom yang sudah dihitung: AB1–AB6, LK1–LK6, VO1–VO4, AP1, AP2, AP4, MT1–MT5, WF1, WF2. Nilai fitur **tidak dihitung ulang**: dipakai berkas `runs/tesis/model/fitur_arah_baru/{ab,lk,vo,ap,mt,wf}_dev.csv` apa adanya (SHA-256 awal: ab `762ccbcb21465478`, lk `c0fef12228277288`, vo `85af407843634e9d`, ap `bd0ac016a15629db`, mt `8408a7c56555ffc9`, wf `7481d0a0f6050683`) |
+| Label | `runs/fvg_2_1_12/data/labels_dev.csv` (SHA-256 awal `a3701403d49eb8dc`): dev 2016–2023, 1.751 event; Reversal 482, Continuation 1.077, Netral 192. Netral dikeluarkan untuk AUC arah. Event 2/1/8 yang tidak ada di 2/1/12 (90 event, horizon 12 melewati akhir pekan) tidak ikut |
+| Blok A untuk cek duplikat | `runs/tesis/model/eksplorasi_ms/data/fitur_ms_dev.csv` (SHA-256 awal `6454583ecee88bab`). Nilai blok A tidak bergantung pada label |
+| Kriteria penyaring | Sama dengan Bagian 3, ambang tidak diubah: memisahkan (IK 95% AUC arah tidak memuat 0,5 dan selisih porsi Reversal antar kuintil/nilai ujung ≥ 10 poin persen), konsisten (searah di ≥ 6 dari 8 tahun), bukan duplikat (\|korelasi\| dengan blok A < 0,5) |
+| Cek banyak-uji | **Max-T atas ke-26 kolom sekaligus** (bukan per grup), karena semuanya disaring dalam satu putaran: 300 pengacakan label Reversal/Continuation, seed 20261117. Di atas derau bila p < 0,05 |
+| Layak ablation | Lolos ketiga kriteria **dan** p banyak-uji 26 kolom < 0,05 |
+| Ablation (hanya bila ada yang layak) | Per calon: model A vs A+calon dengan label 2/1/12, walk-forward 2019–2023, kisi 8 konfigurasi dan aturan pemilihan GB tesis. Membantu bila log loss OOF A+calon < A pada ≥ 3 dari 5 lipatan. Cek 2024: dilatih di seluruh dev (purging ke 2024), tanpa τ. Sinyal arah ada bila membantu **dan** AUC arah 2024 A+calon > A |
+| Data | Penyaring hanya dev. Kalibrasi 2024 hanya di cek ablation. Data uji tidak dibaca |
+| Keluaran | `docs/saring_fitur_arah/ulang_2_1_12/` (laporan_saring.md + gambar per kolom), baris hasil di `HASIL_SARING_FITUR_ARAH.md` |
+
+Perubahan kode yang diizinkan sebelum dijalankan: penyaring boleh menerima beberapa berkas kandidat
+sekaligus dan berkas label dari run lain (opsi baru), tanpa mengubah statistik atau ambang. Hasil
+penyaringan 2/1/8 di Bagian 7 harus tetap tereproduksi dengan kode baru.
+
+**Dugaan:** 0–2 calon lolos penyaring, dan tidak ada yang membantu di ablation. Besar efek setiap
+calon tetap kecil (\|AUC arah − 0,5\| < 0,05). Calon yang di 2/1/8 searah dugaan (LK2, VO4, AP2, LK4)
+paling mungkin muncul lagi, tetapi syarat max-T 26 kolom lebih ketat daripada per grup.
