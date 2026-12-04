@@ -1,0 +1,781 @@
+{
+ "n_event_dev": 1751,
+ "n_pohon": 300,
+ "beda_shap_vs_lightgbm": 1.1102230246251565e-15,
+ "data": {
+  "urutan": [
+   "f01_jenis_level",
+   "f05_hari",
+   "f06_rezim_volatilitas",
+   "f02_rentang_hari_sebelumnya",
+   "c2_rentang_sentuhan",
+   "f10_penetrasi",
+   "f07_momentum_pendekatan",
+   "f13_wick_penolakan",
+   "c1_body_sentuhan",
+   "f09_posisi_close",
+   "a1_tren_harian_5",
+   "a6_seberang_tersentuh",
+   "f04_sesi",
+   "f08_waktu_sejak_open_sesi",
+   "d2_wick_d1",
+   "f03_jarak_level_open_sesi",
+   "d1_body_d1"
+  ],
+  "klaster": {
+   "4": [
+    "c2_rentang_sentuhan",
+    "f10_penetrasi"
+   ],
+   "5": [
+    "c1_body_sentuhan",
+    "f13_wick_penolakan",
+    "f09_posisi_close",
+    "f07_momentum_pendekatan"
+   ],
+   "6": [
+    "f04_sesi",
+    "f08_waktu_sejak_open_sesi"
+   ],
+   "7": [
+    "f03_jarak_level_open_sesi",
+    "d1_body_d1"
+   ]
+  },
+  "pasangan_teratas": [
+   [
+    "f04_sesi",
+    "f08_waktu_sejak_open_sesi",
+    0.8989000037946263
+   ],
+   [
+    "c1_body_sentuhan",
+    "f09_posisi_close",
+    0.7518720705969083
+   ],
+   [
+    "f10_penetrasi",
+    "f09_posisi_close",
+    0.6882009238415694
+   ],
+   [
+    "f13_wick_penolakan",
+    "f09_posisi_close",
+    -0.6799933768214327
+   ],
+   [
+    "c1_body_sentuhan",
+    "f13_wick_penolakan",
+    -0.6690610971469704
+   ],
+   [
+    "c1_body_sentuhan",
+    "c2_rentang_sentuhan",
+    0.6564996797857188
+   ],
+   [
+    "c2_rentang_sentuhan",
+    "f10_penetrasi",
+    0.6451426897886693
+   ],
+   [
+    "f03_jarak_level_open_sesi",
+    "d1_body_d1",
+    -0.6436547033230102
+   ],
+   [
+    "f03_jarak_level_open_sesi",
+    "d2_wick_d1",
+    0.6042428371241267
+   ],
+   [
+    "f03_jarak_level_open_sesi",
+    "f08_waktu_sejak_open_sesi",
+    0.5916419929883107
+   ],
+   [
+    "c1_body_sentuhan",
+    "f07_momentum_pendekatan",
+    0.5711455327176753
+   ],
+   [
+    "c1_body_sentuhan",
+    "f10_penetrasi",
+    0.5647869086041678
+   ],
+   [
+    "f09_posisi_close",
+    "f07_momentum_pendekatan",
+    0.5594883536468863
+   ],
+   [
+    "c2_rentang_sentuhan",
+    "f04_sesi",
+    0.5055220544552292
+   ],
+   [
+    "f03_jarak_level_open_sesi",
+    "f04_sesi",
+    0.5019394885745206
+   ]
+  ],
+  "matriks": {
+   "f01_jenis_level": {
+    "f01_jenis_level": 1.0,
+    "c1_body_sentuhan": -0.01843265416687872,
+    "c2_rentang_sentuhan": -0.10402527666956336,
+    "f13_wick_penolakan": -0.06270904947386777,
+    "f10_penetrasi": 0.0062075605236833024,
+    "f09_posisi_close": 0.07732190802864874,
+    "f03_jarak_level_open_sesi": 0.00582976801522416,
+    "f06_rezim_volatilitas": -0.04008559352694615,
+    "f07_momentum_pendekatan": 0.0013234048462965207,
+    "d1_body_d1": 0.06410030140138788,
+    "d2_wick_d1": 0.09898166455556089,
+    "f02_rentang_hari_sebelumnya": 0.0043038939835315015,
+    "a1_tren_harian_5": 0.08804714247703692,
+    "a6_seberang_tersentuh": -0.051515369646701115,
+    "f04_sesi": 0.08505212936733211,
+    "f05_hari": 0.024331026160625095,
+    "f08_waktu_sejak_open_sesi": -0.09520153317888676
+   },
+   "c1_body_sentuhan": {
+    "f01_jenis_level": -0.01843265416687872,
+    "c1_body_sentuhan": 1.0,
+    "c2_rentang_sentuhan": 0.6564996797857188,
+    "f13_wick_penolakan": -0.6690610971469704,
+    "f10_penetrasi": 0.5647869086041678,
+    "f09_posisi_close": 0.7518720705969083,
+    "f03_jarak_level_open_sesi": 0.231883083862618,
+    "f06_rezim_volatilitas": 0.148906605477172,
+    "f07_momentum_pendekatan": 0.5711455327176753,
+    "d1_body_d1": -0.20814592947166893,
+    "d2_wick_d1": 0.1744259224969192,
+    "f02_rentang_hari_sebelumnya": -0.11000545416653726,
+    "a1_tren_harian_5": -0.03857977048540323,
+    "a6_seberang_tersentuh": 0.14298616960184715,
+    "f04_sesi": 0.26464129303626543,
+    "f05_hari": 0.11199530271110152,
+    "f08_waktu_sejak_open_sesi": 0.2871354650799045
+   },
+   "c2_rentang_sentuhan": {
+    "f01_jenis_level": -0.10402527666956336,
+    "c1_body_sentuhan": 0.6564996797857188,
+    "c2_rentang_sentuhan": 1.0,
+    "f13_wick_penolakan": -0.24049875824036515,
+    "f10_penetrasi": 0.6451426897886693,
+    "f09_posisi_close": 0.31312439415140864,
+    "f03_jarak_level_open_sesi": 0.30473264308245324,
+    "f06_rezim_volatilitas": 0.24274298692972646,
+    "f07_momentum_pendekatan": 0.34642727780898014,
+    "d1_body_d1": -0.2605404676676908,
+    "d2_wick_d1": 0.24343366835008254,
+    "f02_rentang_hari_sebelumnya": -0.13613299394643047,
+    "a1_tren_harian_5": -0.06007959569109425,
+    "a6_seberang_tersentuh": 0.236912098979131,
+    "f04_sesi": 0.5055220544552292,
+    "f05_hari": 0.14349921157225137,
+    "f08_waktu_sejak_open_sesi": 0.4631456102161244
+   },
+   "f13_wick_penolakan": {
+    "f01_jenis_level": -0.06270904947386777,
+    "c1_body_sentuhan": -0.6690610971469704,
+    "c2_rentang_sentuhan": -0.24049875824036515,
+    "f13_wick_penolakan": 1.0,
+    "f10_penetrasi": -0.18457391817879282,
+    "f09_posisi_close": -0.6799933768214327,
+    "f03_jarak_level_open_sesi": -0.04480235915408656,
+    "f06_rezim_volatilitas": -0.04006362972693762,
+    "f07_momentum_pendekatan": -0.4097569764006731,
+    "d1_body_d1": 0.039760849268488586,
+    "d2_wick_d1": -0.02726744276021225,
+    "f02_rentang_hari_sebelumnya": 0.02577361851711717,
+    "a1_tren_harian_5": -0.042754959280783204,
+    "a6_seberang_tersentuh": -0.014227619924468854,
+    "f04_sesi": 0.05236524576171431,
+    "f05_hari": 0.09496123635052403,
+    "f08_waktu_sejak_open_sesi": -0.08308595230746425
+   },
+   "f10_penetrasi": {
+    "f01_jenis_level": 0.0062075605236833024,
+    "c1_body_sentuhan": 0.5647869086041678,
+    "c2_rentang_sentuhan": 0.6451426897886693,
+    "f13_wick_penolakan": -0.18457391817879282,
+    "f10_penetrasi": 1.0,
+    "f09_posisi_close": 0.6882009238415694,
+    "f03_jarak_level_open_sesi": 0.07923658067179186,
+    "f06_rezim_volatilitas": 0.17671904410062203,
+    "f07_momentum_pendekatan": 0.4250616542854721,
+    "d1_body_d1": -0.11088581668375312,
+    "d2_wick_d1": 0.14238949189095507,
+    "f02_rentang_hari_sebelumnya": -0.11145860686019939,
+    "a1_tren_harian_5": 0.01405286443545501,
+    "a6_seberang_tersentuh": 0.08077061898058643,
+    "f04_sesi": 0.24161124530107925,
+    "f05_hari": 0.08142871515019637,
+    "f08_waktu_sejak_open_sesi": 0.2232150254682122
+   },
+   "f09_posisi_close": {
+    "f01_jenis_level": 0.07732190802864874,
+    "c1_body_sentuhan": 0.7518720705969083,
+    "c2_rentang_sentuhan": 0.31312439415140864,
+    "f13_wick_penolakan": -0.6799933768214327,
+    "f10_penetrasi": 0.6882009238415694,
+    "f09_posisi_close": 1.0,
+    "f03_jarak_level_open_sesi": -0.01507353927514464,
+    "f06_rezim_volatilitas": 0.0907714960643286,
+    "f07_momentum_pendekatan": 0.5594883536468863,
+    "d1_body_d1": -0.028266136031108505,
+    "d2_wick_d1": 0.04390600564085098,
+    "f02_rentang_hari_sebelumnya": -0.05739526152351102,
+    "a1_tren_harian_5": 0.04829180335933832,
+    "a6_seberang_tersentuh": -0.00944866595849878,
+    "f04_sesi": 0.04206300649785682,
+    "f05_hari": 0.07746925589480565,
+    "f08_waktu_sejak_open_sesi": 0.060446927278085386
+   },
+   "f03_jarak_level_open_sesi": {
+    "f01_jenis_level": 0.00582976801522416,
+    "c1_body_sentuhan": 0.231883083862618,
+    "c2_rentang_sentuhan": 0.30473264308245324,
+    "f13_wick_penolakan": -0.04480235915408656,
+    "f10_penetrasi": 0.07923658067179186,
+    "f09_posisi_close": -0.01507353927514464,
+    "f03_jarak_level_open_sesi": 1.0,
+    "f06_rezim_volatilitas": 0.005109467229421265,
+    "f07_momentum_pendekatan": 0.3140292256814948,
+    "d1_body_d1": -0.6436547033230102,
+    "d2_wick_d1": 0.6042428371241267,
+    "f02_rentang_hari_sebelumnya": -0.12358874876303265,
+    "a1_tren_harian_5": -0.2549638754119613,
+    "a6_seberang_tersentuh": 0.28952605709346774,
+    "f04_sesi": 0.5019394885745206,
+    "f05_hari": 0.12534296637730585,
+    "f08_waktu_sejak_open_sesi": 0.5916419929883107
+   },
+   "f06_rezim_volatilitas": {
+    "f01_jenis_level": -0.04008559352694615,
+    "c1_body_sentuhan": 0.148906605477172,
+    "c2_rentang_sentuhan": 0.24274298692972646,
+    "f13_wick_penolakan": -0.04006362972693762,
+    "f10_penetrasi": 0.17671904410062203,
+    "f09_posisi_close": 0.0907714960643286,
+    "f03_jarak_level_open_sesi": 0.005109467229421265,
+    "f06_rezim_volatilitas": 1.0,
+    "f07_momentum_pendekatan": 0.23578554200918267,
+    "d1_body_d1": -0.01836489411982344,
+    "d2_wick_d1": -0.052748339331575474,
+    "f02_rentang_hari_sebelumnya": 0.4475400537895228,
+    "a1_tren_harian_5": 0.0644919248033652,
+    "a6_seberang_tersentuh": 0.23461820320627186,
+    "f04_sesi": 0.25477241951956087,
+    "f05_hari": 0.1852095785702273,
+    "f08_waktu_sejak_open_sesi": 0.07557332291124394
+   },
+   "f07_momentum_pendekatan": {
+    "f01_jenis_level": 0.0013234048462965207,
+    "c1_body_sentuhan": 0.5711455327176753,
+    "c2_rentang_sentuhan": 0.34642727780898014,
+    "f13_wick_penolakan": -0.4097569764006731,
+    "f10_penetrasi": 0.4250616542854721,
+    "f09_posisi_close": 0.5594883536468863,
+    "f03_jarak_level_open_sesi": 0.3140292256814948,
+    "f06_rezim_volatilitas": 0.23578554200918267,
+    "f07_momentum_pendekatan": 1.0,
+    "d1_body_d1": -0.29227690746467483,
+    "d2_wick_d1": 0.19466044061479199,
+    "f02_rentang_hari_sebelumnya": -0.01669951701594661,
+    "a1_tren_harian_5": -0.07636508636181341,
+    "a6_seberang_tersentuh": 0.2496450406521886,
+    "f04_sesi": 0.31617949453052624,
+    "f05_hari": 0.12023455172484844,
+    "f08_waktu_sejak_open_sesi": 0.30655211259355575
+   },
+   "d1_body_d1": {
+    "f01_jenis_level": 0.06410030140138788,
+    "c1_body_sentuhan": -0.20814592947166893,
+    "c2_rentang_sentuhan": -0.2605404676676908,
+    "f13_wick_penolakan": 0.039760849268488586,
+    "f10_penetrasi": -0.11088581668375312,
+    "f09_posisi_close": -0.028266136031108505,
+    "f03_jarak_level_open_sesi": -0.6436547033230102,
+    "f06_rezim_volatilitas": -0.01836489411982344,
+    "f07_momentum_pendekatan": -0.29227690746467483,
+    "d1_body_d1": 1.0,
+    "d2_wick_d1": -0.33426088038376855,
+    "f02_rentang_hari_sebelumnya": 0.40774114284826635,
+    "a1_tren_harian_5": 0.3493956723356268,
+    "a6_seberang_tersentuh": -0.35916581975720413,
+    "f04_sesi": 0.34804984336245726,
+    "f05_hari": 0.10526829362344618,
+    "f08_waktu_sejak_open_sesi": -0.3972257702851827
+   },
+   "d2_wick_d1": {
+    "f01_jenis_level": 0.09898166455556089,
+    "c1_body_sentuhan": 0.1744259224969192,
+    "c2_rentang_sentuhan": 0.24343366835008254,
+    "f13_wick_penolakan": -0.02726744276021225,
+    "f10_penetrasi": 0.14238949189095507,
+    "f09_posisi_close": 0.04390600564085098,
+    "f03_jarak_level_open_sesi": 0.6042428371241267,
+    "f06_rezim_volatilitas": -0.052748339331575474,
+    "f07_momentum_pendekatan": 0.19466044061479199,
+    "d1_body_d1": -0.33426088038376855,
+    "d2_wick_d1": 1.0,
+    "f02_rentang_hari_sebelumnya": -0.36066689691261267,
+    "a1_tren_harian_5": -0.19517612607937967,
+    "a6_seberang_tersentuh": 0.22374593510614324,
+    "f04_sesi": 0.3002401063431401,
+    "f05_hari": 0.07388159013769469,
+    "f08_waktu_sejak_open_sesi": 0.36560034414806597
+   },
+   "f02_rentang_hari_sebelumnya": {
+    "f01_jenis_level": 0.0043038939835315015,
+    "c1_body_sentuhan": -0.11000545416653726,
+    "c2_rentang_sentuhan": -0.13613299394643047,
+    "f13_wick_penolakan": 0.02577361851711717,
+    "f10_penetrasi": -0.11145860686019939,
+    "f09_posisi_close": -0.05739526152351102,
+    "f03_jarak_level_open_sesi": -0.12358874876303265,
+    "f06_rezim_volatilitas": 0.4475400537895228,
+    "f07_momentum_pendekatan": -0.01669951701594661,
+    "d1_body_d1": 0.40774114284826635,
+    "d2_wick_d1": -0.36066689691261267,
+    "f02_rentang_hari_sebelumnya": 1.0,
+    "a1_tren_harian_5": 0.20127386052640872,
+    "a6_seberang_tersentuh": -0.21495262019586328,
+    "f04_sesi": 0.05553008168534719,
+    "f05_hari": 0.16606261915699697,
+    "f08_waktu_sejak_open_sesi": -0.08460137283691556
+   },
+   "a1_tren_harian_5": {
+    "f01_jenis_level": 0.08804714247703692,
+    "c1_body_sentuhan": -0.03857977048540323,
+    "c2_rentang_sentuhan": -0.06007959569109425,
+    "f13_wick_penolakan": -0.042754959280783204,
+    "f10_penetrasi": 0.01405286443545501,
+    "f09_posisi_close": 0.04829180335933832,
+    "f03_jarak_level_open_sesi": -0.2549638754119613,
+    "f06_rezim_volatilitas": 0.0644919248033652,
+    "f07_momentum_pendekatan": -0.07636508636181341,
+    "d1_body_d1": 0.3493956723356268,
+    "d2_wick_d1": -0.19517612607937967,
+    "f02_rentang_hari_sebelumnya": 0.20127386052640872,
+    "a1_tren_harian_5": 1.0,
+    "a6_seberang_tersentuh": -0.14005326008972843,
+    "f04_sesi": 0.12331170320240764,
+    "f05_hari": 0.06736035496761418,
+    "f08_waktu_sejak_open_sesi": -0.15504623369189402
+   },
+   "a6_seberang_tersentuh": {
+    "f01_jenis_level": -0.051515369646701115,
+    "c1_body_sentuhan": 0.14298616960184715,
+    "c2_rentang_sentuhan": 0.236912098979131,
+    "f13_wick_penolakan": -0.014227619924468854,
+    "f10_penetrasi": 0.08077061898058643,
+    "f09_posisi_close": -0.00944866595849878,
+    "f03_jarak_level_open_sesi": 0.28952605709346774,
+    "f06_rezim_volatilitas": 0.23461820320627186,
+    "f07_momentum_pendekatan": 0.2496450406521886,
+    "d1_body_d1": -0.35916581975720413,
+    "d2_wick_d1": 0.22374593510614324,
+    "f02_rentang_hari_sebelumnya": -0.21495262019586328,
+    "a1_tren_harian_5": -0.14005326008972843,
+    "a6_seberang_tersentuh": 1.0,
+    "f04_sesi": 0.40143422260285944,
+    "f05_hari": 0.11413606711170639,
+    "f08_waktu_sejak_open_sesi": 0.39233835274248613
+   },
+   "f04_sesi": {
+    "f01_jenis_level": 0.08505212936733211,
+    "c1_body_sentuhan": 0.26464129303626543,
+    "c2_rentang_sentuhan": 0.5055220544552292,
+    "f13_wick_penolakan": 0.05236524576171431,
+    "f10_penetrasi": 0.24161124530107925,
+    "f09_posisi_close": 0.04206300649785682,
+    "f03_jarak_level_open_sesi": 0.5019394885745206,
+    "f06_rezim_volatilitas": 0.25477241951956087,
+    "f07_momentum_pendekatan": 0.31617949453052624,
+    "d1_body_d1": 0.34804984336245726,
+    "d2_wick_d1": 0.3002401063431401,
+    "f02_rentang_hari_sebelumnya": 0.05553008168534719,
+    "a1_tren_harian_5": 0.12331170320240764,
+    "a6_seberang_tersentuh": 0.40143422260285944,
+    "f04_sesi": 1.0,
+    "f05_hari": 0.18576158918493232,
+    "f08_waktu_sejak_open_sesi": 0.8989000037946263
+   },
+   "f05_hari": {
+    "f01_jenis_level": 0.024331026160625095,
+    "c1_body_sentuhan": 0.11199530271110152,
+    "c2_rentang_sentuhan": 0.14349921157225137,
+    "f13_wick_penolakan": 0.09496123635052403,
+    "f10_penetrasi": 0.08142871515019637,
+    "f09_posisi_close": 0.07746925589480565,
+    "f03_jarak_level_open_sesi": 0.12534296637730585,
+    "f06_rezim_volatilitas": 0.1852095785702273,
+    "f07_momentum_pendekatan": 0.12023455172484844,
+    "d1_body_d1": 0.10526829362344618,
+    "d2_wick_d1": 0.07388159013769469,
+    "f02_rentang_hari_sebelumnya": 0.16606261915699697,
+    "a1_tren_harian_5": 0.06736035496761418,
+    "a6_seberang_tersentuh": 0.11413606711170639,
+    "f04_sesi": 0.18576158918493232,
+    "f05_hari": 1.0,
+    "f08_waktu_sejak_open_sesi": 0.23105790767635978
+   },
+   "f08_waktu_sejak_open_sesi": {
+    "f01_jenis_level": -0.09520153317888676,
+    "c1_body_sentuhan": 0.2871354650799045,
+    "c2_rentang_sentuhan": 0.4631456102161244,
+    "f13_wick_penolakan": -0.08308595230746425,
+    "f10_penetrasi": 0.2232150254682122,
+    "f09_posisi_close": 0.060446927278085386,
+    "f03_jarak_level_open_sesi": 0.5916419929883107,
+    "f06_rezim_volatilitas": 0.07557332291124394,
+    "f07_momentum_pendekatan": 0.30655211259355575,
+    "d1_body_d1": -0.3972257702851827,
+    "d2_wick_d1": 0.36560034414806597,
+    "f02_rentang_hari_sebelumnya": -0.08460137283691556,
+    "a1_tren_harian_5": -0.15504623369189402,
+    "a6_seberang_tersentuh": 0.39233835274248613,
+    "f04_sesi": 0.8989000037946263,
+    "f05_hari": 0.23105790767635978,
+    "f08_waktu_sejak_open_sesi": 1.0
+   }
+  }
+ },
+ "pohon": {
+  "gain_total": 3519.183202266693,
+  "porsi_gain_akar": 0.36296526220480535,
+  "porsi_gain_anak": 0.6370347377951947,
+  "gain_akar": {
+   "f01_jenis_level": 0.0,
+   "c1_body_sentuhan": 0.00149577892544792,
+   "c2_rentang_sentuhan": 0.0020512430064592406,
+   "f13_wick_penolakan": 0.004553147548916769,
+   "f10_penetrasi": 0.010600880400359754,
+   "f09_posisi_close": 0.002001543958447478,
+   "f03_jarak_level_open_sesi": 0.041242550094688774,
+   "f06_rezim_volatilitas": 0.11512398438886282,
+   "f07_momentum_pendekatan": 0.04258051660295705,
+   "d1_body_d1": 0.0051432474933768586,
+   "d2_wick_d1": 0.002673319220473196,
+   "f02_rentang_hari_sebelumnya": 0.00879897921636019,
+   "a1_tren_harian_5": 0.02061283727112016,
+   "a6_seberang_tersentuh": 0.0,
+   "f04_sesi": 0.0,
+   "f05_hari": 0.01488041886533051,
+   "f08_waktu_sejak_open_sesi": 0.09120681521200465
+  },
+  "pasangan_teratas": [
+   [
+    "f06_rezim_volatilitas",
+    "f08_waktu_sejak_open_sesi",
+    0.03885773262032518
+   ],
+   [
+    "f06_rezim_volatilitas",
+    "d1_body_d1",
+    0.03674492133967766
+   ],
+   [
+    "f06_rezim_volatilitas",
+    "f05_hari",
+    0.0344078647707743
+   ],
+   [
+    "d2_wick_d1",
+    "f08_waktu_sejak_open_sesi",
+    0.026808484856015665
+   ],
+   [
+    "f03_jarak_level_open_sesi",
+    "f06_rezim_volatilitas",
+    0.024046860023293988
+   ],
+   [
+    "a1_tren_harian_5",
+    "f05_hari",
+    0.021849746121705857
+   ],
+   [
+    "f06_rezim_volatilitas",
+    "f02_rentang_hari_sebelumnya",
+    0.019604188335863804
+   ],
+   [
+    "c1_body_sentuhan",
+    "f06_rezim_volatilitas",
+    0.019468028943743373
+   ],
+   [
+    "f02_rentang_hari_sebelumnya",
+    "f08_waktu_sejak_open_sesi",
+    0.018640359556845988
+   ],
+   [
+    "f09_posisi_close",
+    "f07_momentum_pendekatan",
+    0.016820135988311474
+   ],
+   [
+    "f13_wick_penolakan",
+    "f03_jarak_level_open_sesi",
+    0.013341178102613808
+   ],
+   [
+    "f06_rezim_volatilitas",
+    "f07_momentum_pendekatan",
+    0.012852144318244375
+   ],
+   [
+    "d1_body_d1",
+    "d2_wick_d1",
+    0.01253290545234107
+   ],
+   [
+    "c2_rentang_sentuhan",
+    "f06_rezim_volatilitas",
+    0.012097409333047492
+   ],
+   [
+    "f07_momentum_pendekatan",
+    "d1_body_d1",
+    0.011992194709172965
+   ]
+  ],
+  "arah_teratas": [
+   [
+    "f05_hari",
+    "f06_rezim_volatilitas",
+    0.027969814141387786,
+    21
+   ],
+   [
+    "f06_rezim_volatilitas",
+    "d1_body_d1",
+    0.02779103973151839,
+    19
+   ],
+   [
+    "f08_waktu_sejak_open_sesi",
+    "d2_wick_d1",
+    0.026808484856015665,
+    14
+   ],
+   [
+    "f08_waktu_sejak_open_sesi",
+    "f08_waktu_sejak_open_sesi",
+    0.02375566000749498,
+    13
+   ],
+   [
+    "f08_waktu_sejak_open_sesi",
+    "f06_rezim_volatilitas",
+    0.02041305161556762,
+    9
+   ],
+   [
+    "f07_momentum_pendekatan",
+    "f07_momentum_pendekatan",
+    0.02005280688886039,
+    22
+   ],
+   [
+    "f06_rezim_volatilitas",
+    "f02_rentang_hari_sebelumnya",
+    0.019604188335863804,
+    17
+   ],
+   [
+    "f06_rezim_volatilitas",
+    "c1_body_sentuhan",
+    0.019468028943743373,
+    6
+   ],
+   [
+    "f08_waktu_sejak_open_sesi",
+    "f02_rentang_hari_sebelumnya",
+    0.018640359556845988,
+    9
+   ],
+   [
+    "f06_rezim_volatilitas",
+    "f08_waktu_sejak_open_sesi",
+    0.01844468100475756,
+    8
+   ],
+   [
+    "f03_jarak_level_open_sesi",
+    "f06_rezim_volatilitas",
+    0.017864219064899874,
+    17
+   ],
+   [
+    "f03_jarak_level_open_sesi",
+    "f03_jarak_level_open_sesi",
+    0.017306936552532792,
+    21
+   ],
+   [
+    "f07_momentum_pendekatan",
+    "f09_posisi_close",
+    0.016820135988311474,
+    17
+   ],
+   [
+    "f03_jarak_level_open_sesi",
+    "f13_wick_penolakan",
+    0.013341178102613808,
+    9
+   ],
+   [
+    "d1_body_d1",
+    "d2_wick_d1",
+    0.01253290545234107,
+    6
+   ]
+  ]
+ },
+ "shap": {
+  "satuan": "skor mentah (log-odds), rata-rata |efek| per event, dijumlah atas 3 kelas",
+  "total_utama": 1.8160698483207236,
+  "total_interaksi": 0.8324318265651575,
+  "porsi_interaksi": 0.31430292623886125,
+  "efek_total": {
+   "f01_jenis_level": 0.0038766916442870385,
+   "c1_body_sentuhan": 0.0719610698966466,
+   "c2_rentang_sentuhan": 0.09471499120555532,
+   "f13_wick_penolakan": 0.07440526131274096,
+   "f10_penetrasi": 0.07236823618932976,
+   "f09_posisi_close": 0.10071712263852514,
+   "f03_jarak_level_open_sesi": 0.10459177753380632,
+   "f06_rezim_volatilitas": 0.3593173594304779,
+   "f07_momentum_pendekatan": 0.14416516948244082,
+   "d1_body_d1": 0.14283280611192928,
+   "d2_wick_d1": 0.09014152758911928,
+   "f02_rentang_hari_sebelumnya": 0.13257296429267307,
+   "a1_tren_harian_5": 0.06687069222246447,
+   "a6_seberang_tersentuh": 0.005602931116398983,
+   "f04_sesi": 0.01968569164327265,
+   "f05_hari": 0.11261182125278126,
+   "f08_waktu_sejak_open_sesi": 0.25465775464865303
+  },
+  "efek_utama": {
+   "f01_jenis_level": 0.0038932568963668153,
+   "c1_body_sentuhan": 0.0727382440658052,
+   "c2_rentang_sentuhan": 0.09493610326303872,
+   "f13_wick_penolakan": 0.06496693084084638,
+   "f10_penetrasi": 0.06926680786830827,
+   "f09_posisi_close": 0.10202978329425752,
+   "f03_jarak_level_open_sesi": 0.10129007661842893,
+   "f06_rezim_volatilitas": 0.355817521610442,
+   "f07_momentum_pendekatan": 0.13410521691563132,
+   "d1_body_d1": 0.14814487612964083,
+   "d2_wick_d1": 0.0921018728649439,
+   "f02_rentang_hari_sebelumnya": 0.12576661529702612,
+   "a1_tren_harian_5": 0.060613809704613546,
+   "a6_seberang_tersentuh": 0.005015971545095843,
+   "f04_sesi": 0.01952335166596215,
+   "f05_hari": 0.11004369656513809,
+   "f08_waktu_sejak_open_sesi": 0.25581571317517793
+  },
+  "interaksi_per_fitur": {
+   "f01_jenis_level": 0.0034965097137214076,
+   "c1_body_sentuhan": 0.04846260143949726,
+   "c2_rentang_sentuhan": 0.04663677018096558,
+   "f13_wick_penolakan": 0.0468652032834647,
+   "f10_penetrasi": 0.04755138651737627,
+   "f09_posisi_close": 0.037369389039531846,
+   "f03_jarak_level_open_sesi": 0.05257565120885504,
+   "f06_rezim_volatilitas": 0.1464585520466057,
+   "f07_momentum_pendekatan": 0.06781508530793967,
+   "d1_body_d1": 0.06973094804905734,
+   "d2_wick_d1": 0.04115418776900055,
+   "f02_rentang_hari_sebelumnya": 0.05769618124835028,
+   "a1_tren_harian_5": 0.03340883911578351,
+   "a6_seberang_tersentuh": 0.005047926640117244,
+   "f04_sesi": 0.004327214911303293,
+   "f05_hari": 0.05000967332370697,
+   "f08_waktu_sejak_open_sesi": 0.07382570676988086
+  },
+  "pasangan_teratas": [
+   [
+    "f06_rezim_volatilitas",
+    "f05_hari",
+    0.05104105123894344
+   ],
+   [
+    "f06_rezim_volatilitas",
+    "f02_rentang_hari_sebelumnya",
+    0.048883830749054086
+   ],
+   [
+    "c1_body_sentuhan",
+    "f06_rezim_volatilitas",
+    0.04213316492291673
+   ],
+   [
+    "d1_body_d1",
+    "d2_wick_d1",
+    0.03974444105927745
+   ],
+   [
+    "f06_rezim_volatilitas",
+    "d1_body_d1",
+    0.03802226666120314
+   ],
+   [
+    "f06_rezim_volatilitas",
+    "f08_waktu_sejak_open_sesi",
+    0.0305634850735459
+   ],
+   [
+    "f09_posisi_close",
+    "f07_momentum_pendekatan",
+    0.02695318555985591
+   ],
+   [
+    "d1_body_d1",
+    "f08_waktu_sejak_open_sesi",
+    0.025089660200915676
+   ],
+   [
+    "c2_rentang_sentuhan",
+    "f08_waktu_sejak_open_sesi",
+    0.02469412231408963
+   ],
+   [
+    "f03_jarak_level_open_sesi",
+    "f06_rezim_volatilitas",
+    0.02021134614551338
+   ],
+   [
+    "f10_penetrasi",
+    "d2_wick_d1",
+    0.019332729214230918
+   ],
+   [
+    "c2_rentang_sentuhan",
+    "f07_momentum_pendekatan",
+    0.018712004687038687
+   ],
+   [
+    "f10_penetrasi",
+    "f07_momentum_pendekatan",
+    0.017131856517240626
+   ],
+   [
+    "f06_rezim_volatilitas",
+    "f07_momentum_pendekatan",
+    0.017024581209630484
+   ],
+   [
+    "f13_wick_penolakan",
+    "f03_jarak_level_open_sesi",
+    0.016713807486005542
+   ]
+  ]
+ }
+}
