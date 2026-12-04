@@ -1,8 +1,10 @@
-"""CLI: `python -m model.fitur_arah_baru <grup> --runs runs/tesis`, atau
-`python -m model.fitur_arah_baru ablasi --grup lk [vo ...] --kolom LK2_jarak_pd_lama_terus [...] --config configs/tesis.json`.
+"""CLI: `python -m model.fitur_arah_baru <grup> --runs runs/tesis [--sumber berkas]`, atau
+`python -m model.fitur_arah_baru ablasi --grup <grup> [...] --kolom <kolom> [...] --config configs/tesis.json`.
 
 Menulis `<runs>/model/fitur_arah_baru/<grup>_{dev,calib}.csv` (event_id + kolom calon) dan
 rekonsiliasi berisi uji pemotongan. Hanya event dev dan kalibrasi; data uji tidak dibaca.
+
+Grup calon didaftarkan di GRUP (lihat docstring paket untuk isi modul grup).
 """
 import argparse
 import json
@@ -12,10 +14,7 @@ from pathlib import Path
 from model.gradient_boosting import fitur as gbf
 from pdhl_data import common
 
-from . import ab, ap, lk, mt, vo, wf
-
-GRUP = {"ab": ab, "lk": lk, "vo": vo, "ap": ap, "mt": mt, "wf": wf}
-SUMBER_ARG = {"ap": "xag", "mt": "m5"}
+GRUP = {}                                       # "nama": modul grup, didaftarkan saat grup baru dibuat
 SPLIT = ("dev", "calib")
 
 
@@ -31,6 +30,47 @@ def hitung_semua(mod, events, bars):
     return out
 
 
+def uji_pemotongan(mod, semua, bars, full):
+    """Data dipotong di beberapa titik; nilai fitur event sebelum titik potong wajib sama."""
+    pit = []
+    for cut in gbf.pilih_titik_potong(semua, bars):
+        sub = [e for e in semua if int(e["decision_bar_idx"]) <= cut]
+        part = hitung_semua(mod, sub, bars[:cut + 1])
+        pit.append({"cut_bar_idx": cut, "n_event": len(part),
+                    "mismatch": sum(part[k] != full[k] for k in part)})
+    return pit
+
+
+def tulis_grup(nama, mod, runs, sumber_path=None):
+    sumber = {}
+    if getattr(mod, "BUTUH_SUMBER", False):
+        if sumber_path is None:
+            raise SystemExit(f"grup {nama} butuh --sumber")
+        mod.SUMBER = sumber_path
+        sumber = {"berkas": str(sumber_path), "sha256": common.sha256_file(sumber_path)}
+    data = runs / "data"
+    bars = common.load_model_csv(data / "bars_devcalib.csv")
+    events = {s: [e for e in common.load_model_csv(data / f"events_{s}.csv")
+                  if common.parse_bool(e["is_valid"])] for s in SPLIT}
+    semua = events["dev"] + events["calib"]
+    full = hitung_semua(mod, semua, bars)
+    pit = uji_pemotongan(mod, semua, bars, full)
+    if any(p["mismatch"] for p in pit):
+        raise gbf.LookAheadError(f"uji pemotongan grup {nama} GAGAL: {pit}")
+    out = runs / "model" / "fitur_arah_baru"
+    out.mkdir(parents=True, exist_ok=True)
+    for s in SPLIT:
+        rows = [{"event_id": e["event_id"], **full[e["event_id"]]} for e in events[s]]
+        (out / f"{nama}_{s}.csv").write_text(common.csv_text(rows, ["event_id"] + mod.KOLOM),
+                                             encoding="utf-8")
+    (out / f"{nama}_rekonsiliasi.json").write_text(json.dumps(
+        {"uji_pemotongan": pit, "n": {s: len(events[s]) for s in SPLIT}, "sumber": sumber,
+         "sha256_dev": common.sha256_file(out / f"{nama}_dev.csv")}, indent=2) + "\n")
+    print(f"[{nama}] uji pemotongan: {[(p['cut_bar_idx'], p['n_event'], p['mismatch']) for p in pit]}")
+    print(f"[selesai] {out}")
+    return pit
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m model.fitur_arah_baru")
     ap.add_argument("grup", choices=sorted(GRUP) + ["ablasi"])
@@ -38,44 +78,11 @@ def main(argv=None):
     ap.add_argument("--grup", dest="grup_calon", nargs="+")
     ap.add_argument("--kolom", nargs="*")
     ap.add_argument("--config", default="configs/tesis.json")
-    ap.add_argument("--xag", type=Path, help="XAGUSD_H1.csv (grup ap)")
-    ap.add_argument("--m5", type=Path, help="XAUUSD M5 (grup mt)")
+    ap.add_argument("--sumber", type=Path, help="berkas data tambahan untuk grup yang BUTUH_SUMBER")
     args = ap.parse_args(argv)
     if args.grup == "ablasi":
         return _ablasi(args)
-    mod = GRUP[args.grup]
-    sumber = {}
-    if args.grup in SUMBER_ARG:
-        path = getattr(args, SUMBER_ARG[args.grup])
-        if path is None:
-            raise SystemExit(f"grup {args.grup} butuh --{SUMBER_ARG[args.grup]}")
-        mod.SUMBER = path
-        sumber = {"berkas": str(path), "sha256": common.sha256_file(path)}
-    data = args.runs / "data"
-    bars = common.load_model_csv(data / "bars_devcalib.csv")
-    events = {s: [e for e in common.load_model_csv(data / f"events_{s}.csv")
-                  if common.parse_bool(e["is_valid"])] for s in SPLIT}
-    semua = events["dev"] + events["calib"]
-    full = hitung_semua(mod, semua, bars)
-    pit = []
-    for cut in gbf.pilih_titik_potong(semua, bars):
-        sub = [e for e in semua if int(e["decision_bar_idx"]) <= cut]
-        part = hitung_semua(mod, sub, bars[:cut + 1])
-        pit.append({"cut_bar_idx": cut, "n_event": len(part),
-                    "mismatch": sum(part[k] != full[k] for k in part)})
-    if any(p["mismatch"] for p in pit):
-        raise gbf.LookAheadError(f"uji pemotongan grup {args.grup} GAGAL: {pit}")
-    out = args.runs / "model" / "fitur_arah_baru"
-    out.mkdir(parents=True, exist_ok=True)
-    for s in SPLIT:
-        rows = [{"event_id": e["event_id"], **full[e["event_id"]]} for e in events[s]]
-        (out / f"{args.grup}_{s}.csv").write_text(common.csv_text(rows, ["event_id"] + mod.KOLOM),
-                                                  encoding="utf-8")
-    (out / f"{args.grup}_rekonsiliasi.json").write_text(json.dumps(
-        {"uji_pemotongan": pit, "n": {s: len(events[s]) for s in SPLIT}, "sumber": sumber,
-         "sha256_dev": common.sha256_file(out / f"{args.grup}_dev.csv")}, indent=2) + "\n")
-    print(f"[{args.grup}] uji pemotongan: {[(p['cut_bar_idx'], p['n_event'], p['mismatch']) for p in pit]}")
-    print(f"[selesai] {out}")
+    tulis_grup(args.grup, GRUP[args.grup], args.runs, args.sumber)
     return 0
 
 
