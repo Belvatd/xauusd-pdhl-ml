@@ -16,7 +16,7 @@ from pathlib import Path
 
 import lightgbm as lgb
 
-from model.eksplorasi_fvg import uji
+from model.model_a_gb import uji
 from model.gradient_boosting import model_akhir as ma
 from pdhl_data import common
 from pdhl_data.common import CLASSES

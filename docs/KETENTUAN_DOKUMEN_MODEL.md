@@ -50,5 +50,3 @@ Untuk model dua kelas, misalnya tahap N dan tahap D kaskade:
 ## 4. Contoh yang mengikuti ketentuan ini
 
 - `docs/evaluasi_model_a_2_1_12/PENGEMBANGAN_MODEL_A_2_1_12.md` (model tiga kelas)
-- `docs/evaluasi_model_a_2_1_12/kaskade/KLASIFIKASI_TAHAP_N.md` (model biner)
-- `docs/evaluasi_model_a_2_1_12/kaskade/KLASIFIKASI_TAHAP_D.md` (model biner)
